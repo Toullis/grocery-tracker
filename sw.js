@@ -1,0 +1,47 @@
+// Change this on every release, or phones keep showing the old version
+const CACHE = 'grocery-v1';
+
+const FILES = [
+  './',
+  'index.html',
+  'config.js',
+  'manifest.json',
+  'icons/icon-192.png',
+  'icons/icon-512.png'
+];
+
+self.addEventListener('install', event => {
+  // 'reload' skips the browser's own cache, so a release never saves stale files
+  const requests = FILES.map(file => new Request(file, { cache: 'reload' }));
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => cache.addAll(requests))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', event => {
+  // Only remove our own old caches: other projects can share localhost:8000
+  event.waitUntil(
+    caches.keys()
+      .then(names => Promise.all(
+        names
+          .filter(name => name.startsWith('grocery-') && name !== CACHE)
+          .map(name => caches.delete(name))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+
+  // Leave other sites (later: Supabase) alone, so private data is never cached here
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+
+  event.respondWith(
+    caches.open(CACHE)
+      .then(cache => cache.match(request))
+      .then(saved => saved || fetch(request))
+  );
+});
