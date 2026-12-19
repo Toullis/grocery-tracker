@@ -4,12 +4,21 @@ Read this file before every change.
 
 ## What the app is
 
-A mobile-first web app (PWA) to track grocery spending.
-The user photographs a supermarket receipt, the photo is stored in the cloud,
-AI reads it into structured data (store, date, items, prices, total), and the
-app shows analytics (spend per month, per store, per category).
+A mobile-first web app (PWA) for groceries. Built by Panos, who is not a full-time developer:
+keep things simple and explain changes in plain English.
 
-Built by Panos, who is not a full-time developer: keep things simple and explain changes in plain English.
+Side menu sections, built one at a time (finish one before starting the next):
+1. **Grocery list** — replaces the paper shopping list. ▶ Building now.
+2. **Receipts** — upload a receipt photo; AI reads it into data. Not designed yet.
+3. **Analytics** — spending insights from receipts. Not designed yet.
+
+## Current phase
+
+**Front end first, data on the phone.** While we test and change the design, all data lives in
+the browser (localStorage). No Supabase calls yet. Supabase (login, households, sync, photos)
+comes after the Grocery list front end is frozen.
+So: shape the local data exactly like the future tables (see "Data rules") so moving it to
+Supabase later is a copy, not a redesign.
 
 ## Stack and how it deploys
 
@@ -17,73 +26,103 @@ Built by Panos, who is not a full-time developer: keep things simple and explain
 - **GitHub repo:** `Toullis/grocery-tracker` (public — so never commit secrets).
 - **Hosting:** Netlify project `toullis-grocery-tracker` → https://toullis-grocery-tracker.netlify.app
   Netlify publishes `main` automatically. Other branches get a Deploy Preview.
-- **Backend:** Supabase project `grocery-tracker` (Frankfurt, free plan)
+- **Backend (later):** Supabase project `grocery-tracker` (Frankfurt, free plan)
   - Project URL: https://vkkvnduazcxcnuxytqya.supabase.co
   - Publishable key (`sb_publishable_…`): safe in the app; kept in `config.js`.
-  - Auth: email + password (Google sign-in later).
-  - Storage: private bucket `receipts` (5 MB max; jpeg, png, webp).
-  - Database: Postgres tables with Row Level Security (RLS) on.
-  - Edge Functions: server-side code (AI receipt reading).
+  - Storage: private bucket `receipts` exists; `item-photos` will be added later.
 - **Workflow:** Panos asks Claude Code → Claude Code edits and commits locally →
   Panos tests on `localhost:8000` → Panos pushes with GitHub Desktop → Netlify publishes.
 
 ## Files
 
 - `index.html` — the app (HTML, CSS, JS in one file unless it grows too big).
-- `config.js` — Supabase URL and publishable key only.
+- `config.js` — Supabase URL and publishable key only (not used yet).
 - `sw.js` — service worker (offline cache). Has a `CACHE` version string.
-- `manifest.json` — PWA install settings (name, colours, icons).
+- `manifest.json` — PWA install settings.
 - `icons/` — app icons.
-- `supabase/` — SQL scripts and Edge Function code, kept for the record.
-  Netlify doesn't run these; Panos runs them in the Supabase dashboard.
+- `supabase/` — SQL and Edge Function code, kept for the record (run in the Supabase dashboard).
+
+## Grocery list — how it works
+
+One reusable master list of everything the household buys (not a new list each week).
+
+**Screen (one screen, no modes):**
+- Search box at the top. Typing filters the list. Each result has a quick **+**:
+  adds the item to the Basket with count 1, or +1 if it's already there.
+  No match → "Add 'xyz'" → pick a category (category picker shows each category's hint).
+- **Basket** — items with count > 0, grouped by category (in the household's category order).
+- **Done ✓** — ticked items, greyed out, at the bottom of the Basket.
+- **All other items** — items with count 0, grouped by category, collapsed by default.
+- Each item: name, −/+ buttons with the count also typeable (whole numbers only, 0–99),
+  tick box, short note (e.g. "1.5 kg", "the blue one"), photo (later, with Supabase).
+
+**Rules:**
+- Count > 0 = in the Basket. Count 0 = not needed.
+- Ticking an item that's not in the Basket sets its count to 1 and ticks it.
+- Unticking keeps the count.
+- **Finish shopping** button asks: **Clear bought** (ticked items → count 0, untick; unticked
+  Basket items stay) or **Clear all** (every item → count 0, untick).
+- Items can be renamed, moved to another category, or deleted (with "Are you sure?").
+- No duplicate names in a household (case-insensitive, trimmed).
+- Users can't add categories, but can reorder them.
+- New households start with the starter set of items (all at count 0).
+
+## Categories (fixed; use these ids — they will be database ids later)
+
+| id | Name | Hint shown in the picker |
+|---|---|---|
+| fruit_veg | Fruit & vegetables | Fresh fruit, vegetables, salads, herbs |
+| bakery | Bakery | Bread, pitta, tortillas, croissants |
+| dairy_coldcuts | Dairy & cold cuts | Milk, yoghurt, eggs, all cheese, butter, ham, salami |
+| meat_fish | Meat & fish | Fresh chicken, meat, mince, fish |
+| frozen | Frozen | Frozen food, pizza, ice cream |
+| pantry | Pantry | Pasta, rice, flour, tins, oils, sauces, spices, stock |
+| breakfast | Breakfast & spreads | Cereal, muesli, honey, jam, peanut butter, chocolate spread |
+| snacks | Snacks & sweets | Crisps, chocolate, biscuits, nuts, all bars, gum |
+| coffee_tea | Coffee & tea | Coffee, tea, hot chocolate |
+| drinks | Drinks | Water, soft drinks, juice, iced tea |
+| alcohol | Alcohol | Wine, beer, spirits |
+| household | Cleaning & household | Cleaners, laundry, toilet paper, kitchen roll, bags, foil, homeware |
+| personal_care | Personal care | Shampoo, soap, toothpaste, deodorant, razors, sanitary items |
+| baby | Baby | Nappies, baby wipes, baby food |
+| pets | Pets | Pet food, litter |
+| other | Other | Anything else |
 
 ## Data rules (most important)
 
-- Every table has a `user_id` column = `auth.uid()`, and RLS so a user can only
-  see and change their own rows.
-- Receipt photos go to the `receipts` bucket at `{user_id}/{receipt_id}.jpg`.
-  Storage policies only allow a user to read and write their own folder.
-- Shrink photos in the browser before uploading (long edge about 1600 px, JPEG, under 1 MB).
-- Never delete or rename existing tables or columns without asking first. Add new ones instead.
-- Money is stored as `numeric(10,2)`, never as floating point.
+- Local storage key: `groceryTracker:v1`. One object:
+  `{ household_id, category_order: [ids], items: [...] }`.
+- Each item: `{ id (uuid), household_id, category_id, name, qty, is_done, note, updated_at, deleted_at }`.
+  These names match the future Supabase columns — don't rename them.
+- Deleting sets `deleted_at` (hidden from the UI); don't remove the object. This lets deletes sync later.
+- Set `updated_at` on every change to an item.
+- Never change the storage key or the item shape without asking first. Add new fields instead.
+- Later in Supabase: every table has RLS; users only see rows of households they belong to.
+  Money will be `numeric(10,2)`.
 
 ## Secrets (never break these)
 
 - **Never** put the Supabase secret key (`sb_secret_…`) or any AI API key in the app code,
-  in `config.js`, or anywhere in the repo.
-- AI keys live only as Supabase Edge Function secrets.
-- The app calls the Edge Function; the Edge Function calls the AI.
-
-## AI receipt reading
-
-- The Edge Function reads the photo, asks the AI for JSON (store, date, items with
-  quantity, price, discount, category, and the receipt total), then saves the rows.
-- **Total check:** the sum of item lines (after discounts) must equal the receipt total.
-  If it doesn't, save the receipt with status `needs_review` so the user can fix it.
-- Receipts can be in Greek or English. Keep product names as printed on the receipt.
+  in `config.js`, or anywhere in the repo. AI keys will live only as Supabase Edge Function secrets.
 
 ## Rules for every change
 
 1. Small, focused changes. Don't rewrite working code.
 2. Bump `CACHE` in `sw.js` on every release.
-3. Same look everywhere: colours from `:root` CSS variables, mobile first.
+3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.
 6. **Don't push.** Panos pushes himself.
 7. No zip files. Git is the archive.
-8. Test before handing over: app opens, login works, upload works, no console errors.
+8. Test before handing over: app opens, works offline, data survives a reload, no console errors.
 
 ## What to hand back after a change
 
 - The version number (vNN) and a one-line summary.
-- Whether the change touches data, storage or the Edge Function.
-  If yes, recommend a branch + Deploy Preview before merging to `main`.
-- Any SQL to run in Supabase, separately and clearly marked.
-- Any Edge Function to deploy, with the exact steps.
+- Whether the change touches stored data. If yes, say how existing data is kept.
+- Anything Panos should test by hand.
 
 ## Known limits
 
 - Supabase free projects pause after 1 week with no activity. Restore in the dashboard.
-- Free plan: 500 MB database, 1 GB file storage.
-- Default Supabase email sending is rate-limited until a custom SMTP sender is set up.
 - Netlify publishes everything in the repo, so this file is publicly readable. It holds no secrets.
