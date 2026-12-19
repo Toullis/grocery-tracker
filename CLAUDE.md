@@ -105,6 +105,14 @@ One reusable master list of everything the household buys (not a new list each w
 - No duplicate names in a household: case-, accent- and space-insensitive (via `normaliseName`).
   Refused adds and renames show: Already in your list: "<existing name>".
 - Users can't add categories, but can reorder them.
+- **Reorder categories** — opened from the ⋮ button at the top right of the Grocery list header.
+  A full-screen page (`#reorder`, so the phone's back button works) with all 16 categories: name,
+  hint, ↑ and ↓. ↑ is disabled on the first row, ↓ on the last.
+  - Each tap moves the row and saves `category_order` straight away. The page scrolls along and the
+    row is highlighted, so tapping the same spot again keeps moving the same category.
+  - The bar at the bottom stays visible: "Reset to default order" (asks first) and "Done".
+  - The order is used in the Basket, the Items list and both category pickers (Add "xyz" and the
+    edit sheet). Always list categories with `orderedCategories()`. Search results stay A–Z.
 - New households start with the starter set of items (all at count 0).
 
 ## Categories (fixed; use these ids — they will be database ids later)
@@ -135,6 +143,8 @@ One reusable master list of everything the household buys (not a new list each w
 - Each item: `{ id (uuid), household_id, category_id, name, qty, is_done, note, updated_at, deleted_at }`.
   `note` is trimmed text, or null when empty (items made before v7 may still have `''`).
   These names match the future Supabase columns — don't rename them.
+- `category_order` always holds every category id exactly once. On load, `readData` removes repeats
+  and appends missing ids in default order.
 - Deleting sets `deleted_at` (hidden from the UI); don't remove the object. This lets deletes sync later.
 - Set `updated_at` on every change to an item.
 - Never change the storage key or the item shape without asking first. Add new fields instead.
@@ -149,7 +159,8 @@ One reusable master list of everything the household buys (not a new list each w
 ## Rules for every change
 
 1. Small, focused changes. Don't rewrite working code.
-2. Bump `CACHE` in `sw.js` on every release.
+2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
+   (v8 → `'v8'` and `'grocery-v8'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.

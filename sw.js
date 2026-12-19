@@ -1,5 +1,5 @@
-// Change this on every release, or phones keep showing the old version
-const CACHE = 'grocery-v7';
+// Change this on every release, together with APP_VERSION in index.html, or phones keep showing the old version
+const CACHE = 'grocery-v8';
 
 const FILES = [
   './',

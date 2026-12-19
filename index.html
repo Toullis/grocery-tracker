@@ -319,6 +319,48 @@
       text-decoration: none;
     }
 
+    #menu[open] { display: flex; flex-direction: column; }
+    #version { margin-top: auto; padding: 1rem .75rem 0; color: var(--muted); font-size: .8125rem; }
+
+    #open-more { margin-left: auto; }
+
+    #more {
+      top: calc(3.25rem + env(safe-area-inset-top));
+      right: .5rem;
+      left: auto;
+      margin: 0;
+      padding: .25rem;
+      border: 1px solid var(--border);
+      border-radius: .75rem;
+    }
+
+    #more button {
+      min-height: var(--tap);
+      padding: 0 1rem;
+      border: 0;
+      border-radius: .5rem;
+      background: none;
+      text-align: left;
+    }
+
+    /* ---- Reorder categories ---- */
+
+    .order-row { display: flex; align-items: center; min-height: 3.5rem; padding-left: .875rem; }
+    .order-row + .order-row { border-top: 1px solid var(--border); }
+    .order-row.moved { background: var(--border); } /* shows which one you are moving */
+    .order-row.moved .step:disabled { color: var(--surface); }
+    .order-name { flex: 1; min-width: 0; padding: .5rem 0; line-height: 1.3; }
+    .order-name small { display: block; color: var(--muted); font-size: .8125rem; }
+
+    /* Stays in reach at the bottom, after however many moves */
+    .order-buttons {
+      position: sticky;
+      bottom: 0;
+      margin: 0;
+      padding: .75rem 0 calc(.75rem + env(safe-area-inset-bottom));
+      background: var(--bg);
+    }
+
     #menu a[aria-current] { background: var(--border); font-weight: 600; }
 
     .sheet {
@@ -406,6 +448,11 @@
         </svg>
       </button>
       <h1 id="page-title">Grocery list</h1>
+      <button class="icon-button" type="button" id="open-more" aria-label="More options">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+        </svg>
+      </button>
     </div>
     <div class="search" id="search-bar">
       <input class="field" id="search" type="search" placeholder="Search or add an item" aria-label="Search or add an item"
@@ -442,6 +489,14 @@
       </div>
     </div>
 
+    <div id="page-reorder" hidden>
+      <ol class="rows" id="order-rows"></ol>
+      <div class="buttons order-buttons">
+        <button class="button" type="button" id="ask-reset">Reset to default order</button>
+        <button class="button main" type="button" id="reorder-done">Done</button>
+      </div>
+    </div>
+
     <p class="soon" id="page-soon" hidden>Coming soon</p>
   </main>
 
@@ -460,6 +515,19 @@
       <a href="#receipts">Receipts</a>
       <a href="#analytics">Analytics</a>
     </nav>
+    <small id="version"></small>
+  </dialog>
+
+  <dialog id="more" aria-label="More options">
+    <button type="button" id="open-reorder">Reorder categories</button>
+  </dialog>
+
+  <dialog class="sheet" id="reset-sheet" aria-labelledby="reset-title">
+    <h2 id="reset-title" tabindex="-1" autofocus>Reset to the default order?</h2>
+    <div class="buttons stacked">
+      <button class="button danger" type="button" id="confirm-reset">Reset</button>
+      <button class="button" type="button" id="cancel-reset">Cancel</button>
+    </div>
   </dialog>
 
   <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
@@ -538,6 +606,9 @@
 
   <script src="config.js"></script>
   <script>
+    // Change this on every release, together with CACHE in sw.js
+    const APP_VERSION = 'v8';
+
     const $ = id => document.getElementById(id);
 
     /* ---------- Fixed data ---------- */
@@ -562,7 +633,11 @@
       { id: 'other', name: 'Other', hint: 'Anything else' }
     ];
 
+    const DEFAULT_ORDER = CATEGORIES.map(category => category.id);
     const categoryById = id => CATEGORIES.find(category => category.id === id);
+
+    // The household's own order: use this wherever categories are listed
+    const orderedCategories = () => data.category_order.map(categoryById).filter(Boolean);
 
     // Only used once, when the app opens for the first time
     const STARTER_ITEMS = {
@@ -619,7 +694,14 @@
       const updated_at = new Date().toISOString();
       const items = Object.entries(STARTER_ITEMS).flatMap(([category_id, names]) =>
         names.map(name => newItem(household_id, category_id, name, 0, updated_at)));
-      return { household_id, category_order: CATEGORIES.map(category => category.id), items };
+      return { household_id, category_order: [...DEFAULT_ORDER], items };
+    }
+
+    // Older or damaged data may miss or repeat a category, which would hide its items or show them twice
+    function readData(text) {
+      const read = JSON.parse(text);
+      read.category_order = [...new Set([...(read.category_order || []), ...DEFAULT_ORDER])];
+      return read;
     }
 
     function showProblem(text) {
@@ -797,7 +879,7 @@
     }
 
     $('toggle-all').onclick = () =>
-      setOpen(CATEGORIES.map(category => `items:${category.id}`), !anyItemsOpen());
+      setOpen(DEFAULT_ORDER.map(id => `items:${id}`), !anyItemsOpen());
 
     // Only touches what moved, so typing and taps on other rows aren't interrupted
     function setChildren(parent, wanted) {
@@ -829,7 +911,7 @@
       for (const section of SECTIONS) {
         const inSection = items.filter(item => sectionOf(item) === section);
         const sectionGroups = [];
-        for (const categoryId of data.category_order) {
+        for (const { id: categoryId } of orderedCategories()) {
           const inGroup = inSection.filter(item => item.category_id === categoryId).sort(inOrder);
           if (!inGroup.length) continue;
           const group = groupFor(section, categoryId);
@@ -881,8 +963,6 @@
 
     let editingId = null;
 
-    CATEGORIES.forEach(category => $('edit-category').add(new Option(category.name, category.id)));
-
     const showHint = () => { $('edit-hint').textContent = categoryById($('edit-category').value).hint; };
     $('edit-category').onchange = showHint;
 
@@ -916,6 +996,7 @@
       $('edit-name').value = item.name;
       $('edit-note').value = item.note || '';
       showNoteTools();
+      $('edit-category').replaceChildren(...orderedCategories().map(({ id, name }) => new Option(name, id)));
       $('edit-category').value = item.category_id;
       $('edit-error').textContent = '';
       $('delete-title').textContent = `Delete "${item.name}"?`;
@@ -1062,11 +1143,10 @@
       const [first, ...rest] = text;
       newName = first.toUpperCase() + rest.join('');
       $('picker-title').textContent = `Add "${newName}" to…`;
-      $('picker-categories').replaceChildren(...data.category_order.map(categoryId => {
-        const category = categoryById(categoryId);
+      $('picker-categories').replaceChildren(...orderedCategories().map(category => {
         const button = element('button', 'category', category.name);
         button.append(element('small', '', category.hint));
-        button.onclick = () => addNewItem(categoryId);
+        button.onclick = () => addNewItem(category.id);
         return button;
       }));
       $('picker-error').hidden = true;
@@ -1155,9 +1235,70 @@
     $('clear-all').onclick = () => clearItems(basketItems());
     $('cancel-finish').onclick = () => $('finish-sheet').close();
 
+    /* ---------- Reorder categories ---------- */
+
+    let movedId = null; // the category moved last, highlighted so it's easy to follow
+
+    function showOrder() {
+      const categories = orderedCategories();
+      $('order-rows').replaceChildren(...categories.map((category, i) => {
+        const row = element('li', 'order-row');
+        const name = element('div', 'order-name', category.name);
+        name.append(element('small', '', category.hint));
+        row.dataset.id = category.id;
+        row.classList.toggle('moved', category.id === movedId);
+        row.append(name);
+        for (const [arrow, word, step] of [['↑', 'up', -1], ['↓', 'down', 1]]) {
+          const button = element('button', `step ${word}`, arrow);
+          button.setAttribute('aria-label', `Move ${category.name} ${word}`);
+          button.disabled = !categories[i + step];
+          button.onclick = () => moveCategory(category.id, categories[i + step].id, word);
+          row.append(button);
+        }
+        return row;
+      }));
+    }
+
+    function saveOrder(order) {
+      data.category_order = order;
+      save();
+      showOrder();
+      layout();
+    }
+
+    function moveCategory(id, neighbourId, direction) {
+      const rowOf = wanted => [...$('order-rows').children].find(row => row.dataset.id === wanted);
+      const topBefore = rowOf(id).getBoundingClientRect().top;
+      const order = [...data.category_order];
+      const from = order.indexOf(id);
+      const to = order.indexOf(neighbourId);
+      [order[from], order[to]] = [neighbourId, id];
+      movedId = id;
+      saveOrder(order);
+
+      // Scroll along with the row, so tapping the same spot again keeps moving the same category
+      const row = rowOf(id);
+      window.scrollBy(0, row.getBoundingClientRect().top - topBefore);
+      (row.querySelector(`.${direction}:enabled`) || row.querySelector('.step:enabled')).focus({ preventScroll: true });
+    }
+
+    $('ask-reset').onclick = () => { $('reset-sheet').showModal(); ignoreDoubleTap(); };
+    $('cancel-reset').onclick = () => $('reset-sheet').close();
+    $('confirm-reset').onclick = () => {
+      movedId = null;
+      saveOrder([...new Set([...DEFAULT_ORDER, ...data.category_order])]);
+      $('reset-sheet').close();
+      window.scrollTo(0, 0);
+    };
+
+    // Replaces this page in the history, so "back" from the list doesn't return here
+    $('reorder-done').onclick = () => location.replace('#list');
+
     /* ---------- Menu and pages ---------- */
 
-    const PAGES = { list: 'Grocery list', receipts: 'Receipts', analytics: 'Analytics' };
+    const PAGES = {
+      list: 'Grocery list', reorder: 'Reorder categories', receipts: 'Receipts', analytics: 'Analytics'
+    };
 
     // The page is kept in the address (#receipts), so the phone's back button works
     function showPage() {
@@ -1166,9 +1307,16 @@
       $('page-title').textContent = PAGES[page];
       $('page-list').hidden = page !== 'list' || !data;
       $('search-bar').hidden = $('page-list').hidden;
-      $('page-soon').hidden = page === 'list';
+      $('open-more').hidden = $('page-list').hidden;
+      $('page-reorder').hidden = page !== 'reorder' || !data;
+      $('page-soon').hidden = page === 'list' || page === 'reorder';
+      if (page === 'reorder' && data) {
+        movedId = null;
+        showOrder();
+      }
+      const menuPage = page === 'reorder' ? 'list' : page; // reordering belongs to the Grocery list
       document.querySelectorAll('#menu a').forEach(link => {
-        if (link.hash === `#${page}`) link.setAttribute('aria-current', 'page');
+        if (link.hash === `#${menuPage}`) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       });
       window.scrollTo(0, 0);
@@ -1176,11 +1324,14 @@
 
     window.addEventListener('hashchange', showPage);
     $('open-menu').onclick = () => $('menu').showModal();
+    $('version').textContent = `Version ${APP_VERSION}`;
+    $('open-more').onclick = () => $('more').showModal();
+    $('open-reorder').onclick = () => { $('more').close(); location.hash = 'reorder'; };
     $('menu').addEventListener('click', event => { if (event.target.closest('a')) $('menu').close(); });
 
-    // A tap on the dark area outside closes the menu or a sheet. It must also start there,
+    // A tap on the dark area outside closes a menu or a sheet. It must also start there,
     // or selecting text and letting go outside would close the sheet.
-    for (const dialog of [$('menu'), $('sheet'), $('picker'), $('finish-sheet')]) {
+    for (const dialog of [$('menu'), $('sheet'), $('picker'), $('finish-sheet'), $('more'), $('reset-sheet')]) {
       const isOutside = event => {
         const box = dialog.getBoundingClientRect();
         return event.target === dialog && (event.clientX < box.left || event.clientX > box.right
@@ -1196,7 +1347,7 @@
     function start() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        data = saved ? JSON.parse(saved) : newHousehold();
+        data = saved ? readData(saved) : newHousehold();
         if (!saved) save();
         layout();
       } catch (err) {
@@ -1211,7 +1362,8 @@
     // Keeps two open tabs in step, so one doesn't overwrite the other's changes
     window.addEventListener('storage', event => {
       if (event.key !== STORAGE_KEY || !event.newValue) return;
-      data = JSON.parse(event.newValue);
+      data = readData(event.newValue);
+      showOrder();
       layout();
     });
 
