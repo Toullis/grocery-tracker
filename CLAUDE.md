@@ -54,6 +54,8 @@ Supabase later is a copy, not a redesign.
 
 - `design/DESIGN.md` is the agreed look (colours, sizes, icons); `design/mockups/` are the approved screens.
   They are reference only: the app doesn't load them. Copy the look, not the mockup markup.
+  Where this file says something else, this file wins (e.g. since v11: the List title, the × in the note,
+  no "N items" in the Basket).
 - Not built yet: `M-Edit` (the photo in the item sheet), `M-Photo`, `M-Login`, `M-Household`.
 - Light theme only. Colours come from the `:root` variables. Text on saffron is always dark.
 - Font: Plus Jakarta Sans from `fonts/`, one file for all weights. Greek letters use the phone's own font.
@@ -75,7 +77,7 @@ One reusable master list of everything the household buys (not a new list each w
 - "Grocery list" in the menu and "Back to my list" always open the List tab.
 - The header stays visible on scroll (List: search and chips; Basket: progress bar).
 
-**List tab** (title "Groceries"):
+**List tab** (title "Grocery list"):
 - All items, any count. One white card per category, all 16, in the household's order; A–Z inside.
   A category without items says "No items here yet".
 - Count 0 → light **+**. Count > 0 → saffron **− n +**; the n can also be typed. No tick boxes here.
@@ -86,7 +88,7 @@ One reusable master list of everything the household buys (not a new list each w
 
 **Basket tab**:
 - Only items with count > 0, by category. Unticked A–Z first, then ticked A–Z (half faded, name struck through).
-- "N items" on the right of the title, and a progress bar "ticked of total".
+- Title "Basket" and a progress bar "ticked of total". No item count in the title row: the badge shows it.
 - Each row: tick box, name, note, count. The count is changed in the List or in the item sheet.
 - A ticked row waits 0.7 seconds before it moves, so a quick second tap can't hit the wrong item.
 - Unticking keeps the count. Count 0 always unticks.
@@ -99,20 +101,24 @@ and categories:
 - Matches anywhere in the name, ignoring case, accents and extra spaces ("γαλα" finds "Γάλα").
   Names that start with the text come first, then the rest; both A–Z. Notes are not searched.
 - Each result: name with the matching letters in bold, category (and note, if any) under it.
-- Light **+** (count 0): the count becomes 1, the box is cleared, the keyboard stays open, and the toast
-  "Added: Toilet paper (1)" shows, with Undo.
-- Saffron **− n +** changes the count in place. The search stays open, no toast.
-- × clears the box and brings the List back. Changing tab also clears it.
+- **The search stays open** after adding, counting and Undo, so several items can be added from one search.
+  Only × or emptying the box closes it. It's still there after a visit to the Basket or another page
+  (not after a reload).
+- Light **+** (count 0): the count becomes 1 in the same row, which now shows **− 1 +**. Nothing else moves.
+  Toast "Added: Toilet paper (1)" with Undo.
+- Saffron **− n +** changes the count in place, without a toast.
 - Last row: **Add "xyz" as a new item**, unless that name exists (compared with `normaliseName`).
   It opens the category picker; picking one creates the item with a capital first letter and
-  **count 0**, so it's in the List, not in the Basket. Toast "Added to your list: Xyz"; Undo deletes it.
+  **count 0**, so it's in the List, not in the Basket. Then the same search shows it as the first result.
+  Toast "Added to your list: Xyz"; Undo deletes it.
 
 **Item sheet** ("Edit item"): opens by tapping a name in the List, the Basket or the search results.
 - Name, Note, Photo (coming soon, disabled), Category ("Change" opens the picker), In basket, Save, Delete item.
 - Nothing is stored until Save, which stores everything at once. ×, Esc and a tap on the dim area
   close it without saving.
-- **Note**: one line, max 50 characters. Older notes can be longer or have line breaks: they stay whole,
-  and are only replaced if the user edits the note itself. Lists show one line, cut with "…".
+- **Note**: one line, max 50 characters. A × in the field (only when there's text) empties it and keeps
+  the focus there; like the rest, that's stored on Save. Older notes can be longer or have line breaks:
+  they stay whole, and are only replaced if the user edits the note itself. Lists show one line, cut with "…".
 - **Names** must be unique in the household, ignoring case, accents and spaces. A duplicate shows a red
   border and 'Already in your list: "Feta"', and Save is off. An unchanged name is always allowed.
 - **Delete item** asks first, then sets `deleted_at`. Cancel returns to the sheet with the typed text.
@@ -197,7 +203,7 @@ New households start with the starter set of items (all at count 0).
   3 seconds (weak signal in the supermarket).
 - **Other files** (`config.js`, font, icons, manifest): saved copy first, from the versioned `CACHE`.
 - A new service worker takes over straight away and deletes the old caches. The page then reloads
-  once and shows the toast "Updated to vNN". It waits while a sheet or dialog is open or a field is in use.
+  once and shows the toast "Updated to vNN". It waits while a sheet, dialog or search is open or a field is in use.
 - It can't loop: a page that was loaded by such a reload never reloads itself again
   (`groceryTracker:updated` in sessionStorage). The first visit doesn't reload either.
 - This only works if `APP_VERSION` and `CACHE` are bumped together on every release.
@@ -211,7 +217,7 @@ New households start with the starter set of items (all at count 0).
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v10 → `'v10'` and `'grocery-v10'`). The side menu shows the version at the bottom.
+   (v11 → `'v11'` and `'grocery-v11'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.

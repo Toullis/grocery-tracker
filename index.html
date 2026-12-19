@@ -151,8 +151,6 @@
     h1 { flex: 1; min-width: 0; font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
     h1.long { font-size: 24px; letter-spacing: 0; }
 
-    #basket-count { padding-right: 6px; color: var(--muted); font-size: 15px; font-weight: 600; }
-
     .search-bar { padding: 8px 16px 0; }
 
     .search {
@@ -344,9 +342,12 @@
 
     /* ---- Search results ---- */
 
+    #search-results { padding-bottom: 48px; } /* so the last row can scroll clear of a message */
     #matches { margin: 16px 4px 8px; color: var(--muted); font-size: 14px; font-weight: 600; }
     #results .row { min-height: 63px; }
     #results .row:first-child { border-top: 0; }
+    /* As wide as − n +, so a long name doesn't wrap differently (and push the rows down) after an add */
+    #results .add { margin-left: 60px; }
 
     .add-new { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; font-weight: 700; text-align: left; }
     .add-new span:last-child { min-width: 0; overflow-wrap: anywhere; }
@@ -527,7 +528,7 @@
 
     .sheet-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .sheet .icon-button { color: var(--muted); }
-    .sheet .icon-button .icon { width: 22px; height: 22px; stroke-width: 2.2; }
+    .sheet-title .icon { width: 22px; height: 22px; stroke-width: 2.2; }
 
     .label { display: block; margin: 16px 0 6px; color: var(--muted); font-size: 14px; font-weight: 700; }
     .sheet-title + .label { margin-top: 10px; }
@@ -544,6 +545,9 @@
     .field:focus { outline: 0; border-color: var(--accent); }
     .field[aria-invalid="true"] { border: 2px solid var(--danger); }
     #edit-name { font-weight: 600; }
+    .note-box { position: relative; }
+    .note-box .field { padding-right: 52px; } /* text never runs under the × */
+    .note-box .icon-button { position: absolute; top: 3px; right: 6px; }
     .error { margin-top: 6px; color: var(--danger); font-size: 14px; font-weight: 700; }
 
     .photo { display: flex; align-items: center; gap: 12px; opacity: .6; }
@@ -724,8 +728,7 @@
       <button class="icon-button" type="button" id="back" aria-label="Back to Settings" hidden>
         <svg class="icon big" aria-hidden="true"><use href="#i-back"/></svg>
       </button>
-      <h1 id="page-title">Groceries</h1>
-      <span id="basket-count" hidden></span>
+      <h1 id="page-title">Grocery list</h1>
     </div>
 
     <div class="search-bar" id="search-bar">
@@ -860,7 +863,12 @@
       <p class="error" id="edit-error" role="alert" hidden></p>
 
       <label class="label" for="edit-note">Note</label>
-      <input class="field" id="edit-note" maxlength="50" autocomplete="off">
+      <div class="note-box">
+        <input class="field" id="edit-note" maxlength="50" autocomplete="off">
+        <button class="icon-button" type="button" id="clear-note" aria-label="Clear note" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
 
       <span class="label">Photo</span>
       <div class="photo">
@@ -929,7 +937,7 @@
   <script src="config.js"></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v10';
+    const APP_VERSION = 'v11';
 
     const $ = id => document.getElementById(id);
 
@@ -1360,7 +1368,6 @@
       const bought = boughtItems().length;
       $('badge').textContent = count;
       $('badge').hidden = count === 0;
-      $('basket-count').textContent = count ? `${count} ${count === 1 ? 'item' : 'items'}` : '';
       $('progress-text').textContent = `${bought} of ${count}`;
       $('progress-bar').style.width = `${count ? bought / count * 100 : 0}%`;
       $('progress').hidden = count === 0 || !$('page-basket').offsetParent;
@@ -1493,6 +1500,7 @@
       $('edit-note').value = (item.note || '').replace(/\s*\n\s*/g, ' ');
       draft = { category_id: item.category_id, qty: item.qty, shownNote: $('edit-note').value };
       checkName();
+      showClearNote();
       showDraft();
       $('sheet').showModal();
       $('sheet').scrollTop = 0;
@@ -1517,6 +1525,15 @@
     }
 
     $('edit-name').oninput = checkName;
+
+    const showClearNote = () => { $('clear-note').hidden = !$('edit-note').value; };
+    $('edit-note').oninput = showClearNote;
+    $('clear-note').onmousedown = event => event.preventDefault(); // the tap would close the keyboard
+    $('clear-note').onclick = () => {
+      $('edit-note').value = '';
+      showClearNote();
+      $('edit-note').focus();
+    };
 
     $('edit-form').onsubmit = event => {
       event.preventDefault();
@@ -1672,15 +1689,10 @@
       }, true);
     }
 
-    function finishAdd(message, undo) {
-      clearSearch();
-      showToast(message, undo);
-      ignoreDoubleTap();
-    }
-
+    // Like the − n + buttons, this only changes the row itself, so nothing else on the screen moves
     function quickAdd(id) {
       setCount(id, 1);
-      finishAdd(`Added: ${itemById(id).name} (1)`, () => setCount(id, 0));
+      showToast(`Added: ${itemById(id).name} (1)`, () => setCount(id, 0));
     }
 
     function askCategory(text) {
@@ -1701,7 +1713,10 @@
       data.items.push(item);
       save();
       $('picker').close();
-      finishAdd(`Added to your list: ${name}`, () => deleteItem(item.id));
+      layout();
+      window.scrollTo(0, 0); // the new item is the best match, so it's the first result
+      showToast(`Added to your list: ${name}`, () => deleteItem(item.id));
+      ignoreDoubleTap();
     }
 
     /* ---------- Messages at the bottom ---------- */
@@ -1843,7 +1858,7 @@
     /* ---------- Tabs, menu and pages ---------- */
 
     const PAGES = {
-      list: 'Groceries', receipts: 'Receipts', analytics: 'Analytics',
+      list: 'Grocery list', receipts: 'Receipts', analytics: 'Analytics',
       settings: 'Settings', reorder: 'Reorder categories'
     };
 
@@ -1866,7 +1881,7 @@
       $('open-menu').hidden = page === 'reorder';
       $('back').hidden = page !== 'reorder';
       $('page-list').hidden = $('search-bar').hidden = tab !== 'list';
-      $('page-basket').hidden = $('basket-count').hidden = tab !== 'basket';
+      $('page-basket').hidden = tab !== 'basket';
       $('tabs').hidden = !tab;
       $('page-settings').hidden = page !== 'settings';
       $('page-reorder').hidden = page !== 'reorder' || !data;
@@ -1896,11 +1911,10 @@
 
     function openTab(tab) {
       const sameTab = tab === ui.tab; // tapping it again goes back to the top
-      tabScroll[ui.tab] = sameTab || searchText() || currentPage() !== 'list' ? 0 : window.scrollY;
+      tabScroll[ui.tab] = sameTab || currentPage() !== 'list' ? 0 : window.scrollY;
       ui.tab = tab;
       chosenChip = null;
       saveUi();
-      $('search').value = '';
       showPage();
       window.scrollTo(0, tabScroll[tab] || 0);
     }
@@ -1974,8 +1988,8 @@
 
     function reloadForUpdate() {
       if (!canReload) return;
-      // Don't throw away something half typed or an open sheet
-      if (document.querySelector('dialog[open]') || document.activeElement.matches('.field, .count, #search')) {
+      // Don't throw away something half typed, an open sheet or a search
+      if (document.querySelector('dialog[open]') || searchText() || document.activeElement.matches('.field, .count, #search')) {
         setTimeout(reloadForUpdate, 1000);
         return;
       }
