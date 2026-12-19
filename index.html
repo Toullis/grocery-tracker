@@ -40,7 +40,7 @@
     h1, h2, h3, p { margin: 0; }
 
     /* 1rem text in fields also stops iPhones zooming in on them */
-    button, input, select { font: inherit; color: inherit; }
+    button, input, select, textarea { font: inherit; color: inherit; }
 
     button, label, a { touch-action: manipulation; } /* no zoom on fast taps */
 
@@ -235,7 +235,19 @@
     }
 
     .row.none .count { color: var(--muted); }
-    .row.ticked .name { color: var(--muted); text-decoration: line-through; }
+    .row.ticked .item-name { color: var(--muted); text-decoration: line-through; }
+
+    .item-name { display: block; }
+
+    .item-note {
+      display: block;
+      overflow: hidden;
+      white-space: nowrap; /* also turns line breaks into spaces */
+      text-overflow: ellipsis;
+      color: var(--muted);
+      font-size: .8125rem;
+      line-height: 1.4;
+    }
     .row.ticked .count, .row.ticked .step:enabled { color: var(--muted); }
 
     /* ---- Search results ---- */
@@ -321,6 +333,9 @@
     .sheet h2 { margin-bottom: 1rem; font-size: 1.25rem; outline: 0; overflow-wrap: anywhere; }
     #sheet label { display: block; margin-bottom: .25rem; color: var(--muted); }
     #sheet .field { margin-bottom: .25rem; }
+    .note-box { position: relative; }
+    .note-box .field { display: block; padding-right: var(--tap); resize: none; }
+    .note-box .icon-button { position: absolute; top: 0; right: 0; color: var(--muted); }
     .sheet .help { min-height: 1.5rem; margin-bottom: .75rem; font-size: .875rem; color: var(--muted); }
     .sheet .help.error { color: var(--danger); }
 
@@ -454,6 +469,17 @@
       <label for="edit-name">Name</label>
       <input class="field" id="edit-name" maxlength="60" autocomplete="off" aria-describedby="edit-error">
       <p class="help error" id="edit-error" role="alert"></p>
+      <label for="edit-note">Note</label>
+      <div class="note-box">
+        <textarea class="field" id="edit-note" rows="2" maxlength="120" placeholder="e.g. 1.5 kg, the blue one"
+          autocomplete="off" aria-describedby="note-counter"></textarea>
+        <button class="icon-button" type="button" id="clear-note" aria-label="Clear note" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 5l14 14M19 5L5 19"/>
+          </svg>
+        </button>
+      </div>
+      <p class="help" id="note-counter"></p>
       <label for="edit-category">Category</label>
       <select class="field" id="edit-category" aria-describedby="edit-hint"></select>
       <p class="help" id="edit-hint"></p>
@@ -503,7 +529,7 @@
   <template id="row-template">
     <li class="row">
       <label class="tick"><input type="checkbox"></label>
-      <button class="name" type="button"></button>
+      <button class="name" type="button"><span class="item-name"></span><span class="item-note"></span></button>
       <button class="step minus" type="button">−</button>
       <input class="count" inputmode="numeric" maxlength="2" autocomplete="off">
       <button class="step plus" type="button">+</button>
@@ -585,7 +611,7 @@
 
     const newItem = (household_id, category_id, name, qty, updated_at) => ({
       id: newId(), household_id, category_id, name,
-      qty, is_done: false, note: '', updated_at, deleted_at: null
+      qty, is_done: false, note: null, updated_at, deleted_at: null
     });
 
     function newHousehold() {
@@ -688,8 +714,10 @@
       row.classList.toggle('none', item.qty === 0);
       part('.tick input').checked = item.is_done;
       part('.tick input').setAttribute('aria-label', `${item.name}: done`);
-      part('.name').textContent = item.name;
-      part('.name').setAttribute('aria-label', `Edit ${item.name}`);
+      part('.item-name').textContent = item.name;
+      part('.item-note').textContent = item.note || '';
+      part('.item-note').hidden = !item.note;
+      part('.name').setAttribute('aria-label', `Edit ${item.name}${item.note ? `, note: ${item.note}` : ''}`);
       part('.minus').disabled = item.qty === 0;
       part('.minus').setAttribute('aria-label', `One less: ${item.name}`);
       part('.plus').disabled = item.qty === MAX_COUNT;
@@ -858,6 +886,24 @@
     const showHint = () => { $('edit-hint').textContent = categoryById($('edit-category').value).hint; };
     $('edit-category').onchange = showHint;
 
+    const NOTE_COUNTER_FROM = 100;
+
+    function showNoteTools() {
+      const { length } = $('edit-note').value;
+      const max = $('edit-note').maxLength;
+      $('clear-note').hidden = length === 0;
+      $('note-counter').textContent = length >= NOTE_COUNTER_FROM ? `${length} / ${max}` : '';
+    }
+
+    $('edit-note').oninput = showNoteTools;
+    // Keeps the keyboard as it was: still open if you were typing, still closed if you weren't
+    $('clear-note').onmousedown = event => event.preventDefault();
+    $('clear-note').onclick = () => {
+      if (document.activeElement === $('clear-note')) $('edit-note').focus(); // the × is about to disappear
+      $('edit-note').value = '';
+      showNoteTools();
+    };
+
     function showDeleteConfirm(show) {
       $('edit-form').hidden = show;
       $('delete-confirm').hidden = !show;
@@ -868,6 +914,8 @@
       const item = itemById(id);
       editingId = id;
       $('edit-name').value = item.name;
+      $('edit-note').value = item.note || '';
+      showNoteTools();
       $('edit-category').value = item.category_id;
       $('edit-error').textContent = '';
       $('delete-title').textContent = `Delete "${item.name}"?`;
@@ -888,7 +936,11 @@
         $('edit-name').focus();
         return;
       }
-      changeItem(editingId, { name, category_id: $('edit-category').value });
+      const changes = { name, category_id: $('edit-category').value };
+      // Items made before v7 have '' for "no note". Don't count '' → null as a change.
+      const note = $('edit-note').value.trim() || null;
+      if (note !== (itemById(editingId).note || null)) changes.note = note;
+      changeItem(editingId, changes);
       $('sheet').close();
       layout();
     };
@@ -930,7 +982,9 @@
       const plus = element('button', 'step plus', '+');
       row.classList.toggle('ticked', item.is_done);
       row.classList.toggle('none', item.qty === 0);
-      name.append(element('span', 'item-name', item.name), element('small', '', categoryById(item.category_id).name));
+      name.append(element('span', 'item-name', item.name));
+      if (item.note) name.append(element('span', 'item-note', item.note));
+      name.append(element('small', '', categoryById(item.category_id).name));
       name.onclick = () => openSheet(item.id);
       plus.setAttribute('aria-label', `Add ${item.name}`);
       plus.disabled = item.qty === MAX_COUNT;

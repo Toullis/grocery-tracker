@@ -56,7 +56,7 @@ One reusable master list of everything the household buys (not a new list each w
   While there is text in it, one flat results list replaces the Basket and Items list:
   - Matches anywhere in the name, ignoring case, accents and extra spaces ("γαλα" finds "Γάλα").
     Names that start with the text come first, then the rest; both A–Z.
-  - Each result: name, small category label, count, big **+**. Ticked items are greyed with a
+  - Each result: name, note, small category label, count, big **+**. Ticked items are greyed with a
     strike-through. Tapping the name opens the edit sheet.
   - **Quick +**: count 0 → 1 (into the Basket), otherwise +1 (max 99; a ticked item stays ticked).
     Then the box is cleared, the keyboard stays open, and a toast shows for 5 seconds:
@@ -76,7 +76,15 @@ One reusable master list of everything the household buys (not a new list each w
 - Sorting inside each category: alphabetical (`localeCompare`, works for Greek and English);
   in the Basket, unticked A–Z first, then ticked A–Z.
 - Each item: name, −/+ buttons with the count also typeable (whole numbers only, 0–99),
-  tick box, short note (e.g. "1.5 kg", "the blue one"), photo (later, with Supabase).
+  tick box, optional note, photo (later, with Supabase).
+- **Notes** — free text per item (e.g. "1.5 kg", "the blue one"), edited in the edit sheet under
+  the name. Max 120 characters (a counter shows from 100), line breaks allowed, × empties it, and
+  it's saved with the sheet's Save button.
+  - Shown under the item's name in the Basket, Items list and search results: small grey text, one
+    line, cut with "…". On ticked items only the name is struck through, not the note.
+  - Only editing changes a note: ticking, count changes and Finish shopping leave it alone.
+  - Search matches names only, not notes.
+- Names and notes are always shown as plain text (`textContent`, never `innerHTML`).
 
 **Rules:**
 - Count > 0 = in the Basket. Count 0 = not needed.
@@ -125,6 +133,7 @@ One reusable master list of everything the household buys (not a new list each w
 - Local storage key: `groceryTracker:v1`. One object:
   `{ household_id, category_order: [ids], items: [...] }`.
 - Each item: `{ id (uuid), household_id, category_id, name, qty, is_done, note, updated_at, deleted_at }`.
+  `note` is trimmed text, or null when empty (items made before v7 may still have `''`).
   These names match the future Supabase columns — don't rename them.
 - Deleting sets `deleted_at` (hidden from the UI); don't remove the object. This lets deletes sync later.
 - Set `updated_at` on every change to an item.
