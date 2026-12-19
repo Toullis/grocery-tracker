@@ -42,7 +42,7 @@
     /* 1rem text in fields also stops iPhones zooming in on them */
     button, input, select { font: inherit; color: inherit; }
 
-    button, label, summary, a { touch-action: manipulation; } /* no zoom on fast taps */
+    button, label, a { touch-action: manipulation; } /* no zoom on fast taps */
 
     button { cursor: pointer; }
 
@@ -119,31 +119,49 @@
     .section-title h2 { font: inherit; }
     .total { color: var(--muted); font-weight: 400; }
 
-    summary { cursor: pointer; list-style: none; }
-    summary::-webkit-details-marker { display: none; }
-
-    summary::after {
-      content: "";
-      width: .6rem;
-      height: .6rem;
-      margin: 0 .5rem 0 auto;
-      border: solid var(--muted);
-      border-width: 0 2px 2px 0;
-      transform: rotate(45deg);
+    .text-button {
+      min-height: var(--tap);
+      margin-left: auto;
+      padding: 0 .5rem;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font-size: 1rem;
+      font-weight: 600;
     }
-
-    details[open] > summary::after { transform: rotate(225deg); }
 
     .empty { padding: 0 .25rem; color: var(--muted); }
 
-    .group + .group { margin-top: 1rem; }
+    .group + .group { margin-top: .25rem; }
 
-    .group h3 {
-      padding: 0 .25rem .25rem;
-      font-size: .875rem;
-      font-weight: 600;
+    .group h3 { font-size: 1rem; }
+
+    .group-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: var(--tap);
+      padding: 0 .75rem 0 .25rem;
+      border: 0;
+      background: none;
       color: var(--accent);
+      font-weight: 600;
+      text-align: left;
     }
+
+    /* Chevron: points right when closed, down when open */
+    .group-toggle::after {
+      content: "";
+      flex: none;
+      width: .5rem;
+      height: .5rem;
+      border: solid var(--muted);
+      border-width: 0 2px 2px 0;
+      transform: rotate(-45deg);
+    }
+
+    .group-toggle[aria-expanded="true"]::after { transform: rotate(45deg); }
 
     .rows {
       margin: 0;
@@ -295,19 +313,17 @@
 
       <section class="section">
         <div class="section-title"><h2>Basket</h2> <span class="total" id="basket-total"></span></div>
-        <p class="empty" id="basket-empty"></p>
+        <p class="empty" id="basket-empty">Nothing here yet. Open a category in the Items list below and tap + to add.</p>
         <div id="basket"></div>
       </section>
 
-      <section class="section" id="done-section">
-        <div class="section-title"><h2>Done ✓</h2> <span class="total" id="done-total"></span></div>
-        <div id="done"></div>
+      <section class="section">
+        <div class="section-title">
+          <h2>Items list</h2>
+          <button class="text-button" type="button" id="toggle-all"></button>
+        </div>
+        <div id="items"></div>
       </section>
-
-      <details class="section" id="other-section">
-        <summary class="section-title"><h2>All other items</h2> <span class="total" id="other-total"></span></summary>
-        <div id="other"></div>
-      </details>
     </div>
 
     <p class="soon" id="page-soon" hidden>Coming soon</p>
@@ -532,9 +548,12 @@
 
     /* ---------- Putting rows in the right section ---------- */
 
-    const SECTIONS = ['basket', 'done', 'other'];
-    const sectionOf = item => item.qty === 0 ? 'other' : item.is_done ? 'done' : 'basket';
-    const placeOf = item => `${sectionOf(item)}:${item.category_id}`;
+    const SECTIONS = ['basket', 'items'];
+    const sectionOf = item => item.qty === 0 ? 'items' : 'basket';
+    const placeOf = item => `${sectionOf(item)}:${item.category_id}:${item.is_done}`;
+
+    // Unticked before ticked, then A–Z. In the Items list nothing is ticked, so it's just A–Z.
+    const inOrder = (a, b) => a.is_done - b.is_done || a.name.localeCompare(b.name);
 
     const groups = new Map(); // "section:category" → its block on the page
 
@@ -543,15 +562,59 @@
       if (!groups.has(key)) {
         const group = document.createElement('div');
         const title = document.createElement('h3');
+        const toggle = document.createElement('button');
         const list = document.createElement('ul');
         group.className = 'group';
         list.className = 'rows';
-        title.textContent = categoryById(categoryId).name;
+        toggle.className = 'group-toggle';
+        toggle.type = 'button';
+        toggle.textContent = categoryById(categoryId).name;
+        toggle.onclick = () => setOpen([key], !isOpen(key));
+        title.append(toggle);
         group.append(title, list);
         groups.set(key, group);
+        showOpen(key);
       }
       return groups.get(key);
     }
+
+    /* Open and closed categories. Kept apart from the list itself: it's only about this screen. */
+
+    const UI_KEY = 'groceryTracker:ui';
+    let openGroups = {}; // "section:category" → true or false, once the user has chosen
+
+    try {
+      openGroups = JSON.parse(localStorage.getItem(UI_KEY)).open || {};
+    } catch { /* nothing saved yet, or unreadable: the defaults are fine */ }
+
+    const isOpen = key => openGroups[key] ?? key.startsWith('basket:');
+
+    function showOpen(key) {
+      const group = groups.get(key);
+      if (!group) return;
+      group.querySelector('.group-toggle').setAttribute('aria-expanded', isOpen(key));
+      group.lastElementChild.hidden = !isOpen(key);
+    }
+
+    function setOpen(keys, open) {
+      keys.forEach(key => { openGroups[key] = open; showOpen(key); });
+      showToggleAll();
+      try {
+        localStorage.setItem(UI_KEY, JSON.stringify({ open: openGroups }));
+      } catch (err) {
+        console.warn(err); // not worth bothering the user: only the open/closed state is lost
+      }
+    }
+
+    const anyItemsOpen = () => [...$('items').querySelectorAll('.rows')].some(list => !list.hidden);
+
+    function showToggleAll() {
+      $('toggle-all').textContent = anyItemsOpen() ? 'Collapse all' : 'Expand all';
+      $('toggle-all').hidden = !$('items').children.length;
+    }
+
+    $('toggle-all').onclick = () =>
+      setOpen(CATEGORIES.map(category => `items:${category.id}`), !anyItemsOpen());
 
     // Only touches what moved, so typing and taps on other rows aren't interrupted
     function setChildren(parent, wanted) {
@@ -569,7 +632,7 @@
       return [...document.querySelectorAll('#page-list .row')].find(row => {
         const item = itemById(row.dataset.id);
         if (!item || item.deleted_at || row.dataset.place !== placeOf(item)) return false;
-        if (sectionOf(item) === 'other' && !$('other-section').open) return false;
+        if (!row.offsetParent) return false; // inside a closed category
         return row.getBoundingClientRect().bottom > top;
       });
     }
@@ -584,7 +647,7 @@
         const inSection = items.filter(item => sectionOf(item) === section);
         const sectionGroups = [];
         for (const categoryId of data.category_order) {
-          const inGroup = inSection.filter(item => item.category_id === categoryId);
+          const inGroup = inSection.filter(item => item.category_id === categoryId).sort(inOrder);
           if (!inGroup.length) continue;
           const group = groupFor(section, categoryId);
           setChildren(group.lastElementChild, inGroup.map(item => {
@@ -595,23 +658,19 @@
           sectionGroups.push(group);
         }
         setChildren($(section), sectionGroups);
-        $(`${section}-total`).textContent = inSection.length || '';
       }
 
-      const inBasket = items.some(item => sectionOf(item) === 'basket');
-      const inDone = items.some(item => sectionOf(item) === 'done');
-      $('done-section').hidden = !inDone;
-      $('basket-empty').hidden = inBasket;
-      $('basket-empty').textContent = inDone
-        ? 'Everything in your basket is ticked.'
-        : 'Nothing here yet. Open "All other items" below and tap + to add.';
+      const basketCount = items.filter(item => sectionOf(item) === 'basket').length;
+      $('basket-total').textContent = basketCount || '';
+      $('basket-empty').hidden = basketCount > 0;
+      showToggleAll();
 
       if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - anchorTop);
       // Moving a row drops its focus, which would send keyboard users back to the top
       if (focused !== document.activeElement && focused.isConnected) focused.focus({ preventScroll: true });
     }
 
-    // After a tap, the row stays put for a moment before it changes section. Without this,
+    // After a tap, the row stays put for a moment before it moves. Without this,
     // a second quick tap would land on whichever item slid into its place.
     const SETTLE_MS = 700;
     let settleTimer = null;
