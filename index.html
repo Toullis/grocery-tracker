@@ -368,6 +368,12 @@
     .button.main { border-color: var(--accent); background: var(--accent); color: var(--bg); }
     .button.danger { color: var(--danger); }
 
+    #finish { width: 100%; margin-top: 1rem; }
+
+    #finish-sheet .button { flex: none; width: 100%; padding: .625rem 1rem; }
+    #finish-sheet small { display: block; color: var(--muted); font-weight: 400; }
+    #finish-sheet .button:disabled { opacity: .45; cursor: default; }
+
     @media (prefers-reduced-motion: no-preference) {
       #menu[open] { animation: from-left .2s ease-out; }
       .sheet[open] { animation: from-below .2s ease-out; }
@@ -408,6 +414,7 @@
           <div class="section-title"><h2>Basket</h2> <span class="total" id="basket-total"></span></div>
           <p class="empty" id="basket-empty">Nothing here yet. Search for an item, or open a category below and tap +.</p>
           <div id="basket"></div>
+          <button class="button main" type="button" id="finish" hidden>Finish shopping</button>
         </section>
 
         <section class="section">
@@ -476,6 +483,21 @@
     </div>
     <p class="help error" id="picker-error" role="alert" hidden></p>
     <div id="picker-categories"></div>
+  </dialog>
+
+  <dialog class="sheet" id="finish-sheet" aria-labelledby="finish-title">
+    <h2 id="finish-title" tabindex="-1" autofocus>Finish shopping</h2>
+    <div class="buttons stacked">
+      <button class="button" type="button" id="clear-bought">
+        <span id="clear-bought-label"></span>
+        <small>Unticked items stay in the Basket</small>
+      </button>
+      <button class="button danger" type="button" id="clear-all">
+        <span id="clear-all-label"></span>
+        <small>Empties the whole Basket</small>
+      </button>
+      <button class="button" type="button" id="cancel-finish">Cancel</button>
+    </div>
   </dialog>
 
   <template id="row-template">
@@ -604,14 +626,21 @@
 
     const duplicateMessage = item => `Already in your list: "${item.name}"`;
 
-    // Every change to an item goes through here, so it is always dated, saved and shown
-    function changeItem(id, changes) {
-      const item = itemById(id);
-      if (Object.keys(changes).every(key => item[key] === changes[key])) return;
-      Object.assign(item, changes, { updated_at: new Date().toISOString() });
+    // Every change to an item goes through here, so it is always dated, saved and shown.
+    // Takes a list of { id, changes } and saves once, so a big clear can't be half saved.
+    function changeItems(list) {
+      const updated_at = new Date().toISOString();
+      const changed = list.filter(({ id, changes }) => {
+        const item = itemById(id);
+        return Object.keys(changes).some(key => item[key] !== changes[key]);
+      });
+      if (!changed.length) return;
+      changed.forEach(({ id, changes }) => Object.assign(itemById(id), changes, { updated_at }));
       save();
-      showRow(item);
+      changed.forEach(({ id }) => showRow(itemById(id)));
     }
+
+    const changeItem = (id, changes) => changeItems([{ id, changes }]);
 
     function setCount(id, qty) {
       // Count 0 means "not needed", so it can't stay ticked
@@ -674,6 +703,8 @@
 
     const SECTIONS = ['basket', 'items'];
     const sectionOf = item => item.qty === 0 ? 'items' : 'basket';
+    const basketItems = () => liveItems().filter(item => sectionOf(item) === 'basket');
+    const boughtItems = () => basketItems().filter(item => item.is_done);
     const placeOf = item => `${sectionOf(item)}:${item.category_id}:${item.is_done}`;
 
     // Unticked before ticked, then A–Z. In the Items list nothing is ticked, so it's just A–Z.
@@ -784,9 +815,10 @@
         setChildren($(section), sectionGroups);
       }
 
-      const basketCount = items.filter(item => sectionOf(item) === 'basket').length;
+      const basketCount = basketItems().length;
       $('basket-total').textContent = basketCount || '';
       $('basket-empty').hidden = basketCount > 0;
+      $('finish').hidden = basketCount === 0;
       showToggleAll();
       showResults();
 
@@ -945,7 +977,7 @@
       });
     }
 
-    // Adding swaps what's on the screen. Without this short pause, the second half of a
+    // Adding or clearing swaps what's on the screen. Without this short pause, the second half of a
     // double tap would change whichever item (or pick whichever category) appears there.
     let ignoreTapsUntil = 0;
     const ignoreDoubleTap = () => { ignoreTapsUntil = Date.now() + 700; };
@@ -1045,6 +1077,30 @@
       visualViewport.addEventListener('scroll', placeToast);
     }
 
+    /* ---------- Finish shopping ---------- */
+
+    $('finish').onclick = () => {
+      const bought = boughtItems().length;
+      $('clear-bought-label').textContent = `Clear bought (${bought})`;
+      $('clear-bought').disabled = bought === 0;
+      $('clear-all-label').textContent = `Clear all (${basketItems().length})`;
+      $('finish-sheet').showModal();
+      ignoreDoubleTap();
+    };
+
+    function clearItems(items) {
+      const before = items.map(({ id, qty, is_done }) => ({ id, changes: { qty, is_done } }));
+      changeItems(items.map(({ id }) => ({ id, changes: { qty: 0, is_done: false } })));
+      $('finish-sheet').close();
+      layout();
+      showToast(`Cleared ${items.length} ${items.length === 1 ? 'item' : 'items'}`, () => changeItems(before));
+      ignoreDoubleTap();
+    }
+
+    $('clear-bought').onclick = () => clearItems(boughtItems());
+    $('clear-all').onclick = () => clearItems(basketItems());
+    $('cancel-finish').onclick = () => $('finish-sheet').close();
+
     /* ---------- Menu and pages ---------- */
 
     const PAGES = { list: 'Grocery list', receipts: 'Receipts', analytics: 'Analytics' };
@@ -1070,7 +1126,7 @@
 
     // A tap on the dark area outside closes the menu or a sheet. It must also start there,
     // or selecting text and letting go outside would close the sheet.
-    for (const dialog of [$('menu'), $('sheet'), $('picker')]) {
+    for (const dialog of [$('menu'), $('sheet'), $('picker'), $('finish-sheet')]) {
       const isOutside = event => {
         const box = dialog.getBoundingClientRect();
         return event.target === dialog && (event.clientX < box.left || event.clientX > box.right

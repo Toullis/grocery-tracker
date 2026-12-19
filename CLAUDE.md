@@ -82,8 +82,17 @@ One reusable master list of everything the household buys (not a new list each w
 - Count > 0 = in the Basket. Count 0 = not needed.
 - Ticking an item that's not in the Basket sets its count to 1 and ticks it.
 - Unticking keeps the count.
-- **Finish shopping** button asks: **Clear bought** (ticked items → count 0, untick; unticked
-  Basket items stay) or **Clear all** (every item → count 0, untick).
+- **Finish shopping** — full-width button directly below the last Basket category, above the
+  Items list. Shown only when the Basket has items. Not floating or sticky, so it covers nothing.
+  It opens a bottom sheet with:
+  - **Clear bought (N)** — the N ticked Basket items: count → 0, untick. Unticked items stay as
+    they are. Greyed out when N = 0.
+  - **Clear all (M)** — all M Basket items: count → 0, untick.
+  - **Cancel**.
+  Both clears include items in collapsed categories, set `updated_at` on the changed items, and show
+  the toast "Cleared N items" for 5 seconds with **Undo** (restores each item's count and tick).
+  Notes and the open/closed state of categories are not touched.
+  The same 0.7-second double-tap guard as in search applies when the sheet opens and after a clear.
 - Items can be renamed, moved to another category, or deleted (with "Are you sure?").
 - No duplicate names in a household: case-, accent- and space-insensitive (via `normaliseName`).
   Refused adds and renames show: Already in your list: "<existing name>".
