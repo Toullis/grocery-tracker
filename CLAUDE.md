@@ -30,8 +30,13 @@ Supabase later is a copy, not a redesign.
   - Project URL: https://vkkvnduazcxcnuxytqya.supabase.co
   - Publishable key (`sb_publishable_…`): safe in the app; kept in `config.js`.
   - Storage: private bucket `receipts` exists; `item-photos` will be added later.
-- **Workflow:** Panos asks Claude Code → Claude Code edits and commits locally →
-  Panos tests on `localhost:8000` → Panos pushes with GitHub Desktop → Netlify publishes.
+- **Workflow:** Panos asks Claude Code → Claude Code edits and commits locally on the `dev` branch →
+  Panos tests on `localhost:8000` → Panos pushes `dev` with GitHub Desktop → Netlify branch deploy
+  at https://dev--toullis-grocery-tracker.netlify.app (free) → when a step is finished, Panos merges
+  `dev` into `main` (production deploy).
+- **Netlify free plan:** 300 credits a month for both of Panos's projects; each production deploy
+  costs 15 credits, branch deploys and Deploy Previews are free. So: never commit to `main`
+  directly, and production deploys only when a step is finished.
 
 ## Files
 
@@ -51,8 +56,14 @@ One reusable master list of everything the household buys (not a new list each w
   adds the item to the Basket with count 1, or +1 if it's already there.
   No match → "Add 'xyz'" → pick a category (category picker shows each category's hint).
 - **Basket** — items with count > 0, grouped by category (in the household's category order).
-- **Done ✓** — ticked items, greyed out, at the bottom of the Basket.
-- **All other items** — items with count 0, grouped by category, collapsed by default.
+  Ticked items stay in their category, greyed with a strike-through, at the end of that category.
+- **Items list** — items with count 0, grouped by category. No item count in its header.
+  Its header has one button: "Collapse all" if any of its categories is open, otherwise "Expand all".
+- Every category header (Basket and Items list) collapses/expands on tap.
+  Basket categories start open; Items list categories start closed.
+  Open/closed state is remembered in a separate key `groceryTracker:ui` (not in the data).
+- Sorting inside each category: alphabetical (`localeCompare`, works for Greek and English);
+  in the Basket, unticked A–Z first, then ticked A–Z.
 - Each item: name, −/+ buttons with the count also typeable (whole numbers only, 0–99),
   tick box, short note (e.g. "1.5 kg", "the blue one"), photo (later, with Supabase).
 
