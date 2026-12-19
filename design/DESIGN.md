@@ -1,0 +1,102 @@
+# Grocery Tracker — design spec (v10)
+
+The agreed look for the whole app. The files in `design/mockups/` are the approved screens
+(open them in a text editor: every colour, size and icon is written inline). They use a mockup
+format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The app stays plain HTML/CSS/JS.
+
+| Screen | Mockup file |
+|---|---|
+| List tab | `M-List.dc.html` |
+| Basket tab | `M-Basket.dc.html` |
+| Search + quick add | `M-Search.dc.html` |
+| Item sheet (with photo, later) | `M-Edit.dc.html` |
+| Item sheet (now: photo Coming soon) | `M-EditEmpty.dc.html` |
+| Category picker sheet | `M-Picker.dc.html` |
+| Finish shopping sheet | `M-Finish.dc.html` |
+| Side menu | `M-Menu.dc.html` |
+| Settings | `M-Settings.dc.html` |
+| Reorder categories | `M-Reorder.dc.html` |
+| Empty basket | `M-EmptyBasket.dc.html` |
+| Delete confirm | `M-Delete.dc.html` |
+| Reset order confirm | `M-Reset.dc.html` |
+| Name already in the list | `M-NameError.dc.html` |
+| Receipts / Analytics coming soon | `M-Soon.dc.html` |
+| App updated message | `M-Updated.dc.html` |
+| LATER, do not build yet | `M-Photo.dc.html`, `M-Login.dc.html`, `M-Household.dc.html` |
+
+## Tokens
+
+| Token | Value | Use |
+|---|---|---|
+| `--bg` | `#FFF6EA` | page background (warm cream) |
+| `--card` | `#FFFFFF` | cards, sheets, bottom bar |
+| `--ink` | `#3A2E25` | main text, icons, dark buttons, toasts |
+| `--muted` | `#7A6555` | secondary text, labels, inactive tab |
+| `--muted-2` | `#5E4D40` | body text on cream |
+| `--accent` | `#F2A93B` | saffron: primary buttons, counters, active tab pill, ticks, progress |
+| `--tint` | `#FDEBC8` | light saffron: + buttons, icon tiles, qty chips |
+| `--icon` | `#9A5B00` | category icon colour on tint |
+| `--line` | `#F0E0CA` | borders, dashed row dividers |
+| `--track` | `#F3E2C9` | progress bar track |
+| `--soon` | `#F6EBDC` | "Coming soon" pill background |
+| `--danger` | `#B42318` | delete, errors |
+| `--scrim` | `rgba(58,46,37,.45)` | behind sheets and dialogs |
+
+Text on `--accent` is always `--ink` (never white). Light theme only.
+
+**Font:** Plus Jakarta Sans 400/500/600/700/800, self-hosted (woff2 in `fonts/`, cached by the
+service worker so it works offline), fallback `system-ui, sans-serif`. It has no Greek letters:
+Greek item names fall back to the system font, which is expected.
+
+**Type sizes:** page title 26px/800 · sheet title 22px/800 · category name 17px/700 ·
+item name 16px/600 · note and small text 13px · field label 14px/700 `--muted` · buttons 16–17px/800.
+
+**Shapes:** cards radius 20px, soft shadow `0 2px 10px rgba(120,80,30,.07)` · buttons and inputs 14–16px ·
+icon tiles 36px / radius 12px · sheets radius 26px top · dialogs radius 24px · pills 999px.
+Every tap target ≥ 44×44px. Inputs 16px font (stops phone zoom).
+
+## Components
+
+- **Bottom bar** (List, Basket): white, top border `--line`, 80px. Active tab: icon inside a
+  60×32 saffron pill, label `--ink` 800. Inactive: `--muted`. Basket badge = number of items in the
+  Basket (not the sum of counts), `--ink` background, white text; hidden at 0.
+- **Category card:** white card; header row 56px = icon tile + name + chevron (up when open, down when
+  closed); item rows separated by 1px dashed `--line`.
+- **Item row:** name (+ photo marker icon if `photo_path` is set), note below in 13px `--muted`.
+  Right side: count 0 → light + (36px `--tint` tile, `--ink` +); count > 0 → saffron stepper
+  `− n +` (radius 12px, height 40px).
+- **Basket row:** square tick box 26px radius 8px (empty: 2.5px `#E3CBA8` border; ticked: saffron with
+  `--ink` check), name, note, qty chip (`--tint`, 800). Ticked row: opacity .5, name struck through.
+- **Chips row** (List tab): horizontal scroll, no scrollbar; active chip `--ink` bg white text;
+  others white with 1.5px `--line` border.
+- **Bottom sheet:** white, radius 26px top, grabber 40×5 `#E9D9C3`, title + close ×, over `--scrim`.
+- **Dialog** (confirms): centred white card radius 24px, title 21px/800, two equal buttons:
+  Cancel (outlined) and the action (Delete = `--danger` white text; Reset = `--accent`).
+- **Toast:** `--ink` bar radius 16px above the bottom bar (bottom: 96px), white text, optional action
+  in `--accent` (Undo). Auto-hides after ~4s.
+- **Coming soon pill:** 12px/700 `--muted-2` on `--soon`, radius 999px. Anything marked Coming soon is
+  visibly disabled and does nothing when tapped. Never a dead button that looks active.
+
+## Category icons (inline SVG, viewBox 0 0 24 24, stroke currentColor, width 2, round caps/joins, no fill)
+
+| id | Name | Hint (shown in the category picker) | SVG inner markup |
+|---|---|---|---|
+| `fruit_veg` | Fruit & vegetables | Fresh fruit, vegetables, salads, herbs | `<path d="M12 7c-1.5-1.2-4.5-1.5-6 .5S4.5 14 7 18c1.3 2 3 2.5 5 1.5 2 1 3.7.5 5-1.5 2.5-4 2.5-8.5 1-10.5S13.5 5.8 12 7Z"/><path d="M12 7c0-2 1-3.5 3-4"/>` |
+| `bakery` | Bakery | Bread, pitta, tortillas, croissants | `<path d="M5 11a4 4 0 0 1 2-7h10a4 4 0 0 1 2 7v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1Z"/>` |
+| `dairy_coldcuts` | Dairy & cold cuts | Milk, yoghurt, eggs, all cheese, butter, ham, salami | `<path d="M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3Z"/><path d="M7 13h10"/>` |
+| `meat_fish` | Meat & fish | Fresh chicken, meat, mince, fish | `<path d="M3 12c3-4 8-5 12-3l4-3v12l-4-3c-4 2-9 1-12-3Z"/>` |
+| `frozen` | Frozen | Frozen food, pizza, ice cream | `<path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/>` |
+| `pantry` | Pantry | Pasta, rice, flour, tins, oils, sauces, spices, stock | `<path d="M7 8h10v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2Z"/><path d="M8 4h8v4H8z"/><path d="M7 13h10"/>` |
+| `breakfast` | Breakfast & spreads | Cereal, muesli, honey, jam, peanut butter | `<path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 7c0-1.5 1-2 1-3M12 7c0-1.5 1-2 1-3M16 7c0-1.5 1-2 1-3"/>` |
+| `snacks` | Snacks & sweets | Crisps, chocolate, biscuits, nuts, all bars, gum | `<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".8"/><circle cx="14" cy="9" r=".8"/><circle cx="10" cy="15" r=".8"/><circle cx="15" cy="14" r=".8"/>` |
+| `coffee_tea` | Coffee & tea | Coffee, tea, hot chocolate | `<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M9 3v3M12 3v3"/>` |
+| `drinks` | Drinks | Water, soft drinks, juice, iced tea | `<path d="M6 7h12l-1.5 13a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1Z"/><path d="M13 7l2-5h3"/>` |
+| `alcohol` | Alcohol | Wine, beer, spirits | `<path d="M8 3h8v5a4 4 0 0 1-8 0Z"/><path d="M12 12v9M8 21h8"/>` |
+| `household` | Cleaning & household | Cleaners, laundry, toilet paper, bags, foil | `<path d="M8 9h6v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1Z"/><path d="M9 9V6h4v3"/><path d="M13 6h4l-1 2"/>` |
+| `personal_care` | Personal care | Shampoo, soap, toothpaste, deodorant | `<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>` |
+| `baby` | Baby | Nappies, baby wipes, baby food | `<path d="M9 8h6v11a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2Z"/><path d="M10 8V6a2 2 0 0 1 4 0v2"/><path d="M9 12h6"/>` |
+| `pets` | Pets | Pet food, litter | `<circle cx="7" cy="10" r="1.6"/><circle cx="12" cy="7" r="1.6"/><circle cx="17" cy="10" r="1.6"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2Z"/>` |
+| `other` | Other | Anything else | `<path d="M4 8l8-4 8 4v8l-8 4-8-4Z"/><path d="M4 8l8 4 8-4M12 12v8"/>` |
+
+UI icons (menu, search, close, back, chevrons, check, basket, list, gear, receipt, chart, camera,
+photo marker, trash): copy the inline SVGs from the mockup files.

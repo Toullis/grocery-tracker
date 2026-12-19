@@ -6,21 +6,41 @@
   <title>Grocery Tracker</title>
   <meta name="description" content="Track your grocery spending by scanning receipts.">
   <!-- Keep in step with --bg below and the colours in manifest.json -->
-  <meta name="theme-color" content="#10201a">
+  <meta name="theme-color" content="#FFF6EA">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <style>
+    /* One file holds every weight. It has no Greek letters: those use the phone's own font. */
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+      font-weight: 400 800;
+      font-display: swap;
+    }
+
+    /* The design is described in design/DESIGN.md */
     :root {
-      color-scheme: dark;
-      --bg: #10201a;
-      --surface: #1a3028;
-      --border: #2b463b;
-      --text: #f1f6f3;
-      --muted: #a9beb4;
-      --accent: #5fd39a;
-      --danger: #ff9a90;
-      --tap: 3rem; /* smallest comfortable size for a thumb */
+      color-scheme: light;
+      --bg: #FFF6EA;
+      --card: #FFFFFF;
+      --ink: #3A2E25;
+      --muted: #7A6555;
+      --muted-2: #5E4D40;
+      --accent: #F2A93B;
+      --tint: #FDEBC8;
+      --icon: #9A5B00;
+      --line: #F0E0CA;
+      --dash: #E3CBA8;
+      --track: #F3E2C9;
+      --soon: #F6EBDC;
+      --off: #D9C7B3; /* arrows that can't be used */
+      --grey: #A79C92;
+      --danger: #B42318;
+      --shadow: 0 2px 10px rgba(120, 80, 30, .07);
+      /* Keeps the bottom bar clear of the line at the bottom of newer iPhones */
+      --bar-space: max(12px, env(safe-area-inset-bottom));
     }
 
     * { box-sizing: border-box; }
@@ -32,410 +52,623 @@
       min-height: 100vh;
       min-height: 100dvh; /* avoids the jump when the phone's address bar hides */
       background: var(--bg);
-      color: var(--text);
-      font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      overflow-anchor: none; /* layout() keeps the scroll steady itself, also on iPhone */
+      color: var(--ink);
+      font: 16px/1.26 "Plus Jakarta Sans", system-ui, sans-serif;
+      overflow-anchor: none; /* the page should only move when we move it */
     }
 
-    h1, h2, h3, p { margin: 0; }
+    h1, h2, p, ul, ol { margin: 0; padding: 0; }
+    h2 { font-size: 22px; font-weight: 800; overflow-wrap: anywhere; }
+    h2:focus { outline: 0; } /* sheets put the focus on their title, so the keyboard stays closed */
+    ul, ol { list-style: none; }
+    a { color: inherit; text-decoration: none; }
 
-    /* 1rem text in fields also stops iPhones zooming in on them */
-    button, input, select, textarea { font: inherit; color: inherit; }
-
+    /* 16px text in fields also stops iPhones zooming in on them */
+    button, input { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
     button, label, a { touch-action: manipulation; } /* no zoom on fast taps */
-
     button { cursor: pointer; }
+    button:disabled { cursor: default; }
 
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-    /* The safe-area values keep content clear of phone notches */
+    .icon {
+      display: block;
+      flex: none;
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon.big { width: 24px; height: 24px; }
+    .icon.small { width: 16px; height: 16px; }
+
+    /* ---- Parts used on several screens ---- */
+
+    .icon-button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; }
+
+    .tile {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--tint);
+      color: var(--icon);
+    }
+
+    .card { padding: 2px 14px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+
+    .pill {
+      flex: none;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--soon);
+      color: var(--muted-2);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 50px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      font-weight: 700;
+    }
+
+    .button.main, .button.danger { border-color: transparent; font-weight: 800; }
+    .button.main { background: var(--accent); }
+    .button.danger { background: var(--danger); color: #FFFFFF; }
+    .button:disabled { opacity: .45; }
+
+    /* The main button at the end of a sheet or page */
+    .button.large { min-height: 56px; border-radius: 16px; font-size: 17px; }
+
+    .link-button { min-height: 48px; width: 100%; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+    /* ---- Header: stays in view while the page scrolls ---- */
+
     header {
       position: sticky;
       top: 0;
       z-index: 1;
-      padding: calc(.25rem + env(safe-area-inset-top)) 0 .25rem;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .title-bar { display: flex; align-items: center; gap: .25rem; padding: 0 .5rem; }
-
-    /* Lives in the header so it stays visible on scroll. Same width as the list below. */
-    .search {
-      position: relative;
-      max-width: 40rem;
-      margin: 0 auto;
-      padding: .25rem .75rem .5rem;
-    }
-
-    .search .field { padding-right: var(--tap); }
-    .search input::-webkit-search-cancel-button { display: none; } /* we have our own, bigger × */
-    .search .icon-button { position: absolute; top: .25rem; right: .75rem; color: var(--muted); }
-
-    h1 { font-size: 1.25rem; }
-
-    .icon-button {
-      width: var(--tap);
-      height: var(--tap);
-      padding: .75rem;
-      border: 0;
-      border-radius: .75rem;
-      background: none;
-    }
-
-    .icon-button svg { display: block; width: 100%; height: 100%; }
-
-    main {
-      max-width: 40rem;
-      margin: 0 auto;
-      padding: 1rem .75rem calc(3rem + env(safe-area-inset-bottom));
-    }
-
-    .soon { padding: 4rem 1rem; text-align: center; color: var(--muted); }
-
-    .problem {
-      margin-bottom: 1rem;
-      padding: .75rem 1rem;
-      border: 1px solid var(--danger);
-      border-radius: .75rem;
-      color: var(--danger);
-    }
-
-    .field {
-      width: 100%;
-      min-height: var(--tap);
-      padding: .5rem .875rem;
-      border: 1px solid var(--border);
-      border-radius: .75rem;
+      padding-top: env(safe-area-inset-top); /* clear of phone notches */
       background: var(--bg);
     }
 
-    .field::placeholder { color: var(--muted); opacity: 1; }
+    header > *, main { max-width: 40rem; margin-left: auto; margin-right: auto; }
 
-    /* ---- Grocery list ---- */
+    .title-bar { display: flex; align-items: center; gap: 8px; padding: 14px 16px 4px; }
 
-    .section + .section { margin-top: 1.5rem; }
+    h1 { flex: 1; min-width: 0; font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
+    h1.long { font-size: 24px; letter-spacing: 0; }
 
-    .section-title {
+    #basket-count { padding-right: 6px; color: var(--muted); font-size: 15px; font-weight: 600; }
+
+    .search-bar { padding: 8px 16px 0; }
+
+    .search {
       display: flex;
       align-items: center;
-      gap: .5rem;
-      min-height: var(--tap);
-      padding: 0 .25rem;
-      font-size: 1.125rem;
-      font-weight: 600;
+      gap: 10px;
+      height: 50px;
+      padding: 0 4px 0 14px;
+      border: 2px solid transparent;
+      border-radius: 16px;
+      background: var(--card);
+      color: var(--muted);
+      box-shadow: 0 2px 8px rgba(120, 80, 30, .08);
     }
 
-    .section-title h2 { font: inherit; }
-    .total { color: var(--muted); font-weight: 400; }
+    .search:focus-within, .search.typing { border-color: var(--accent); box-shadow: none; }
 
-    .text-button {
-      min-height: var(--tap);
-      margin-left: auto;
-      padding: 0 .5rem;
-      border: 0;
-      background: none;
-      color: var(--accent);
-      font-size: 1rem;
-      font-weight: 600;
-    }
-
-    .empty { padding: 0 .25rem; color: var(--muted); }
-
-    .group + .group { margin-top: .25rem; }
-
-    .group h3 { font-size: 1rem; }
-
-    .group-toggle {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      min-height: var(--tap);
-      padding: 0 .75rem 0 .25rem;
-      border: 0;
-      background: none;
-      color: var(--accent);
-      font-weight: 600;
-      text-align: left;
-    }
-
-    /* Chevron: points right when closed, down when open */
-    .group-toggle::after {
-      content: "";
-      flex: none;
-      width: .5rem;
-      height: .5rem;
-      border: solid var(--muted);
-      border-width: 0 2px 2px 0;
-      transform: rotate(-45deg);
-    }
-
-    .group-toggle[aria-expanded="true"]::after { transform: rotate(45deg); }
-
-    .rows {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      border: 1px solid var(--border);
-      border-radius: .75rem;
-      background: var(--surface);
-      overflow: hidden;
-    }
-
-    .row { display: flex; align-items: center; min-height: 3.5rem; }
-    .row + .row { border-top: 1px solid var(--border); }
-
-    /* The whole square is tappable, not only the small box */
-    .tick {
-      flex: none;
-      display: grid;
-      place-items: center;
-      width: var(--tap);
-      height: 3.5rem;
-      cursor: pointer;
-    }
-
-    .tick input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--accent); cursor: inherit; }
-
-    .name {
+    #search {
       flex: 1;
       min-width: 0;
-      min-height: 3.5rem;
-      padding: .25rem .25rem .25rem 0;
-      border: 0;
-      background: none;
+      height: 100%;
+      outline: 0; /* the box around it shows the focus */
+      -webkit-appearance: none; /* older iPhones */
+      appearance: none;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    #search::placeholder { color: var(--muted); font-weight: 400; opacity: 1; }
+    #search::-webkit-search-cancel-button { display: none; } /* we have our own, bigger × */
+
+    .chips {
+      position: relative;
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px 0;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    .chips::-webkit-scrollbar { display: none; }
+
+    /* Taller than it looks, so it's easy to hit */
+    .chip { flex: none; height: 44px; white-space: nowrap; font-size: 14px; font-weight: 600; }
+
+    .chip span {
+      display: block;
+      padding: 7.5px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
+    }
+
+    .chip[aria-current] { font-weight: 700; }
+    .chip[aria-current] span { border-color: var(--ink); background: var(--ink); color: #FFFFFF; }
+    .chip:focus-visible { outline-offset: -2px; }
+
+    .progress { display: flex; align-items: center; gap: 12px; padding: 10px 16px 6px; font-size: 15px; font-weight: 800; }
+    .track { flex: 1; height: 12px; border-radius: 999px; background: var(--track); overflow: hidden; }
+    .track div { height: 100%; border-radius: 999px; background: var(--accent); }
+
+    main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+
+    .problem {
+      margin: 10px 16px;
+      padding: 12px 16px;
+      border: 1.5px solid var(--danger);
+      border-radius: 16px;
+      background: var(--card);
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    /* ---- List and Basket ---- */
+
+    #page-list, #page-basket { padding: 0 16px 88px; } /* room for the bottom bar */
+    #page-basket { padding-top: 10px; }
+
+    .cards { display: flex; flex-direction: column; gap: 12px; }
+
+    #toggle-all {
+      display: block;
+      height: 44px;
+      margin: 0 4px 0 auto;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: underline var(--accent) 3px;
+      text-underline-offset: 5px;
+    }
+
+    .card-toggle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 56px;
+      font-size: 17px;
+      font-weight: 700;
       text-align: left;
-      line-height: 1.25;
-      overflow-wrap: anywhere;
     }
 
-    .step {
-      flex: none;
-      width: var(--tap);
-      height: 3.5rem;
-      border: 0;
-      background: none;
-      color: var(--accent);
-      font-size: 1.5rem;
-      line-height: 1;
+    .card-toggle span:not(.tile) { flex: 1; min-width: 0; }
+    .card-toggle .chevron { color: var(--muted); stroke-width: 2.2; }
+    .card-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+
+    .row { display: flex; align-items: center; gap: 10px; min-height: 59px; border-top: 1px dashed var(--line); }
+    .row.nothing { color: var(--muted); font-size: 14px; }
+
+    .name {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      align-self: stretch;
+      min-width: 0;
+      padding: 9px 0;
+      text-align: left;
     }
 
-    .step:disabled { color: var(--border); cursor: default; }
-
-    .count {
-      flex: none;
-      width: 2.5rem;
-      height: 2.5rem;
-      padding: 0;
-      border: 1px solid var(--border);
-      border-radius: .5rem;
-      background: var(--bg);
-      text-align: center;
-    }
-
-    .row.none .count { color: var(--muted); }
-    .row.ticked .item-name { color: var(--muted); text-decoration: line-through; }
-
-    .item-name { display: block; }
+    .name-line { display: flex; align-items: center; gap: 6px; max-width: 100%; font-weight: 600; }
+    .name-line .icon { color: var(--icon); }
+    .item-name { min-width: 0; overflow-wrap: anywhere; }
+    .item-name b { font-weight: 800; }
 
     .item-note {
-      display: block;
+      max-width: 100%;
+      margin-top: 1px;
       overflow: hidden;
       white-space: nowrap; /* also turns line breaks into spaces */
       text-overflow: ellipsis;
       color: var(--muted);
-      font-size: .8125rem;
-      line-height: 1.4;
+      font-size: 13px;
     }
-    .row.ticked .count, .row.ticked .step:enabled { color: var(--muted); }
+
+    .add { display: grid; place-items: center; flex: none; width: 44px; height: 44px; }
+    .add .tile { color: var(--ink); font-size: 22px; font-weight: 700; }
+
+    .stepper { display: flex; align-items: center; flex: none; height: 40px; border-radius: 12px; background: var(--accent); }
+    .step { width: 40px; height: 44px; font-size: 20px; font-weight: 700; }
+    .step:disabled { opacity: .35; }
+    .count { width: 24px; height: 40px; border-radius: 6px; text-align: center; font-weight: 800; }
+    .count:focus { outline: 2px solid var(--ink); outline-offset: -6px; }
+
+    #basket .card { padding-left: 6px; }
+    #basket .card-toggle { padding-left: 8px; }
+    #basket .row { gap: 6px; }
+
+    /* The whole square is tappable, not only the small box */
+    .tick { display: grid; place-items: center; flex: none; align-self: stretch; width: 44px; cursor: pointer; }
+    .tick > * { grid-area: 1 / 1; }
+    .tick .icon { visibility: hidden; stroke-width: 3; pointer-events: none; }
+
+    .tick input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border: 2.5px solid var(--dash);
+      border-radius: 8px;
+      cursor: inherit;
+    }
+
+    .row.ticked { opacity: .5; }
+    .row.ticked .item-name { text-decoration: line-through; }
+    .row.ticked .tick input { border: 0; background: var(--accent); }
+    .row.ticked .tick .icon { visibility: visible; }
+
+    .quantity {
+      display: grid;
+      place-items: center;
+      flex: none;
+      min-width: 34px;
+      height: 30px;
+      padding: 0 6px;
+      border-radius: 10px;
+      background: var(--tint);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    #finish {
+      min-height: 58px;
+      margin-top: 24px;
+      border-radius: 18px;
+      font-size: 17px;
+      box-shadow: 0 6px 18px rgba(200, 130, 20, .3);
+    }
 
     /* ---- Search results ---- */
 
-    .result { display: flex; align-items: center; min-height: 3.5rem; padding-left: .875rem; }
-    .result + .result { border-top: 1px solid var(--border); }
-    .result small { display: block; color: var(--muted); font-size: .8125rem; }
-    .result.ticked .item-name { color: var(--muted); text-decoration: line-through; }
-    .result-count { flex: none; min-width: 2rem; text-align: center; }
-    .result.none .result-count { color: var(--muted); }
-    .result .step { width: 4rem; font-size: 1.75rem; }
+    #matches { margin: 16px 4px 8px; color: var(--muted); font-size: 14px; font-weight: 600; }
+    #results .row { min-height: 63px; }
+    #results .row:first-child { border-top: 0; }
 
-    .add-new {
-      width: 100%;
-      min-height: 3.5rem;
-      padding: .5rem .875rem;
-      border: 0;
-      background: none;
-      color: var(--accent);
-      font-weight: 600;
-      text-align: left;
-      overflow-wrap: anywhere;
+    .add-new { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; font-weight: 700; text-align: left; }
+    .add-new span:last-child { min-width: 0; overflow-wrap: anywhere; }
+    .add-new .tile { border: 2px dashed var(--dash); background: none; color: var(--ink); font-size: 20px; }
+
+    /* ---- Bottom bar ---- */
+
+    #tabs {
+      position: fixed;
+      z-index: 1;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      justify-content: center;
+      height: calc(68px + var(--bar-space));
+      padding-bottom: var(--bar-space);
+      border-top: 1px solid var(--line);
+      background: var(--card);
     }
+
+    .tab {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      max-width: 20rem;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tab .icon { width: 22px; height: 22px; }
+    .tab[aria-current] { color: var(--ink); font-weight: 800; }
+    .tab[aria-current] .tab-icon { background: var(--accent); }
+    .tab:focus-visible { outline-offset: -4px; }
+    .tab-icon { position: relative; display: grid; place-items: center; width: 60px; height: 32px; border-radius: 999px; }
+
+    #badge {
+      position: absolute;
+      top: -2px;
+      right: 8px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .tab[aria-current] #badge { top: -4px; right: 4px; }
 
     /* placeToast() lifts it above the on-screen keyboard */
     .toast {
       position: fixed;
       z-index: 2;
-      left: .75rem;
-      right: .75rem;
-      bottom: calc(.75rem + env(safe-area-inset-bottom));
+      left: 16px;
+      right: 16px;
+      bottom: calc(84px + var(--bar-space));
       display: flex;
       align-items: center;
-      min-height: 3.25rem;
-      max-width: 38.5rem;
+      gap: 12px;
+      min-height: 54px;
+      max-width: 38rem;
       margin: 0 auto;
-      padding: .125rem .5rem .125rem 1rem;
-      border-radius: .75rem;
-      background: var(--text);
-      color: var(--bg);
-      box-shadow: 0 .25rem 1rem rgb(0 0 0 / .5);
+      padding: 5px 6px 5px 18px;
+      border-radius: 16px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(58, 46, 37, .3);
     }
 
-    .toast span { overflow-wrap: anywhere; }
-    .toast .text-button { flex: none; color: inherit; text-decoration: underline; }
+    .toast .icon { color: var(--accent); stroke-width: 2.4; }
+    #toast-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    #undo { flex: none; height: 44px; padding: 0 14px; color: var(--accent); font-weight: 800; }
+    #undo:focus-visible { outline-color: var(--accent); outline-offset: -4px; }
 
-    /* ---- Side menu and bottom sheets ---- */
+    /* ---- Pages with one message in the middle: empty Basket, coming soon ---- */
 
-    dialog { border: 0; background: var(--surface); color: var(--text); }
-    dialog::backdrop { background: rgb(0 0 0 / .6); }
-
-    #menu {
-      width: min(18rem, 85vw);
-      height: 100%;
-      max-height: none;
-      margin: 0;
-      padding: calc(1rem + env(safe-area-inset-top)) .75rem 1rem;
-      border-right: 1px solid var(--border);
-    }
-
-    #menu p { padding: .25rem .75rem 1rem; font-size: 1.25rem; font-weight: 700; color: var(--accent); }
-
-    #menu a {
-      display: flex;
-      align-items: center;
-      min-height: 3.25rem;
-      padding: 0 .75rem;
-      border-radius: .75rem;
-      color: inherit;
-      text-decoration: none;
-    }
-
-    #menu[open] { display: flex; flex-direction: column; }
-    #version { margin-top: auto; padding: 1rem .75rem 0; color: var(--muted); font-size: .8125rem; }
+    .message { padding: 20vh 32px 0; text-align: center; }
+    #basket-empty { padding: calc(20vh - 10px) 16px 0; }
+    .message .tile { width: 88px; height: 88px; margin: 0 auto; border-radius: 28px; }
+    .message .tile .icon { width: 44px; height: 44px; stroke-width: 1.8; }
+    .message h2 { margin-top: 22px; }
+    .message p { margin-top: 8px; color: var(--muted-2); }
+    .message .button { width: 200px; min-height: 52px; margin: 24px auto 0; border-radius: 16px; }
+    #page-soon .tile { background: var(--accent); color: var(--ink); }
+    #page-soon .button { width: 220px; border-color: #E8D6BE; background: var(--card); }
 
     /* ---- Settings and Reorder categories ---- */
 
-    .setting {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: .75rem;
-      min-height: 4rem;
-      padding: .5rem 1.125rem .5rem .875rem;
-      color: inherit;
-      text-decoration: none;
-      line-height: 1.35;
-    }
+    #page-settings, #page-reorder { padding: 0 16px; }
+    #page-settings h2 { margin: 24px 4px 8px; color: var(--muted); font-size: 15px; font-weight: 700; }
+    #page-settings h2:first-child { margin-top: 20px; }
+    #page-settings .card, #page-reorder .card { padding-top: 0; padding-bottom: 0; }
 
-    .setting small { display: block; color: var(--muted); font-size: .875rem; }
+    .setting { display: flex; align-items: center; gap: 12px; min-height: 70px; padding: 8px 0; }
+    .setting > span:not(.tile, .pill) { flex: 1; min-width: 0; font-weight: 700; }
+    .setting small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .setting > .icon { color: var(--muted); stroke-width: 2.2; }
+    .setting.off { color: var(--muted); }
+    .setting.off .tile { background: var(--soon); color: inherit; }
+    .version { display: flex; align-items: center; justify-content: space-between; min-height: 60px; font-weight: 600; }
+    .version b { color: var(--muted); font-weight: 700; }
 
-    .setting::after {
-      content: "";
-      flex: none;
-      width: .5rem;
-      height: .5rem;
-      border: solid var(--muted);
-      border-width: 0 2px 2px 0;
-      transform: rotate(-45deg);
-    }
+    .intro { margin: 4px 4px 12px; color: var(--muted); font-size: 14px; }
+    #page-reorder .card { padding-right: 6px; }
 
-    .order-row { display: flex; align-items: center; min-height: 3.5rem; padding-left: .875rem; }
-    .order-row + .order-row { border-top: 1px solid var(--border); }
-    .order-row.moved { background: var(--border); } /* shows which one you are moving */
-    .order-row.moved .step:disabled { color: var(--surface); }
-    .order-name { flex: 1; min-width: 0; padding: .5rem 0; line-height: 1.3; }
-    .order-name small { display: block; color: var(--muted); font-size: .8125rem; }
+    .order-row { display: flex; align-items: center; gap: 12px; min-height: 61px; font-weight: 600; }
+    .order-row + .order-row { border-top: 1px dashed var(--line); }
+    .order-row span:not(.tile) { flex: 1; min-width: 0; }
+    /* Shows which one you are moving */
+    .order-row.moved { margin: 0 -2px 0 -8px; padding: 0 2px 0 8px; border-radius: 14px; background: var(--bg); }
+    .order-row .icon { stroke-width: 2.4; }
+    .order-row .tile .icon { stroke-width: 2; }
+    .order-row .icon-button:disabled { color: var(--off); }
 
-    /* Stays in reach at the bottom, after however many moves */
-    .order-buttons {
-      position: sticky;
-      bottom: 0;
+    #reorder-done { margin: 18px 0 8px; }
+    #ask-reset { font-size: 15px; }
+
+    /* ---- Side menu ---- */
+
+    dialog { border: 0; padding: 0; background: var(--card); color: var(--ink); }
+    dialog::backdrop { background: rgba(58, 46, 37, .45); } /* older phones can't use variables here */
+
+    #menu {
+      width: min(304px, 85vw);
+      height: 100%;
+      max-height: none;
       margin: 0;
-      padding: .75rem 0 calc(.75rem + env(safe-area-inset-bottom));
-      background: var(--bg);
+      padding: calc(22px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));
+      border-radius: 0 26px 26px 0;
+      box-shadow: 8px 0 30px rgba(58, 46, 37, .2);
     }
 
-    #menu a[aria-current] { background: var(--border); font-weight: 600; }
+    #menu[open] { display: flex; flex-direction: column; }
+
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 22px; font-size: 18px; font-weight: 800; }
+    .brand .tile { width: 46px; height: 46px; border-radius: 14px; background: var(--accent); color: var(--ink); }
+    .brand .tile .icon { width: 26px; height: 26px; }
+    .brand small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
+    .brand small::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--grey); }
+
+    #menu a { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 12px; border-radius: 14px; font-weight: 600; }
+    #menu a .icon { width: 22px; height: 22px; }
+    #menu a span:not(.pill) { flex: 1; }
+    #menu a[aria-current] { background: var(--tint); font-weight: 800; }
+    #menu hr { height: 1px; margin: 12px 8px; border: 0; background: var(--line); }
+    #version { margin-top: auto; padding: 0 12px; color: var(--muted); font-size: 13px; }
+
+    /* ---- Bottom sheets ---- */
 
     .sheet {
       width: 100%;
       max-width: 40rem;
+      max-height: calc(100vh - 24px);
+      max-height: calc(100dvh - 24px);
       margin: auto auto 0;
-      padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
-      border-top: 1px solid var(--border);
-      border-radius: 1.25rem 1.25rem 0 0;
+      padding: 10px 20px calc(16px + var(--bar-space));
+      border-radius: 26px 26px 0 0;
+      box-shadow: 0 -8px 30px rgba(58, 46, 37, .2);
+      overscroll-behavior: contain;
     }
 
-    .sheet h2 { margin-bottom: 1rem; font-size: 1.25rem; outline: 0; overflow-wrap: anywhere; }
-    #sheet label { display: block; margin-bottom: .25rem; color: var(--muted); }
-    #sheet .field { margin-bottom: .25rem; }
-    .note-box { position: relative; }
-    .note-box .field { display: block; padding-right: var(--tap); resize: none; }
-    .note-box .icon-button { position: absolute; top: 0; right: 0; color: var(--muted); }
-    .sheet .help { min-height: 1.5rem; margin-bottom: .75rem; font-size: .875rem; color: var(--muted); }
-    .sheet .help.error { color: var(--danger); }
+    .sheet::before {
+      content: "";
+      display: block;
+      width: 40px;
+      height: 5px;
+      margin: 0 auto 10px;
+      border-radius: 999px;
+      background: #E9D9C3;
+    }
 
-    #picker { max-height: 85vh; padding-top: 0; overscroll-behavior: contain; }
+    .sheet-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sheet .icon-button { color: var(--muted); }
+    .sheet .icon-button .icon { width: 22px; height: 22px; stroke-width: 2.2; }
 
-    /* Cancel stays in reach while the categories scroll */
-    .picker-title {
-      position: sticky;
-      top: 0;
+    .label { display: block; margin: 16px 0 6px; color: var(--muted); font-size: 14px; font-weight: 700; }
+    .sheet-title + .label { margin-top: 10px; }
+
+    .field {
+      width: 100%;
+      height: 50px;
+      padding: 0 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      background: var(--bg);
+    }
+
+    .field:focus { outline: 0; border-color: var(--accent); }
+    .field[aria-invalid="true"] { border: 2px solid var(--danger); }
+    #edit-name { font-weight: 600; }
+    .error { margin-top: 6px; color: var(--danger); font-size: 14px; font-weight: 700; }
+
+    .photo { display: flex; align-items: center; gap: 12px; opacity: .6; }
+
+    .photo button {
+      display: grid;
+      place-items: center;
+      width: 64px;
+      height: 64px;
+      border: 2px dashed var(--dash);
+      border-radius: 14px;
+      background: var(--bg);
+      color: var(--icon);
+    }
+
+    #change-category {
       display: flex;
       align-items: center;
-      gap: .5rem;
-      padding: .75rem 0;
-      background: var(--surface);
-    }
-
-    #picker h2 { margin: 0; }
-
-    .category {
-      display: block;
+      gap: 12px;
       width: 100%;
-      min-height: 3.5rem;
-      padding: .5rem 0;
-      border: 0;
-      border-top: 1px solid var(--border);
-      background: none;
-      text-align: left;
-      line-height: 1.35;
-    }
-
-    .category small { display: block; color: var(--muted); font-size: .875rem; }
-
-    .buttons { display: flex; gap: .75rem; margin-top: .75rem; }
-    .buttons.stacked { flex-direction: column; }
-
-    .button {
-      flex: 1;
-      min-height: var(--tap);
-      border: 1px solid var(--border);
-      border-radius: .75rem;
-      background: none;
+      height: 54px;
+      padding: 0 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
       font-weight: 600;
+      text-align: left;
     }
 
-    .button.main { border-color: var(--accent); background: var(--accent); color: var(--bg); }
-    .button.danger { color: var(--danger); }
+    #change-category .tile { width: 34px; height: 34px; border-radius: 11px; }
+    #category-name { flex: 1; min-width: 0; }
+    #change-category b { font-size: 14px; font-weight: 700; }
 
-    #finish { width: 100%; margin-top: 1rem; }
+    #edit-count { display: flex; }
+    #edit-count .stepper { height: 44px; }
+    #edit-count .step { width: 44px; }
+    #edit-count .count { font-size: 17px; }
 
-    #finish-sheet .button { flex: none; width: 100%; padding: .625rem 1rem; }
-    #finish-sheet small { display: block; color: var(--muted); font-weight: 400; }
-    #finish-sheet .button:disabled { opacity: .45; cursor: default; }
+    #save-edit { margin-top: 22px; }
+
+    #ask-delete {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 48px;
+      margin-top: 8px;
+      color: var(--danger);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    #ask-delete .icon { width: 18px; height: 18px; }
+
+    #picker { max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); padding-top: 0; }
+    #picker::before { display: none; }
+
+    /* The title and × stay in reach while the categories scroll */
+    .picker-top { position: sticky; top: 0; z-index: 1; padding: 25px 0 8px; background: var(--card); }
+
+    .picker-top::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: calc(50% - 20px);
+      width: 40px;
+      height: 5px;
+      border-radius: 999px;
+      background: #E9D9C3;
+    }
+
+    .picker-top .sheet-title { align-items: flex-start; }
+    .picker-top h2 { padding-top: 1px; }
+    .picker-top p:not(.error) { margin-top: 4px; color: var(--muted); font-size: 14px; }
+
+    .category { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 63px; font-weight: 700; text-align: left; }
+    .category + .category { border-top: 1px dashed var(--line); }
+    .category span:not(.tile) { flex: 1; min-width: 0; }
+    .category small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+
+    #finish-sheet::before { margin-bottom: 14px; }
+    #finish-text { margin: 4px 0 18px; color: var(--muted); font-size: 15px; }
+
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 16px;
+      border: 1.5px solid transparent;
+      border-radius: 18px;
+      font-size: 17px;
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .choice + .choice { margin-top: 10px; border-color: var(--line); }
+    .choice .tile { width: 40px; height: 40px; color: var(--ink); }
+    .choice .icon { width: 22px; height: 22px; }
+    .choice small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+    .choice:disabled { opacity: .45; }
+    #clear-bought { background: var(--accent); }
+    #clear-bought .tile { background: rgba(255, 255, 255, .55); }
+    #clear-bought .icon { stroke-width: 2.4; }
+    #clear-bought small { color: inherit; font-weight: 500; }
+    #cancel-finish { margin-top: 12px; }
+
+    /* ---- Are you sure? ---- */
+
+    #ask {
+      width: calc(100% - 56px);
+      max-width: 24rem;
+      margin: auto;
+      padding: 24px 20px 18px;
+      border-radius: 24px;
+      box-shadow: 0 12px 40px rgba(58, 46, 37, .3);
+    }
+
+    #ask h2 { font-size: 21px; }
+    #ask p { margin-top: 8px; color: var(--muted-2); font-size: 15px; }
+    #ask div { display: flex; gap: 10px; margin-top: 20px; }
 
     @media (prefers-reduced-motion: no-preference) {
+      .track div { transition: width .25s; }
+      .chevron { transition: transform .2s; }
       #menu[open] { animation: from-left .2s ease-out; }
       .sheet[open] { animation: from-below .2s ease-out; }
       @keyframes from-left { from { transform: translateX(-100%); } }
@@ -444,23 +677,73 @@
   </style>
 </head>
 <body>
+  <!-- Every icon in the app. Category icons are named after the category's id. -->
+  <svg hidden>
+    <symbol id="i-fruit_veg" viewBox="0 0 24 24"><path d="M12 7c-1.5-1.2-4.5-1.5-6 .5S4.5 14 7 18c1.3 2 3 2.5 5 1.5 2 1 3.7.5 5-1.5 2.5-4 2.5-8.5 1-10.5S13.5 5.8 12 7Z"/><path d="M12 7c0-2 1-3.5 3-4"/></symbol>
+    <symbol id="i-bakery" viewBox="0 0 24 24"><path d="M5 11a4 4 0 0 1 2-7h10a4 4 0 0 1 2 7v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="i-dairy_coldcuts" viewBox="0 0 24 24"><path d="M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3Z"/><path d="M7 13h10"/></symbol>
+    <symbol id="i-meat_fish" viewBox="0 0 24 24"><path d="M3 12c3-4 8-5 12-3l4-3v12l-4-3c-4 2-9 1-12-3Z"/></symbol>
+    <symbol id="i-frozen" viewBox="0 0 24 24"><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/></symbol>
+    <symbol id="i-pantry" viewBox="0 0 24 24"><path d="M7 8h10v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2Z"/><path d="M8 4h8v4H8z"/><path d="M7 13h10"/></symbol>
+    <symbol id="i-breakfast" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 7c0-1.5 1-2 1-3M12 7c0-1.5 1-2 1-3M16 7c0-1.5 1-2 1-3"/></symbol>
+    <symbol id="i-snacks" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".8"/><circle cx="14" cy="9" r=".8"/><circle cx="10" cy="15" r=".8"/><circle cx="15" cy="14" r=".8"/></symbol>
+    <symbol id="i-coffee_tea" viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M9 3v3M12 3v3"/></symbol>
+    <symbol id="i-drinks" viewBox="0 0 24 24"><path d="M6 7h12l-1.5 13a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1Z"/><path d="M13 7l2-5h3"/></symbol>
+    <symbol id="i-alcohol" viewBox="0 0 24 24"><path d="M8 3h8v5a4 4 0 0 1-8 0Z"/><path d="M12 12v9M8 21h8"/></symbol>
+    <symbol id="i-household" viewBox="0 0 24 24"><path d="M8 9h6v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1Z"/><path d="M9 9V6h4v3"/><path d="M13 6h4l-1 2"/></symbol>
+    <symbol id="i-personal_care" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></symbol>
+    <symbol id="i-baby" viewBox="0 0 24 24"><path d="M9 8h6v11a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2Z"/><path d="M10 8V6a2 2 0 0 1 4 0v2"/><path d="M9 12h6"/></symbol>
+    <symbol id="i-pets" viewBox="0 0 24 24"><circle cx="7" cy="10" r="1.6"/><circle cx="12" cy="7" r="1.6"/><circle cx="17" cy="10" r="1.6"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-other" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4Z"/><path d="M4 8l8 4 8-4M12 12v8"/></symbol>
+
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+    <symbol id="i-basket" viewBox="0 0 24 24"><path d="M5 9h14l-1.5 10a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></symbol>
+    <symbol id="i-receipts" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 8h6M9 12h6"/></symbol>
+    <symbol id="i-analytics" viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-7"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+    <symbol id="i-order" viewBox="0 0 24 24"><path d="M8 4v16M8 4 5 7M8 4l3 3M16 20V4M16 20l-3-3M16 20l3-3"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15 15a5 5 0 0 1 6 5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-8 8"/></symbol>
+    <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  </svg>
+
   <header>
     <div class="title-bar">
-      <button class="icon-button" id="open-menu" aria-label="Open menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M3 6h18M3 12h18M3 18h18"/>
-        </svg>
+      <button class="icon-button" type="button" id="open-menu" aria-label="Menu">
+        <svg class="icon big" aria-hidden="true"><use href="#i-menu"/></svg>
       </button>
-      <h1 id="page-title">Grocery list</h1>
+      <button class="icon-button" type="button" id="back" aria-label="Back to Settings" hidden>
+        <svg class="icon big" aria-hidden="true"><use href="#i-back"/></svg>
+      </button>
+      <h1 id="page-title">Groceries</h1>
+      <span id="basket-count" hidden></span>
     </div>
-    <div class="search" id="search-bar">
-      <input class="field" id="search" type="search" placeholder="Search or add an item" aria-label="Search or add an item"
-        maxlength="60" autocomplete="off" enterkeyhint="done">
-      <button class="icon-button" type="button" id="clear-search" aria-label="Clear search" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M5 5l14 14M19 5L5 19"/>
-        </svg>
-      </button>
+
+    <div class="search-bar" id="search-bar">
+      <div class="search" id="search-box">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="search" type="search" placeholder="Search or add an item" aria-label="Search or add an item"
+          maxlength="60" autocomplete="off" enterkeyhint="done">
+        <button class="icon-button" type="button" id="clear-search" aria-label="Clear search" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="chips" id="chips" role="group" aria-label="Go to a category"></div>
+
+    <div class="progress" id="progress" hidden>
+      <div class="track"><div id="progress-bar"></div></div>
+      <span id="progress-text"></span>
     </div>
   </header>
 
@@ -468,152 +751,185 @@
     <p class="problem" id="problem" role="alert" hidden></p>
 
     <div id="page-list">
-      <ul class="rows" id="results" aria-label="Search results" hidden></ul>
-
-      <div id="lists">
-        <section class="section">
-          <div class="section-title"><h2>Basket</h2> <span class="total" id="basket-total"></span></div>
-          <p class="empty" id="basket-empty">Nothing here yet. Search for an item, or open a category below and tap +.</p>
-          <div id="basket"></div>
-          <button class="button main" type="button" id="finish" hidden>Finish shopping</button>
-        </section>
-
-        <section class="section">
-          <div class="section-title">
-            <h2>Items list</h2>
-            <button class="text-button" type="button" id="toggle-all"></button>
-          </div>
-          <div id="items"></div>
-        </section>
+      <div id="search-results" hidden>
+        <p id="matches" role="status"></p>
+        <ul class="card" id="results" aria-label="Search results"></ul>
       </div>
+      <div id="all-items">
+        <button type="button" id="toggle-all"></button>
+        <div class="cards" id="list"></div>
+      </div>
+    </div>
+
+    <div id="page-basket" hidden>
+      <div class="cards" id="basket"></div>
+      <button class="button main" type="button" id="finish">Finish shopping</button>
+      <div class="message" id="basket-empty">
+        <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-basket"/></svg></span>
+        <h2>Your basket is empty</h2>
+        <p>Tap + on items in the List, or search to add something new.</p>
+        <button class="button main" type="button" id="go-to-list">Go to List</button>
+      </div>
+    </div>
+
+    <div class="message" id="page-soon" hidden>
+      <span class="tile"><svg class="icon" aria-hidden="true"><use id="soon-icon"/></svg></span>
+      <h2>Coming soon</h2>
+      <p id="soon-text"></p>
+      <a class="button" href="#list">Back to my list</a>
     </div>
 
     <div id="page-settings" hidden>
-      <ul class="rows">
-        <li>
-          <a class="setting" href="#reorder" id="open-reorder">
-            <span>Reorder categories <small>Change the order categories appear in</small></span>
-          </a>
-        </li>
-      </ul>
-    </div>
-
-    <div id="page-reorder" hidden>
-      <ol class="rows" id="order-rows"></ol>
-      <div class="buttons order-buttons">
-        <button class="button" type="button" id="ask-reset">Reset to default order</button>
-        <button class="button main" type="button" id="reorder-done">Done</button>
+      <h2>Grocery list</h2>
+      <div class="card">
+        <a class="setting" href="#reorder" id="open-reorder">
+          <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-order"/></svg></span>
+          <span>Reorder categories <small>Change the order categories appear in</small></span>
+          <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
+        </a>
+      </div>
+      <h2>Household</h2>
+      <div class="card">
+        <div class="setting off">
+          <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg></span>
+          <span>Account and sharing <small>Sign in and invite your household</small></span>
+          <span class="pill">Coming soon</span>
+        </div>
+      </div>
+      <h2>About</h2>
+      <div class="card">
+        <p class="version">Version <b id="settings-version"></b></p>
       </div>
     </div>
 
-    <p class="soon" id="page-soon" hidden>Coming soon</p>
+    <div id="page-reorder" hidden>
+      <p class="intro">Set the order to match your supermarket. It is used in the List, the Basket and the category picker.</p>
+      <ol class="card" id="order-rows"></ol>
+      <button class="button main large" type="button" id="reorder-done">Done</button>
+      <button class="link-button" type="button" id="ask-reset">Reset to default order</button>
+    </div>
   </main>
+
+  <nav id="tabs" aria-label="Grocery list">
+    <button class="tab" type="button" data-tab="list">
+      <span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span>List
+    </button>
+    <button class="tab" type="button" data-tab="basket">
+      <span class="tab-icon">
+        <svg class="icon" aria-hidden="true"><use href="#i-basket"/></svg>
+        <span id="badge" hidden></span>
+      </span>Basket
+    </button>
+  </nav>
 
   <div role="status">
     <div class="toast" id="toast" hidden>
+      <svg class="icon" id="toast-check" aria-hidden="true"><use href="#i-check"/></svg>
       <span id="toast-text"></span>
-      <button class="text-button" type="button" id="undo">Undo</button>
+      <button type="button" id="undo">Undo</button>
     </div>
   </div>
 
   <!-- <dialog> gives us Esc / Android back to close, and keeps taps off the page behind -->
-  <dialog id="menu" aria-label="Menu">
-    <p>Grocery Tracker</p>
+  <dialog id="menu" aria-label="Main menu">
+    <div class="brand">
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-basket"/></svg></span>
+      <span>Grocery Tracker <small>Saved on this phone</small></span>
+    </div>
     <nav>
-      <a href="#list">Grocery list</a>
-      <a href="#receipts">Receipts</a>
-      <a href="#analytics">Analytics</a>
-      <a href="#settings">Settings</a>
+      <a href="#list"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span>Grocery list</span></a>
+      <a href="#receipts"><svg class="icon" aria-hidden="true"><use href="#i-receipts"/></svg><span>Receipts</span><span class="pill">Coming soon</span></a>
+      <a href="#analytics"><svg class="icon" aria-hidden="true"><use href="#i-analytics"/></svg><span>Analytics</span><span class="pill">Coming soon</span></a>
+      <hr>
+      <a href="#settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></a>
     </nav>
     <small id="version"></small>
   </dialog>
 
-  <dialog class="sheet" id="reset-sheet" aria-labelledby="reset-title">
-    <h2 id="reset-title" tabindex="-1" autofocus>Reset to the default order?</h2>
-    <div class="buttons stacked">
-      <button class="button danger" type="button" id="confirm-reset">Reset</button>
-      <button class="button" type="button" id="cancel-reset">Cancel</button>
-    </div>
-  </dialog>
-
   <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
     <form id="edit-form" novalidate>
-      <!-- Takes the focus first, so the keyboard doesn't pop up before it's needed -->
-      <h2 id="sheet-title" tabindex="-1" autofocus>Edit item</h2>
-      <label for="edit-name">Name</label>
-      <input class="field" id="edit-name" maxlength="60" autocomplete="off" aria-describedby="edit-error">
-      <p class="help error" id="edit-error" role="alert"></p>
-      <label for="edit-note">Note</label>
-      <div class="note-box">
-        <textarea class="field" id="edit-note" rows="2" maxlength="120" placeholder="e.g. 1.5 kg, the blue one"
-          autocomplete="off" aria-describedby="note-counter"></textarea>
-        <button class="icon-button" type="button" id="clear-note" aria-label="Clear note" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="M5 5l14 14M19 5L5 19"/>
-          </svg>
+      <div class="sheet-title">
+        <h2 id="sheet-title" tabindex="-1" autofocus>Edit item</h2>
+        <button class="icon-button" type="button" data-close aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
       </div>
-      <p class="help" id="note-counter"></p>
-      <label for="edit-category">Category</label>
-      <select class="field" id="edit-category" aria-describedby="edit-hint"></select>
-      <p class="help" id="edit-hint"></p>
-      <div class="buttons">
-        <button class="button" type="button" id="cancel-edit">Cancel</button>
-        <button class="button main">Save</button>
+
+      <label class="label" for="edit-name">Name</label>
+      <input class="field" id="edit-name" maxlength="60" autocomplete="off" aria-describedby="edit-error">
+      <p class="error" id="edit-error" role="alert" hidden></p>
+
+      <label class="label" for="edit-note">Note</label>
+      <input class="field" id="edit-note" maxlength="50" autocomplete="off">
+
+      <span class="label">Photo</span>
+      <div class="photo">
+        <button type="button" disabled aria-label="Add photo, coming soon">
+          <svg class="icon big" aria-hidden="true"><use href="#i-camera"/></svg>
+        </button>
+        <span class="pill">Coming soon</span>
       </div>
-      <div class="buttons">
-        <button class="button danger" type="button" id="ask-delete">Delete item</button>
-      </div>
+
+      <span class="label">Category</span>
+      <button type="button" id="change-category">
+        <span class="tile" id="category-icon"></span>
+        <span id="category-name"></span>
+        <b>Change</b>
+      </button>
+
+      <span class="label">In basket</span>
+      <div id="edit-count"></div>
+
+      <button class="button main large" id="save-edit">Save</button>
+      <button type="button" id="ask-delete">
+        <svg class="icon" aria-hidden="true"><use href="#i-bin"/></svg>Delete item
+      </button>
     </form>
-    <div id="delete-confirm" hidden>
-      <h2 id="delete-title" tabindex="-1"></h2>
-      <p>Are you sure?</p>
-      <!-- Cancel sits where "Delete item" was, so a double tap can't delete by accident -->
-      <div class="buttons stacked">
-        <button class="button danger" type="button" id="confirm-delete">Delete</button>
-        <button class="button" type="button" id="cancel-delete">Cancel</button>
-      </div>
-    </div>
   </dialog>
 
   <dialog class="sheet" id="picker" aria-labelledby="picker-title">
-    <div class="picker-title">
-      <h2 id="picker-title" tabindex="-1" autofocus></h2>
-      <button class="text-button" type="button" id="cancel-picker">Cancel</button>
+    <div class="picker-top">
+      <div class="sheet-title">
+        <div>
+          <h2 id="picker-title" tabindex="-1" autofocus></h2>
+          <p id="picker-help">Which category does it belong to?</p>
+        </div>
+        <button class="icon-button" type="button" data-close aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <p class="error" id="picker-error" role="alert" hidden></p>
     </div>
-    <p class="help error" id="picker-error" role="alert" hidden></p>
     <div id="picker-categories"></div>
   </dialog>
 
   <dialog class="sheet" id="finish-sheet" aria-labelledby="finish-title">
     <h2 id="finish-title" tabindex="-1" autofocus>Finish shopping</h2>
-    <div class="buttons stacked">
-      <button class="button" type="button" id="clear-bought">
-        <span id="clear-bought-label"></span>
-        <small>Unticked items stay in the Basket</small>
-      </button>
-      <button class="button danger" type="button" id="clear-all">
-        <span id="clear-all-label"></span>
-        <small>Empties the whole Basket</small>
-      </button>
-      <button class="button" type="button" id="cancel-finish">Cancel</button>
-    </div>
+    <p id="finish-text"></p>
+    <button class="choice" type="button" id="clear-bought">
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+      <span><span id="clear-bought-label"></span> <small>Unticked items stay in the Basket</small></span>
+    </button>
+    <button class="choice" type="button" id="clear-all">
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-basket"/></svg></span>
+      <span><span id="clear-all-label"></span> <small>Empties the whole Basket</small></span>
+    </button>
+    <button class="link-button" type="button" id="cancel-finish" data-close>Cancel</button>
   </dialog>
 
-  <template id="row-template">
-    <li class="row">
-      <label class="tick"><input type="checkbox"></label>
-      <button class="name" type="button"><span class="item-name"></span><span class="item-note"></span></button>
-      <button class="step minus" type="button">−</button>
-      <input class="count" inputmode="numeric" maxlength="2" autocomplete="off">
-      <button class="step plus" type="button">+</button>
-    </li>
-  </template>
+  <dialog id="ask" role="alertdialog" aria-labelledby="ask-title" aria-describedby="ask-text">
+    <h2 id="ask-title" tabindex="-1" autofocus></h2>
+    <p id="ask-text"></p>
+    <div>
+      <button class="button" type="button" data-close>Cancel</button>
+      <button type="button" id="ask-yes"></button>
+    </div>
+  </dialog>
 
   <script src="config.js"></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v9';
+    const APP_VERSION = 'v10';
 
     const $ = id => document.getElementById(id);
 
@@ -621,19 +937,19 @@
 
     // The ids will be database ids later, so never change them
     const CATEGORIES = [
-      { id: 'fruit_veg', name: 'Fruit & vegetables', hint: 'Fresh fruit, vegetables, salads, herbs' },
+      { id: 'fruit_veg', name: 'Fruit & vegetables', chip: 'Fruit & veg', hint: 'Fresh fruit, vegetables, salads, herbs' },
       { id: 'bakery', name: 'Bakery', hint: 'Bread, pitta, tortillas, croissants' },
       { id: 'dairy_coldcuts', name: 'Dairy & cold cuts', hint: 'Milk, yoghurt, eggs, all cheese, butter, ham, salami' },
       { id: 'meat_fish', name: 'Meat & fish', hint: 'Fresh chicken, meat, mince, fish' },
       { id: 'frozen', name: 'Frozen', hint: 'Frozen food, pizza, ice cream' },
       { id: 'pantry', name: 'Pantry', hint: 'Pasta, rice, flour, tins, oils, sauces, spices, stock' },
-      { id: 'breakfast', name: 'Breakfast & spreads', hint: 'Cereal, muesli, honey, jam, peanut butter, chocolate spread' },
+      { id: 'breakfast', name: 'Breakfast & spreads', hint: 'Cereal, muesli, honey, jam, peanut butter' },
       { id: 'snacks', name: 'Snacks & sweets', hint: 'Crisps, chocolate, biscuits, nuts, all bars, gum' },
       { id: 'coffee_tea', name: 'Coffee & tea', hint: 'Coffee, tea, hot chocolate' },
       { id: 'drinks', name: 'Drinks', hint: 'Water, soft drinks, juice, iced tea' },
       { id: 'alcohol', name: 'Alcohol', hint: 'Wine, beer, spirits' },
-      { id: 'household', name: 'Cleaning & household', hint: 'Cleaners, laundry, toilet paper, kitchen roll, bags, foil, homeware' },
-      { id: 'personal_care', name: 'Personal care', hint: 'Shampoo, soap, toothpaste, deodorant, razors, sanitary items' },
+      { id: 'household', name: 'Cleaning & household', hint: 'Cleaners, laundry, toilet paper, bags, foil' },
+      { id: 'personal_care', name: 'Personal care', hint: 'Shampoo, soap, toothpaste, deodorant' },
       { id: 'baby', name: 'Baby', hint: 'Nappies, baby wipes, baby food' },
       { id: 'pets', name: 'Pets', hint: 'Pet food, litter' },
       { id: 'other', name: 'Other', hint: 'Anything else' }
@@ -738,7 +1054,7 @@
       return liveItems().find(item => item.id !== exceptId && normaliseName(item.name) === wanted);
     }
 
-    const duplicateMessage = item => `Already in your list: "${item.name}"`;
+    const duplicateMessage = item => `Already in your list: “${item.name}”`;
 
     // Every change to an item goes through here, so it is always dated, saved and shown.
     // Takes a list of { id, changes } and saves once, so a big clear can't be half saved.
@@ -751,308 +1067,23 @@
       if (!changed.length) return;
       changed.forEach(({ id, changes }) => Object.assign(itemById(id), changes, { updated_at }));
       save();
-      changed.forEach(({ id }) => showRow(itemById(id)));
+      changed.forEach(({ id }) => showItem(itemById(id)));
+      showTotals();
     }
 
     const changeItem = (id, changes) => changeItems([{ id, changes }]);
 
-    function setCount(id, qty) {
-      // Count 0 means "not needed", so it can't stay ticked
-      changeItem(id, qty === 0 ? { qty, is_done: false } : { qty });
-      settleSoon();
-    }
+    // Count 0 means "not needed", so it can't stay ticked
+    const countChanges = qty => qty === 0 ? { qty, is_done: false } : { qty };
+
+    const setCount = (id, qty) => changeItem(id, countChanges(qty));
 
     function setTicked(id, is_done) {
-      changeItem(id, { is_done, qty: itemById(id).qty || 1 });
+      changeItem(id, { is_done });
       settleSoon();
     }
 
-    /* ---------- Item rows ---------- */
-
-    const rows = new Map(); // item id → its row on the page
-
-    function rowFor(item) {
-      if (rows.has(item.id)) return rows.get(item.id);
-      const { id } = item;
-      const row = $('row-template').content.firstElementChild.cloneNode(true);
-      const count = row.querySelector('.count');
-      row.dataset.id = id;
-
-      row.querySelector('.tick input').onchange = event => setTicked(id, event.target.checked);
-      row.querySelector('.name').onclick = () => openSheet(id);
-      row.querySelector('.minus').onclick = () => setCount(id, Math.max(0, itemById(id).qty - 1));
-      row.querySelector('.plus').onclick = () => setCount(id, Math.min(MAX_COUNT, itemById(id).qty + 1));
-
-      count.onfocus = () => count.select();
-      count.onkeydown = event => { if (event.key === 'Enter') count.blur(); };
-      count.onchange = () => {
-        const typed = count.value.trim();
-        if (/^[0-9]{1,2}$/.test(typed)) setCount(id, Number(typed));
-        showRow(itemById(id)); // puts the old count back if what was typed isn't a whole number
-      };
-
-      rows.set(id, row);
-      return row;
-    }
-
-    function showRow(item) {
-      const row = rowFor(item);
-      const part = selector => row.querySelector(selector);
-      row.classList.toggle('ticked', item.is_done);
-      row.classList.toggle('none', item.qty === 0);
-      part('.tick input').checked = item.is_done;
-      part('.tick input').setAttribute('aria-label', `${item.name}: done`);
-      part('.item-name').textContent = item.name;
-      part('.item-note').textContent = item.note || '';
-      part('.item-note').hidden = !item.note;
-      part('.name').setAttribute('aria-label', `Edit ${item.name}${item.note ? `, note: ${item.note}` : ''}`);
-      part('.minus').disabled = item.qty === 0;
-      part('.minus').setAttribute('aria-label', `One less: ${item.name}`);
-      part('.plus').disabled = item.qty === MAX_COUNT;
-      part('.plus').setAttribute('aria-label', `One more: ${item.name}`);
-      part('.count').value = item.qty;
-      part('.count').setAttribute('aria-label', `Count: ${item.name}`);
-      return row;
-    }
-
-    /* ---------- Putting rows in the right section ---------- */
-
-    const SECTIONS = ['basket', 'items'];
-    const sectionOf = item => item.qty === 0 ? 'items' : 'basket';
-    const basketItems = () => liveItems().filter(item => sectionOf(item) === 'basket');
-    const boughtItems = () => basketItems().filter(item => item.is_done);
-    const placeOf = item => `${sectionOf(item)}:${item.category_id}:${item.is_done}`;
-
-    // Unticked before ticked, then A–Z. In the Items list nothing is ticked, so it's just A–Z.
-    const inOrder = (a, b) => a.is_done - b.is_done || a.name.localeCompare(b.name);
-
-    const groups = new Map(); // "section:category" → its block on the page
-
-    function groupFor(section, categoryId) {
-      const key = `${section}:${categoryId}`;
-      if (!groups.has(key)) {
-        const group = document.createElement('div');
-        const title = document.createElement('h3');
-        const toggle = document.createElement('button');
-        const list = document.createElement('ul');
-        group.className = 'group';
-        list.className = 'rows';
-        toggle.className = 'group-toggle';
-        toggle.type = 'button';
-        toggle.textContent = categoryById(categoryId).name;
-        toggle.onclick = () => setOpen([key], !isOpen(key));
-        title.append(toggle);
-        group.append(title, list);
-        groups.set(key, group);
-        showOpen(key);
-      }
-      return groups.get(key);
-    }
-
-    /* Open and closed categories. Kept apart from the list itself: it's only about this screen. */
-
-    const UI_KEY = 'groceryTracker:ui';
-    let openGroups = {}; // "section:category" → true or false, once the user has chosen
-
-    try {
-      openGroups = JSON.parse(localStorage.getItem(UI_KEY)).open || {};
-    } catch { /* nothing saved yet, or unreadable: the defaults are fine */ }
-
-    const isOpen = key => openGroups[key] ?? key.startsWith('basket:');
-
-    function showOpen(key) {
-      const group = groups.get(key);
-      if (!group) return;
-      group.querySelector('.group-toggle').setAttribute('aria-expanded', isOpen(key));
-      group.lastElementChild.hidden = !isOpen(key);
-    }
-
-    function setOpen(keys, open) {
-      keys.forEach(key => { openGroups[key] = open; showOpen(key); });
-      showToggleAll();
-      try {
-        localStorage.setItem(UI_KEY, JSON.stringify({ open: openGroups }));
-      } catch (err) {
-        console.warn(err); // not worth bothering the user: only the open/closed state is lost
-      }
-    }
-
-    const anyItemsOpen = () => [...$('items').querySelectorAll('.rows')].some(list => !list.hidden);
-
-    function showToggleAll() {
-      $('toggle-all').textContent = anyItemsOpen() ? 'Collapse all' : 'Expand all';
-      $('toggle-all').hidden = !$('items').children.length;
-    }
-
-    $('toggle-all').onclick = () =>
-      setOpen(DEFAULT_ORDER.map(id => `items:${id}`), !anyItemsOpen());
-
-    // Only touches what moved, so typing and taps on other rows aren't interrupted
-    function setChildren(parent, wanted) {
-      const keep = new Set(wanted);
-      [...parent.children].forEach(child => { if (!keep.has(child)) child.remove(); });
-      wanted.forEach((child, i) => {
-        if (parent.children[i] !== child) parent.insertBefore(child, parent.children[i] || null);
-      });
-    }
-
-    // A row in view that isn't about to move: used to stop the page jumping under the thumb
-    function findAnchor() {
-      if (window.scrollY === 0) return null;
-      const top = document.querySelector('header').offsetHeight;
-      return [...document.querySelectorAll('#page-list .row')].find(row => {
-        const item = itemById(row.dataset.id);
-        if (!item || item.deleted_at || row.dataset.place !== placeOf(item)) return false;
-        if (!row.offsetParent) return false; // inside a closed category
-        return row.getBoundingClientRect().bottom > top;
-      });
-    }
-
-    function layout() {
-      const anchor = findAnchor();
-      const anchorTop = anchor && anchor.getBoundingClientRect().top;
-      const focused = document.activeElement;
-      const items = liveItems();
-
-      for (const section of SECTIONS) {
-        const inSection = items.filter(item => sectionOf(item) === section);
-        const sectionGroups = [];
-        for (const { id: categoryId } of orderedCategories()) {
-          const inGroup = inSection.filter(item => item.category_id === categoryId).sort(inOrder);
-          if (!inGroup.length) continue;
-          const group = groupFor(section, categoryId);
-          setChildren(group.lastElementChild, inGroup.map(item => {
-            const row = showRow(item);
-            row.dataset.place = placeOf(item);
-            return row;
-          }));
-          sectionGroups.push(group);
-        }
-        setChildren($(section), sectionGroups);
-      }
-
-      const basketCount = basketItems().length;
-      $('basket-total').textContent = basketCount || '';
-      $('basket-empty').hidden = basketCount > 0;
-      $('finish').hidden = basketCount === 0;
-      showToggleAll();
-      showResults();
-
-      if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - anchorTop);
-      // Moving a row drops its focus, which would send keyboard users back to the top
-      if (focused !== document.activeElement && focused.isConnected) focused.focus({ preventScroll: true });
-    }
-
-    // After a tap, the row stays put for a moment before it moves. Without this,
-    // a second quick tap would land on whichever item slid into its place.
-    const SETTLE_MS = 700;
-    let settleTimer = null;
-    let needsSettling = false;
-
-    function settleSoon() {
-      needsSettling = true;
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(() => {
-        if (document.activeElement.matches('.count')) return; // still typing: focusout tries again
-        needsSettling = false;
-        layout();
-      }, SETTLE_MS);
-    }
-
-    const resumeSettling = () => { if (needsSettling) settleSoon(); };
-    document.addEventListener('pointerdown', () => clearTimeout(settleTimer));
-    document.addEventListener('pointerup', resumeSettling);
-    document.addEventListener('pointercancel', resumeSettling);
-    document.addEventListener('focusout', resumeSettling);
-
-    /* ---------- Edit sheet ---------- */
-
-    let editingId = null;
-
-    const showHint = () => { $('edit-hint').textContent = categoryById($('edit-category').value).hint; };
-    $('edit-category').onchange = showHint;
-
-    const NOTE_COUNTER_FROM = 100;
-
-    function showNoteTools() {
-      const { length } = $('edit-note').value;
-      const max = $('edit-note').maxLength;
-      $('clear-note').hidden = length === 0;
-      $('note-counter').textContent = length >= NOTE_COUNTER_FROM ? `${length} / ${max}` : '';
-    }
-
-    $('edit-note').oninput = showNoteTools;
-    // Keeps the keyboard as it was: still open if you were typing, still closed if you weren't
-    $('clear-note').onmousedown = event => event.preventDefault();
-    $('clear-note').onclick = () => {
-      if (document.activeElement === $('clear-note')) $('edit-note').focus(); // the × is about to disappear
-      $('edit-note').value = '';
-      showNoteTools();
-    };
-
-    function showDeleteConfirm(show) {
-      $('edit-form').hidden = show;
-      $('delete-confirm').hidden = !show;
-      $('sheet').setAttribute('aria-labelledby', show ? 'delete-title' : 'sheet-title');
-    }
-
-    function openSheet(id) {
-      const item = itemById(id);
-      editingId = id;
-      $('edit-name').value = item.name;
-      $('edit-note').value = item.note || '';
-      showNoteTools();
-      $('edit-category').replaceChildren(...orderedCategories().map(({ id, name }) => new Option(name, id)));
-      $('edit-category').value = item.category_id;
-      $('edit-error').textContent = '';
-      $('delete-title').textContent = `Delete "${item.name}"?`;
-      showHint();
-      showDeleteConfirm(false);
-      $('sheet').showModal();
-    }
-
-    $('edit-name').oninput = () => { $('edit-error').textContent = ''; };
-
-    $('edit-form').onsubmit = event => {
-      event.preventDefault();
-      const name = $('edit-name').value.trim();
-      // An unchanged name is fine, so older duplicates can still be moved to another category
-      const duplicate = name !== itemById(editingId).name && findDuplicate(name, editingId);
-      if (!name || duplicate) {
-        $('edit-error').textContent = duplicate ? duplicateMessage(duplicate) : 'Please type a name.';
-        $('edit-name').focus();
-        return;
-      }
-      const changes = { name, category_id: $('edit-category').value };
-      // Items made before v7 have '' for "no note". Don't count '' → null as a change.
-      const note = $('edit-note').value.trim() || null;
-      if (note !== (itemById(editingId).note || null)) changes.note = note;
-      changeItem(editingId, changes);
-      $('sheet').close();
-      layout();
-    };
-
-    $('cancel-edit').onclick = () => $('sheet').close();
-    $('ask-delete').onclick = () => { showDeleteConfirm(true); $('delete-title').focus(); };
-    $('cancel-delete').onclick = () => { showDeleteConfirm(false); $('sheet-title').focus(); };
-    $('confirm-delete').onclick = () => {
-      // Only marked as deleted, so the delete can be synced later
-      changeItem(editingId, { deleted_at: new Date().toISOString() });
-      $('sheet').close();
-      layout();
-    };
-
-    /* ---------- Search and quick add ---------- */
-
-    const searchText = () => $('search').value.trim();
-
-    function findItems(text) {
-      const wanted = normaliseName(text);
-      const startsWith = item => normaliseName(item.name).startsWith(wanted);
-      return liveItems()
-        .filter(item => normaliseName(item.name).includes(wanted))
-        .sort((a, b) => startsWith(b) - startsWith(a) || a.name.localeCompare(b.name));
-    }
+    /* ---------- Small building blocks ---------- */
 
     // Names are put in with textContent, never as HTML, because people can type anything
     function element(tag, className, text = '') {
@@ -1063,43 +1094,554 @@
       return made;
     }
 
-    function resultRow(item) {
-      const row = element('li', 'result');
-      const name = element('button', 'name');
-      const plus = element('button', 'step plus', '+');
-      row.classList.toggle('ticked', item.is_done);
-      row.classList.toggle('none', item.qty === 0);
-      name.append(element('span', 'item-name', item.name));
-      if (item.note) name.append(element('span', 'item-note', item.note));
-      name.append(element('small', '', categoryById(item.category_id).name));
-      name.onclick = () => openSheet(item.id);
-      plus.setAttribute('aria-label', `Add ${item.name}`);
-      plus.disabled = item.qty === MAX_COUNT;
-      plus.onclick = () => quickAdd(item.id);
-      row.append(name, element('span', 'result-count', item.qty), plus);
-      return row;
+    function icon(name, className = '') {
+      const svgElement = tag => document.createElementNS('http://www.w3.org/2000/svg', tag);
+      const svg = svgElement('svg');
+      const use = svgElement('use');
+      svg.setAttribute('class', `icon ${className}`);
+      svg.setAttribute('aria-hidden', 'true');
+      use.setAttribute('href', `#i-${name}`);
+      svg.append(use);
+      return svg;
+    }
+
+    function tile(content) {
+      const made = element('span', 'tile');
+      made.append(content);
+      return made;
+    }
+
+    // The saffron "− n +". The number can also be typed. onChange gets the new count.
+    function makeStepper(onChange) {
+      const box = element('div', 'stepper');
+      const minus = element('button', 'step', '−');
+      const plus = element('button', 'step', '+');
+      const count = element('input', 'count');
+      let qty = 0;
+
+      count.inputMode = 'numeric';
+      count.maxLength = 2;
+      count.autocomplete = 'off';
+      minus.onclick = () => onChange(Math.max(0, qty - 1));
+      plus.onclick = () => onChange(Math.min(MAX_COUNT, qty + 1));
+      count.onfocus = () => count.select();
+      count.onkeydown = event => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault(); // in the edit sheet, Enter would also press Save
+        count.blur();
+      };
+      count.onchange = () => {
+        const typed = count.value.trim();
+        if (/^[0-9]{1,2}$/.test(typed)) onChange(Number(typed));
+        count.value = qty; // puts the old count back if what was typed isn't a whole number
+      };
+      box.append(minus, count, plus);
+
+      function show(name, newQty) {
+        qty = newQty;
+        count.value = qty;
+        minus.disabled = qty === 0;
+        plus.disabled = qty === MAX_COUNT;
+        minus.setAttribute('aria-label', `One less: ${name}`);
+        plus.setAttribute('aria-label', `One more: ${name}`);
+        count.setAttribute('aria-label', `Count: ${name}`);
+      }
+
+      return { box, minus, plus, show };
+    }
+
+    /* ---------- Item rows ---------- */
+
+    // Every item has a row in the List, one in the Basket when it's needed, and one in the search results
+    // when it matches. Each is kept as { row, show }, where show(item) brings the row up to date.
+    const rows = { list: new Map(), basket: new Map(), results: new Map() };
+
+    function rowFor(place, id) {
+      if (!rows[place].has(id)) rows[place].set(id, place === 'basket' ? makeBasketRow(id) : makeListRow(id));
+      return rows[place].get(id);
+    }
+
+    function showItem(item) {
+      Object.values(rows).forEach(inPlace => { if (inPlace.has(item.id)) inPlace.get(item.id).show(item); });
+    }
+
+    // After − takes a count to 0, the control shrinks and the name slides under the finger.
+    // Without this pause, one tap too many would open the edit sheet.
+    let justEmptied = { id: null, until: 0 };
+
+    // The item's name, with its photo marker and note. Tapping it opens the edit sheet.
+    function makeName(id) {
+      const button = element('button', 'name');
+      const line = element('span', 'name-line');
+      const name = element('span', 'item-name');
+      const photo = icon('photo', 'small');
+      const note = element('span', 'item-note');
+      line.append(name, photo);
+      button.append(line, note);
+      button.onclick = () => {
+        if (id !== justEmptied.id || Date.now() > justEmptied.until) openSheet(id);
+      };
+
+      function show(item) {
+        name.textContent = item.name;
+        photo.toggleAttribute('hidden', !item.photo_path); // no item has a photo yet: that's a later step
+        note.textContent = item.note || '';
+        note.hidden = !item.note;
+        button.setAttribute('aria-label', `Edit ${item.name}${item.note ? `, note: ${item.note}` : ''}`
+          + (item.photo_path ? ', has a photo' : ''));
+      }
+
+      return { button, name, note, show };
+    }
+
+    // Light + at count 0, saffron − n + above it
+    function makeListRow(id, onAdd = () => setCount(id, 1)) {
+      const row = element('li', 'row');
+      const name = makeName(id);
+      const add = element('button', 'add');
+      const stepper = makeStepper(qty => {
+        if (qty === 0) justEmptied = { id, until: Date.now() + 700 };
+        setCount(id, qty);
+      });
+      add.append(tile('+'));
+      add.onclick = onAdd;
+      row.append(name.button, add, stepper.box);
+
+      function show(item) {
+        const focused = document.activeElement;
+        name.show(item);
+        stepper.show(item.name, item.qty);
+        add.setAttribute('aria-label', `Add ${item.name} to the Basket`);
+        add.hidden = item.qty > 0;
+        stepper.box.hidden = item.qty === 0;
+        // The button just pressed may have disappeared: keep keyboard users where they were
+        if (focused === add && add.hidden) stepper.plus.focus({ preventScroll: true });
+        if (focused === stepper.minus && stepper.box.hidden) add.focus({ preventScroll: true });
+      }
+
+      return { row, name, show };
+    }
+
+    function makeBasketRow(id) {
+      const row = element('li', 'row');
+      const name = makeName(id);
+      const label = element('label', 'tick');
+      const tick = element('input', '');
+      const quantity = element('span', 'quantity');
+      tick.type = 'checkbox';
+      tick.onchange = () => setTicked(id, tick.checked);
+      label.append(tick, icon('check', 'small'));
+      row.append(label, name.button, quantity);
+
+      function show(item) {
+        name.show(item);
+        row.classList.toggle('ticked', item.is_done);
+        tick.checked = item.is_done;
+        tick.setAttribute('aria-label', `${item.name}: bought`);
+        quantity.textContent = item.qty;
+        quantity.setAttribute('aria-label', `Count: ${item.qty}`);
+      }
+
+      return { row, show };
+    }
+
+    /* ---------- What this phone remembers about the screen ---------- */
+
+    // Kept apart from the list itself: the last tab, and which categories are open
+    const UI_KEY = 'groceryTracker:ui';
+    const TABS = ['list', 'basket'];
+    const ui = { tab: 'list', open: {} }; // open: "tab:category" → true or false, once the user has chosen
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(UI_KEY)) || {};
+      if (TABS.includes(saved.tab)) ui.tab = saved.tab;
+      // Before v10, the List tab was a section called "items"
+      for (const [key, open] of Object.entries(saved.open || {})) ui.open[key.replace(/^items:/, 'list:')] = open;
+    } catch { /* nothing saved yet, or unreadable: the defaults are fine */ }
+
+    function saveUi() {
+      try {
+        localStorage.setItem(UI_KEY, JSON.stringify(ui));
+      } catch (err) {
+        console.warn(err); // not worth bothering the user: their list isn't affected
+      }
+    }
+
+    /* ---------- Category cards ---------- */
+
+    const cards = new Map(); // "tab:category" → its card on the page
+
+    function cardFor(tab, categoryId) {
+      const key = `${tab}:${categoryId}`;
+      if (!cards.has(key)) {
+        const card = element('section', 'card');
+        const title = document.createElement('h2');
+        const toggle = element('button', 'card-toggle');
+        toggle.append(tile(icon(categoryId)), element('span', '', categoryById(categoryId).name), icon('down', 'chevron'));
+        toggle.onclick = () => setOpen([key], !isOpen(key));
+        title.append(toggle);
+        card.append(title, document.createElement('ul'));
+        card.dataset.category = categoryId;
+        cards.set(key, card);
+        showOpen(key);
+      }
+      return cards.get(key);
+    }
+
+    const isOpen = key => ui.open[key] ?? key.startsWith('basket:');
+
+    function showOpen(key) {
+      const card = cards.get(key);
+      if (!card) return;
+      card.querySelector('.card-toggle').setAttribute('aria-expanded', isOpen(key));
+      card.lastElementChild.hidden = !isOpen(key);
+    }
+
+    function setOpen(keys, open) {
+      keys.forEach(key => { ui.open[key] = open; showOpen(key); });
+      saveUi();
+      showToggleAll();
+      showActiveChip();
+    }
+
+    const listKeys = DEFAULT_ORDER.map(id => `list:${id}`);
+    const showToggleAll = () => { $('toggle-all').textContent = listKeys.some(isOpen) ? 'Collapse all' : 'Expand all'; };
+    $('toggle-all').onclick = () => setOpen(listKeys, !listKeys.some(isOpen));
+
+    // Only touches what moved, so typing and taps on other rows aren't interrupted
+    function setChildren(parent, wanted) {
+      const keep = new Set(wanted);
+      [...parent.children].forEach(child => { if (!keep.has(child)) child.remove(); });
+      wanted.forEach((child, i) => {
+        if (parent.children[i] !== child) parent.insertBefore(child, parent.children[i] || null);
+      });
+    }
+
+    const basketItems = () => liveItems().filter(item => item.qty > 0);
+    const boughtItems = () => basketItems().filter(item => item.is_done);
+
+    const byName = (a, b) => a.name.localeCompare(b.name);
+    const tickedLast = (a, b) => a.is_done - b.is_done || byName(a, b);
+
+    // Puts every card and row in its place, in both tabs
+    function layout() {
+      const focused = document.activeElement;
+      const items = { list: liveItems().sort(byName), basket: basketItems().sort(tickedLast) };
+
+      for (const tab of TABS) {
+        const tabCards = [];
+        for (const { id: categoryId } of orderedCategories()) {
+          const inCard = items[tab].filter(item => item.category_id === categoryId);
+          if (!inCard.length && tab === 'basket') continue;
+          const card = cardFor(tab, categoryId);
+          setChildren(card.lastElementChild, inCard.length
+            ? inCard.map(item => {
+              const { row, show } = rowFor(tab, item.id);
+              show(item);
+              return row;
+            })
+            : [element('li', 'row nothing', 'No items here yet')]);
+          tabCards.push(card);
+        }
+        setChildren($(tab), tabCards);
+      }
+
+      setChildren($('chips'), orderedCategories().map(chipFor));
+      showToggleAll();
+      showTotals();
+      showResults();
+      showActiveChip();
+      // Moving a row drops its focus, which would send keyboard users back to the top
+      if (focused !== document.activeElement && focused.isConnected) focused.focus({ preventScroll: true });
+    }
+
+    function showTotals() {
+      const count = basketItems().length;
+      const bought = boughtItems().length;
+      $('badge').textContent = count;
+      $('badge').hidden = count === 0;
+      $('basket-count').textContent = count ? `${count} ${count === 1 ? 'item' : 'items'}` : '';
+      $('progress-text').textContent = `${bought} of ${count}`;
+      $('progress-bar').style.width = `${count ? bought / count * 100 : 0}%`;
+      $('progress').hidden = count === 0 || !$('page-basket').offsetParent;
+      $('finish').hidden = count === 0;
+      $('basket-empty').hidden = count > 0;
+    }
+
+    // After a tick, the row stays put for a moment before it moves to the end of its category.
+    // Without this, a second quick tap would land on whichever item slid into its place.
+    const SETTLE_MS = 700;
+    let settleTimer = null;
+    let needsSettling = false;
+
+    function settleSoon() {
+      needsSettling = true;
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => { needsSettling = false; layout(); }, SETTLE_MS);
+    }
+
+    // Nothing moves while a finger is on the screen
+    const resumeSettling = () => { if (needsSettling) settleSoon(); };
+    document.addEventListener('pointerdown', () => clearTimeout(settleTimer));
+    document.addEventListener('pointerup', resumeSettling);
+    document.addEventListener('pointercancel', resumeSettling);
+
+    /* ---------- Category chips ---------- */
+
+    const CARD_GAP = 8; // space between the header and the card a chip jumps to
+    const header = document.querySelector('header');
+    const chips = new Map(); // category id → its chip
+    let chosenChip = null; // the chip just tapped: stays active until the user scrolls by hand
+    let activeChip = null;
+
+    const scrollStyle = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+    function chipFor({ id, name, chip: shortName }) {
+      if (!chips.has(id)) {
+        const chip = element('button', 'chip');
+        chip.append(element('span', '', shortName || name));
+        chip.onclick = () => goToCategory(id);
+        chips.set(id, chip);
+      }
+      return chips.get(id);
+    }
+
+    function goToCategory(id) {
+      const key = `list:${id}`;
+      chosenChip = id;
+      if (!isOpen(key)) setOpen([key], true);
+      const { top } = cards.get(key).getBoundingClientRect();
+      window.scrollBy({ top: top - header.offsetHeight - CARD_GAP, behavior: scrollStyle() });
+      showActiveChip();
+    }
+
+    // The category at the top of the screen. The last ones can never get that high, so over
+    // the last screenful the line we measure from slides down to the bottom of the page.
+    function categoryInView() {
+      const top = header.offsetHeight + CARD_GAP + 1;
+      const height = window.innerHeight - $('tabs').offsetHeight - top;
+      const longest = document.documentElement.scrollHeight - window.innerHeight;
+      const left = longest - window.scrollY;
+      const lastPart = Math.min(height, longest);
+      const line = top + (left < lastPart ? height * (1 - left / lastPart) : 0);
+      const all = [...$('list').children];
+      const passed = all.filter(card => card.getBoundingClientRect().top <= line);
+      return (passed.pop() || all[0]).dataset.category;
+    }
+
+    function showActiveChip() {
+      if (!$('all-items').offsetParent) { // another page, or searching
+        activeChip = null;
+        return;
+      }
+      const id = chosenChip || categoryInView();
+      if (id === activeChip) return;
+      activeChip = id;
+      chips.forEach((chip, chipId) => {
+        if (chipId === id) chip.setAttribute('aria-current', 'true');
+        else chip.removeAttribute('aria-current');
+      });
+      const chip = chips.get(id);
+      const left = chip.offsetLeft - ($('chips').clientWidth - chip.offsetWidth) / 2;
+      $('chips').scrollTo({ left, behavior: scrollStyle() });
+    }
+
+    window.addEventListener('scroll', showActiveChip, { passive: true });
+    for (const type of ['pointerdown', 'wheel', 'keydown']) {
+      window.addEventListener(type, () => { chosenChip = null; }, { passive: true });
+    }
+
+    /* ---------- "Are you sure?" ---------- */
+
+    // For every question the app asks. Cancel, Esc and a tap outside all count as "no".
+    function ask({ title, text = '', action, danger = false, yes, no = null }) {
+      $('ask-title').textContent = title;
+      $('ask-text').textContent = text;
+      $('ask-text').hidden = !text;
+      $('ask-yes').textContent = action;
+      $('ask-yes').className = `button ${danger ? 'danger' : 'main'}`;
+      $('ask').returnValue = '';
+      $('ask').onclose = () => {
+        if ($('ask').returnValue === 'yes') yes();
+        else if (no) no();
+      };
+      $('ask').showModal();
+      ignoreDoubleTap();
+    }
+
+    $('ask-yes').onclick = () => $('ask').close('yes');
+
+    /* ---------- Edit sheet ---------- */
+
+    let editingId = null;
+    let draft = null; // { category_id, qty, shownNote }: nothing is stored until Save
+
+    const editStepper = makeStepper(qty => { draft.qty = qty; showDraft(); });
+    $('edit-count').append(editStepper.box);
+
+    function showDraft() {
+      $('category-icon').replaceChildren(icon(draft.category_id));
+      $('category-name').textContent = categoryById(draft.category_id).name;
+      editStepper.show(itemById(editingId).name, draft.qty);
+    }
+
+    function openSheet(id) {
+      const item = itemById(id);
+      editingId = id;
+      $('edit-name').value = item.name;
+      // Older notes can have line breaks, which this one-line box would glue together
+      $('edit-note').value = (item.note || '').replace(/\s*\n\s*/g, ' ');
+      draft = { category_id: item.category_id, qty: item.qty, shownNote: $('edit-note').value };
+      checkName();
+      showDraft();
+      $('sheet').showModal();
+      $('sheet').scrollTop = 0;
+    }
+
+    // Back from the category picker or the delete question, with everything typed still there
+    function reopenSheet() {
+      $('sheet').showModal();
+      ignoreDoubleTap();
+    }
+
+    function checkName() {
+      const name = $('edit-name').value.trim();
+      // An unchanged name is fine, so older duplicates can still be moved to another category
+      const duplicate = name !== itemById(editingId).name && findDuplicate(name, editingId);
+      const error = duplicate ? duplicateMessage(duplicate) : name ? '' : 'Please type a name.';
+      $('edit-error').textContent = error;
+      $('edit-error').hidden = !error;
+      $('edit-name').setAttribute('aria-invalid', !!error);
+      $('save-edit').disabled = !!error;
+      return !error;
+    }
+
+    $('edit-name').oninput = checkName;
+
+    $('edit-form').onsubmit = event => {
+      event.preventDefault();
+      if (!checkName()) return; // another tab may have added this name meanwhile
+      const changes = {
+        name: $('edit-name').value.trim(),
+        category_id: draft.category_id,
+        ...countChanges(draft.qty)
+      };
+      // Only a note that was really edited is stored, so longer notes from before v10 stay whole
+      if ($('edit-note').value !== draft.shownNote) changes.note = $('edit-note').value.trim() || null;
+      changeItem(editingId, changes);
+      $('sheet').close();
+      layout();
+    };
+
+    $('change-category').onclick = () => {
+      $('sheet').close();
+      openPicker({
+        title: 'Choose a category',
+        pick: categoryId => { draft.category_id = categoryId; showDraft(); $('picker').close(); },
+        closed: reopenSheet
+      });
+    };
+
+    $('ask-delete').onclick = () => {
+      $('sheet').close();
+      ask({
+        title: `Delete “${itemById(editingId).name}”?`,
+        text: 'Its note and photo are deleted too.',
+        action: 'Delete',
+        danger: true,
+        yes: () => { deleteItem(editingId); layout(); },
+        no: reopenSheet
+      });
+    };
+
+    // Only marked as deleted, so the delete can be synced later
+    const deleteItem = id => changeItem(id, { deleted_at: new Date().toISOString() });
+
+    /* ---------- Category picker ---------- */
+
+    function openPicker({ title, help = false, pick, closed = null }) {
+      $('picker-title').textContent = title;
+      $('picker-help').hidden = !help;
+      $('picker-error').hidden = true;
+      $('picker-categories').replaceChildren(...orderedCategories().map(category => {
+        const button = element('button', 'category');
+        const name = element('span', '', category.name);
+        name.append(element('small', '', category.hint));
+        button.append(tile(icon(category.id)), name);
+        button.onclick = () => pick(category.id);
+        return button;
+      }));
+      $('picker').onclose = closed;
+      $('picker').showModal();
+      $('picker').scrollTop = 0;
+      ignoreDoubleTap();
+    }
+
+    /* ---------- Search and quick add ---------- */
+
+    const searchText = () => $('search').value.trim();
+
+    function findItems(text) {
+      const wanted = normaliseName(text);
+      const startsWith = item => normaliseName(item.name).startsWith(wanted);
+      return liveItems()
+        .filter(item => normaliseName(item.name).includes(wanted))
+        .sort((a, b) => startsWith(b) - startsWith(a) || byName(a, b));
+    }
+
+    // Puts the matching letters in bold. Compares with normaliseName, so "γαλα" marks "Γάλα" too.
+    function showMatch(box, name, text) {
+      const wanted = normaliseName(text);
+      let start = 0;
+      while (start < name.length && !normaliseName(name.slice(start)).startsWith(wanted)) start++;
+      let end = name.length;
+      while (end > start && normaliseName(name.slice(start, end)) !== wanted) end--;
+      box.replaceChildren(name.slice(0, start), element('b', '', name.slice(start, end)), name.slice(end));
+    }
+
+    function makeResultRow(id, text) {
+      const { row, name, show: showListRow } = makeListRow(id, () => quickAdd(id));
+      return {
+        row,
+        show(item) {
+          showListRow(item);
+          showMatch(name.name, item.name, text);
+          name.note.textContent = [categoryById(item.category_id).name, item.note].filter(Boolean).join(' · ');
+          name.note.hidden = false;
+        }
+      };
     }
 
     function showResults() {
       const text = searchText();
       $('clear-search').hidden = !$('search').value;
-      $('results').hidden = !text;
-      $('lists').hidden = !!text;
+      $('search-box').classList.toggle('typing', !!text);
+      $('search-results').hidden = !text;
+      $('all-items').hidden = !!text;
+      $('chips').hidden = !!text || !$('page-list').offsetParent;
+      rows.results.clear();
       if (!text) return $('results').replaceChildren();
 
-      const found = findItems(text).map(resultRow);
+      const found = findItems(text);
+      $('matches').textContent = found.length ? `${found.length} ${found.length === 1 ? 'match' : 'matches'}` : 'No matches';
+      const list = found.map(item => {
+        const result = makeResultRow(item.id, text);
+        rows.results.set(item.id, result);
+        result.show(item);
+        return result.row;
+      });
       if (!findDuplicate(text)) {
-        const row = element('li', 'result');
-        const add = element('button', 'add-new', `Add "${text}"`);
-        row.style.paddingLeft = 0;
-        add.onclick = () => openPicker(text);
+        const row = element('li', 'row');
+        const add = element('button', 'add-new');
+        add.append(tile('+'), element('span', '', `Add “${text}” as a new item`));
+        add.onclick = () => askCategory(text);
         row.append(add);
-        found.push(row);
+        list.push(row);
       }
-      $('results').replaceChildren(...found);
+      $('results').replaceChildren(...list);
     }
 
-    $('search').oninput = () => { showResults(); window.scrollTo(0, 0); };
+    $('search').oninput = () => { showResults(); showActiveChip(); window.scrollTo(0, 0); };
     $('search').onkeydown = event => { if (event.key === 'Enter') $('search').blur(); }; // closes the keyboard
 
     function clearSearch() {
@@ -1114,12 +1656,12 @@
     // A normal tap on a button takes the focus from the search box, which closes the keyboard
     for (const id of ['results', 'clear-search', 'toast']) {
       $(id).addEventListener('mousedown', event => {
-        if (!event.target.closest('.name, .add-new')) event.preventDefault();
+        if (!event.target.closest('.name, .add-new, .count')) event.preventDefault();
       });
     }
 
-    // Adding or clearing swaps what's on the screen. Without this short pause, the second half of a
-    // double tap would change whichever item (or pick whichever category) appears there.
+    // Some taps swap what's on the screen. Without this short pause, the second half of a
+    // double tap would press whatever appears there.
     let ignoreTapsUntil = 0;
     const ignoreDoubleTap = () => { ignoreTapsUntil = Date.now() + 700; };
     for (const type of ['mousedown', 'click']) {
@@ -1130,64 +1672,49 @@
       }, true);
     }
 
-    function finishAdd(item, undo) {
+    function finishAdd(message, undo) {
       clearSearch();
-      showToast(`Added: ${item.name} (${item.qty})`, undo);
+      showToast(message, undo);
       ignoreDoubleTap();
     }
 
     function quickAdd(id) {
-      const item = itemById(id);
-      const before = item.qty;
-      changeItem(id, { qty: Math.min(MAX_COUNT, before + 1) });
-      finishAdd(item, () => setCount(id, before));
+      setCount(id, 1);
+      finishAdd(`Added: ${itemById(id).name} (1)`, () => setCount(id, 0));
     }
 
-    let newName = '';
-
-    function openPicker(text) {
+    function askCategory(text) {
       const [first, ...rest] = text;
-      newName = first.toUpperCase() + rest.join('');
-      $('picker-title').textContent = `Add "${newName}" to…`;
-      $('picker-categories').replaceChildren(...orderedCategories().map(category => {
-        const button = element('button', 'category', category.name);
-        button.append(element('small', '', category.hint));
-        button.onclick = () => addNewItem(category.id);
-        return button;
-      }));
-      $('picker-error').hidden = true;
-      $('picker').showModal();
-      $('picker').scrollTop = 0;
-      ignoreDoubleTap();
+      const name = first.toUpperCase() + rest.join('');
+      openPicker({ title: `Add “${name}”`, help: true, pick: categoryId => addNewItem(name, categoryId) });
     }
 
-    function addNewItem(categoryId) {
+    function addNewItem(name, categoryId) {
       // The Add row is hidden for duplicates, but another tab may have added this name meanwhile
-      const duplicate = findDuplicate(newName);
+      const duplicate = findDuplicate(name);
       if (duplicate) {
         $('picker-error').textContent = duplicateMessage(duplicate);
         $('picker-error').hidden = false;
-        $('picker').scrollTop = 0;
         return;
       }
-      const item = newItem(data.household_id, categoryId, newName, 1, new Date().toISOString());
+      const item = newItem(data.household_id, categoryId, name, 0, new Date().toISOString());
       data.items.push(item);
       save();
       $('picker').close();
-      // The item didn't exist before, so Undo takes it away again instead of leaving it at 0
-      finishAdd(item, () => changeItem(item.id, { deleted_at: new Date().toISOString() }));
+      finishAdd(`Added to your list: ${name}`, () => deleteItem(item.id));
     }
 
-    $('cancel-picker').onclick = () => $('picker').close();
+    /* ---------- Messages at the bottom ---------- */
 
     const TOAST_MS = 5000;
     let toastTimer = null;
     let undoLast = null;
 
-    // Without an undo function, it's just a message
+    // Without an undo function, it's just a message with a check mark
     function showToast(text, undo = null) {
       undoLast = undo;
       $('undo').hidden = !undo;
+      $('toast-check').toggleAttribute('hidden', !!undo);
       $('toast-text').textContent = text;
       $('toast').hidden = false;
       placeToast();
@@ -1211,7 +1738,8 @@
       const view = window.visualViewport;
       if (!view) return;
       const covered = document.documentElement.clientHeight - view.height - view.offsetTop;
-      $('toast').style.transform = `translateY(${-Math.max(0, covered)}px)`;
+      // The keyboard also covers the bottom bar, so the message doesn't have to clear that too
+      $('toast').style.transform = `translateY(${-Math.max(0, covered - $('tabs').offsetHeight)}px)`;
     }
 
     if (window.visualViewport) {
@@ -1223,25 +1751,28 @@
 
     $('finish').onclick = () => {
       const bought = boughtItems().length;
+      const count = basketItems().length;
+      $('finish-text').textContent = `${bought} of ${count} ${count === 1 ? 'item' : 'items'} `
+        + `${bought === 1 || count === 1 ? 'is' : 'are'} ticked.`;
       $('clear-bought-label').textContent = `Clear bought (${bought})`;
       $('clear-bought').disabled = bought === 0;
-      $('clear-all-label').textContent = `Clear all (${basketItems().length})`;
+      $('clear-all-label').textContent = `Clear all (${count})`;
       $('finish-sheet').showModal();
       ignoreDoubleTap();
     };
 
     function clearItems(items) {
       const before = items.map(({ id, qty, is_done }) => ({ id, changes: { qty, is_done } }));
-      changeItems(items.map(({ id }) => ({ id, changes: { qty: 0, is_done: false } })));
+      changeItems(items.map(({ id }) => ({ id, changes: countChanges(0) })));
       $('finish-sheet').close();
       layout();
+      window.scrollTo(0, 0);
       showToast(`Cleared ${items.length} ${items.length === 1 ? 'item' : 'items'}`, () => changeItems(before));
       ignoreDoubleTap();
     }
 
     $('clear-bought').onclick = () => clearItems(boughtItems());
     $('clear-all').onclick = () => clearItems(basketItems());
-    $('cancel-finish').onclick = () => $('finish-sheet').close();
 
     /* ---------- Reorder categories ---------- */
 
@@ -1251,13 +1782,12 @@
       const categories = orderedCategories();
       $('order-rows').replaceChildren(...categories.map((category, i) => {
         const row = element('li', 'order-row');
-        const name = element('div', 'order-name', category.name);
-        name.append(element('small', '', category.hint));
         row.dataset.id = category.id;
         row.classList.toggle('moved', category.id === movedId);
-        row.append(name);
-        for (const [arrow, word, step] of [['↑', 'up', -1], ['↓', 'down', 1]]) {
-          const button = element('button', `step ${word}`, arrow);
+        row.append(tile(icon(category.id)), element('span', '', category.name));
+        for (const [word, step] of [['up', -1], ['down', 1]]) {
+          const button = element('button', `icon-button ${word}`);
+          button.append(icon(word));
           button.setAttribute('aria-label', `Move ${category.name} ${word}`);
           button.disabled = !categories[i + step];
           button.onclick = () => moveCategory(category.id, categories[i + step].id, word);
@@ -1287,65 +1817,110 @@
       // Scroll along with the row, so tapping the same spot again keeps moving the same category
       const row = rowOf(id);
       window.scrollBy(0, row.getBoundingClientRect().top - topBefore);
-      (row.querySelector(`.${direction}:enabled`) || row.querySelector('.step:enabled')).focus({ preventScroll: true });
+      (row.querySelector(`.${direction}:enabled`) || row.querySelector('button:enabled')).focus({ preventScroll: true });
     }
 
-    $('ask-reset').onclick = () => { $('reset-sheet').showModal(); ignoreDoubleTap(); };
-    $('cancel-reset').onclick = () => $('reset-sheet').close();
-    $('confirm-reset').onclick = () => {
-      movedId = null;
-      saveOrder([...new Set([...DEFAULT_ORDER, ...data.category_order])]);
-      $('reset-sheet').close();
-      window.scrollTo(0, 0);
-    };
+    $('ask-reset').onclick = () => ask({
+      title: 'Reset to the default order?',
+      action: 'Reset',
+      yes: () => {
+        movedId = null;
+        saveOrder([...new Set([...DEFAULT_ORDER, ...data.category_order])]);
+        window.scrollTo(0, 0);
+      }
+    });
 
-    // Done goes back to Settings. If this page was opened some other way (e.g. after a reload),
-    // "back" could leave the app, so Settings takes this page's place instead.
+    // Done and the back arrow go to Settings. If this page was opened some other way (e.g. after a
+    // reload), "back" could leave the app, so Settings takes this page's place instead.
     let cameFromSettings = false;
     $('open-reorder').onclick = () => { cameFromSettings = true; };
-    $('reorder-done').onclick = () => {
+    $('reorder-done').onclick = $('back').onclick = () => {
       if (cameFromSettings) history.back();
       else location.replace('#settings');
       cameFromSettings = false;
     };
 
-    /* ---------- Menu and pages ---------- */
+    /* ---------- Tabs, menu and pages ---------- */
 
     const PAGES = {
-      list: 'Grocery list', receipts: 'Receipts', analytics: 'Analytics',
+      list: 'Groceries', receipts: 'Receipts', analytics: 'Analytics',
       settings: 'Settings', reorder: 'Reorder categories'
     };
 
+    const SOON = {
+      receipts: 'Photograph your supermarket receipts and see where your money goes.',
+      analytics: 'See your spending by month, store and category.'
+    };
+
+    function currentPage() {
+      const hash = location.hash.slice(1);
+      return Object.keys(PAGES).includes(hash) ? hash : 'list';
+    }
+
     // The page is kept in the address (#receipts), so the phone's back button works
     function showPage() {
-      const hash = location.hash.slice(1);
-      const page = Object.keys(PAGES).includes(hash) ? hash : 'list';
-      $('page-title').textContent = PAGES[page];
-      $('page-list').hidden = page !== 'list' || !data;
-      $('search-bar').hidden = $('page-list').hidden;
+      const page = currentPage();
+      const tab = page === 'list' && data ? ui.tab : null;
+      $('page-title').textContent = tab === 'basket' ? 'Basket' : PAGES[page];
+      $('page-title').classList.toggle('long', page === 'reorder');
+      $('open-menu').hidden = page === 'reorder';
+      $('back').hidden = page !== 'reorder';
+      $('page-list').hidden = $('search-bar').hidden = tab !== 'list';
+      $('page-basket').hidden = $('basket-count').hidden = tab !== 'basket';
+      $('tabs').hidden = !tab;
       $('page-settings').hidden = page !== 'settings';
       $('page-reorder').hidden = page !== 'reorder' || !data;
-      $('page-soon').hidden = page !== 'receipts' && page !== 'analytics';
+      $('page-soon').hidden = !SOON[page];
+      if (SOON[page]) {
+        $('soon-icon').setAttribute('href', `#i-${page}`);
+        $('soon-text').textContent = SOON[page];
+      }
       if (page === 'reorder' && data) {
         movedId = null;
         showOrder();
       }
+      document.querySelectorAll('.tab').forEach(button => {
+        if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
       const menuPage = page === 'reorder' ? 'settings' : page;
       document.querySelectorAll('#menu a').forEach(link => {
         if (link.hash === `#${menuPage}`) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       });
       window.scrollTo(0, 0);
+      if (data) layout(); // the header depends on what is on the screen
     }
+
+    const tabScroll = {}; // where each tab was, to come back to the same place
+
+    function openTab(tab) {
+      const sameTab = tab === ui.tab; // tapping it again goes back to the top
+      tabScroll[ui.tab] = sameTab || searchText() || currentPage() !== 'list' ? 0 : window.scrollY;
+      ui.tab = tab;
+      chosenChip = null;
+      saveUi();
+      $('search').value = '';
+      showPage();
+      window.scrollTo(0, tabScroll[tab] || 0);
+    }
+
+    document.querySelectorAll('.tab').forEach(button => { button.onclick = () => openTab(button.dataset.tab); });
+    $('go-to-list').onclick = () => { openTab('list'); ignoreDoubleTap(); };
+    // "Grocery list" in the menu and "Back to my list" always open the List, also from the Basket
+    document.querySelectorAll('a[href="#list"]').forEach(link => { link.onclick = () => openTab('list'); });
 
     window.addEventListener('hashchange', showPage);
     $('open-menu').onclick = () => $('menu').showModal();
     $('version').textContent = `Version ${APP_VERSION}`;
+    $('settings-version').textContent = APP_VERSION;
     $('menu').addEventListener('click', event => { if (event.target.closest('a')) $('menu').close(); });
 
-    // A tap on the dark area outside closes a menu or a sheet. It must also start there,
-    // or selecting text and letting go outside would close the sheet.
-    for (const dialog of [$('menu'), $('sheet'), $('picker'), $('finish-sheet'), $('reset-sheet')]) {
+    for (const dialog of document.querySelectorAll('dialog')) {
+      dialog.querySelectorAll('[data-close]').forEach(button => { button.onclick = () => dialog.close(); });
+
+      // A tap on the dim area outside also closes it. It must start there too,
+      // or selecting text and letting go outside would close the sheet.
       const isOutside = event => {
         const box = dialog.getBoundingClientRect();
         return event.target === dialog && (event.clientX < box.left || event.clientX > box.right
@@ -1400,7 +1975,7 @@
     function reloadForUpdate() {
       if (!canReload) return;
       // Don't throw away something half typed or an open sheet
-      if (document.querySelector('dialog[open]') || document.activeElement.matches('.field, .count')) {
+      if (document.querySelector('dialog[open]') || document.activeElement.matches('.field, .count, #search')) {
         setTimeout(reloadForUpdate, 1000);
         return;
       }

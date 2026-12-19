@@ -1,5 +1,5 @@
 // Change this on every release, together with APP_VERSION in index.html, or phones keep the old files
-const CACHE = 'grocery-v9';
+const CACHE = 'grocery-v10';
 
 // With a weak signal, waiting forever for the newest page is worse than showing the saved one
 const PAGE_WAIT_MS = 3000;
@@ -9,6 +9,7 @@ const FILES = [
   'index.html',
   'config.js',
   'manifest.json',
+  'fonts/plus-jakarta-sans-latin.woff2',
   'icons/icon-192.png',
   'icons/icon-512.png'
 ];
@@ -39,8 +40,10 @@ self.addEventListener('activate', event => {
 // The page itself: newest version from the internet, or the saved copy when that isn't possible
 async function getPage(request) {
   const saved = await caches.open(CACHE).then(cache => cache.match(request));
-  // 'no-cache' makes the browser check with the server instead of reusing its own older copy
-  const fresh = fetch(request, { cache: 'no-cache' });
+  // 'no-cache' makes the browser check with the server instead of reusing its own older copy.
+  // Wait for the whole page: with a weak signal it can also stop halfway.
+  const fresh = fetch(request, { cache: 'no-cache' }).then(async response =>
+    response.ok ? new Response(await response.blob(), response) : response);
   if (!saved) return fresh;
   const tooSlow = new Promise(resolve => setTimeout(resolve, PAGE_WAIT_MS));
   try {

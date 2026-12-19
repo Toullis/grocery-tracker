@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Photo viewer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#3A2E25}a:hover{color:#000000}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1E1712; color: #FFFFFF; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+<div style="display: flex; align-items: center; gap: 8px; padding: 14px 12px 4px">
+<a href="M-Edit.dc.html" aria-label="Close photo" style="width: 44px; height: 44px; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+<div><div style="font-size: 18px; font-weight: 800">Milk</div><div style="font-size: 13px; color: #D8C8B6">Christis, low fat</div></div>
+</div>
+<div style="position: absolute; left: 16px; right: 16px; top: 150px; height: 470px; border-radius: 20px; overflow: hidden"><svg width="100%" height="470" viewBox="0 0 320 470" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Sample photo of a milk carton">
+<defs><linearGradient id="bg470" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1E6D8"/><stop offset="1" stop-color="#DCCBB6"/></linearGradient></defs>
+<rect width="320" height="470" fill="url(#bg470)"/>
+<g transform="translate(160 235.0) scale(2.6) translate(-40 -60)">
+<ellipse cx="42" cy="122" rx="46" ry="7" fill="#B9A58E" opacity=".55"/>
+<path d="M6 34 L40 18 L74 34 L74 120 L6 120 Z" fill="#FFFFFF"/>
+<path d="M40 18 L74 34 L74 120 L52 120 L52 34 Z" fill="#EDE6DE"/>
+<path d="M6 34 L40 18 L74 34 L40 10 Z" fill="#F7F3EE"/>
+<rect x="32" y="2" width="16" height="12" rx="2" fill="#2F6FB3"/>
+<rect x="6" y="58" width="46" height="34" fill="#2F6FB3"/>
+<text x="29" y="80" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">MILK</text>
+<text x="29" y="104" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="700" fill="#2F6FB3">LOW FAT 1L</text>
+</g>
+</svg></div>
+<div style="position: absolute; left: 16px; right: 16px; bottom: 40px; display: flex; gap: 12px">
+<button style="flex: 1; height: 52px; border-radius: 16px; border: 1.5px solid #6B5A4C; background: transparent; color: #FFFFFF; font-size: 16px; font-weight: 700">Replace</button>
+<button style="flex: 1; height: 52px; border-radius: 16px; border: 1.5px solid #6B5A4C; background: transparent; color: #FFB4A8; font-size: 16px; font-weight: 700">Remove</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
