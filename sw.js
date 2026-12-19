@@ -1,5 +1,5 @@
 // Change this on every release, or phones keep showing the old version
-const CACHE = 'grocery-v1';
+const CACHE = 'grocery-v2';
 
 const FILES = [
   './',

@@ -19,59 +19,738 @@
       --text: #f1f6f3;
       --muted: #a9beb4;
       --accent: #5fd39a;
+      --danger: #ff9a90;
+      --tap: 3rem; /* smallest comfortable size for a thumb */
     }
 
     * { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
 
     body {
       margin: 0;
       min-height: 100vh;
       min-height: 100dvh; /* avoids the jump when the phone's address bar hides */
-      display: flex;
-      flex-direction: column;
       background: var(--bg);
       color: var(--text);
       font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow-anchor: none; /* layout() keeps the scroll steady itself, also on iPhone */
     }
+
+    h1, h2, h3, p { margin: 0; }
+
+    /* 1rem text in fields also stops iPhones zooming in on them */
+    button, input, select { font: inherit; color: inherit; }
+
+    button, label, summary, a { touch-action: manipulation; } /* no zoom on fast taps */
+
+    button { cursor: pointer; }
+
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
     /* The safe-area values keep content clear of phone notches */
     header {
-      padding: calc(1rem + env(safe-area-inset-top)) 1.25rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: .25rem;
+      padding: calc(.25rem + env(safe-area-inset-top)) .5rem .25rem;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
 
-    h1 {
-      margin: 0;
-      font-size: 1.25rem;
+    h1 { font-size: 1.25rem; }
+
+    .icon-button {
+      width: var(--tap);
+      height: var(--tap);
+      padding: .75rem;
+      border: 0;
+      border-radius: .75rem;
+      background: none;
+    }
+
+    .icon-button svg { display: block; width: 100%; height: 100%; }
+
+    main {
+      max-width: 40rem;
+      margin: 0 auto;
+      padding: 1rem .75rem calc(3rem + env(safe-area-inset-bottom));
+    }
+
+    .soon { padding: 4rem 1rem; text-align: center; color: var(--muted); }
+
+    .problem {
+      margin-bottom: 1rem;
+      padding: .75rem 1rem;
+      border: 1px solid var(--danger);
+      border-radius: .75rem;
+      color: var(--danger);
+    }
+
+    .field {
+      width: 100%;
+      min-height: var(--tap);
+      padding: .5rem .875rem;
+      border: 1px solid var(--border);
+      border-radius: .75rem;
+      background: var(--bg);
+    }
+
+    .field:disabled { opacity: 1; }
+    .field::placeholder { color: var(--muted); opacity: 1; }
+
+    /* ---- Grocery list ---- */
+
+    .section { margin-top: 1.5rem; }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      min-height: var(--tap);
+      padding: 0 .25rem;
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+
+    .section-title h2 { font: inherit; }
+    .total { color: var(--muted); font-weight: 400; }
+
+    summary { cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+
+    summary::after {
+      content: "";
+      width: .6rem;
+      height: .6rem;
+      margin: 0 .5rem 0 auto;
+      border: solid var(--muted);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    details[open] > summary::after { transform: rotate(225deg); }
+
+    .empty { padding: 0 .25rem; color: var(--muted); }
+
+    .group + .group { margin-top: 1rem; }
+
+    .group h3 {
+      padding: 0 .25rem .25rem;
+      font-size: .875rem;
+      font-weight: 600;
       color: var(--accent);
     }
 
-    main {
-      flex: 1;
-      width: 100%;
-      max-width: 40rem;
-      margin: 0 auto;
-      padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+    .rows {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border: 1px solid var(--border);
+      border-radius: .75rem;
+      background: var(--surface);
+      overflow: hidden;
     }
 
-    main p {
+    .row { display: flex; align-items: center; min-height: 3.5rem; }
+    .row + .row { border-top: 1px solid var(--border); }
+
+    /* The whole square is tappable, not only the small box */
+    .tick {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: var(--tap);
+      height: 3.5rem;
+      cursor: pointer;
+    }
+
+    .tick input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--accent); cursor: inherit; }
+
+    .name {
+      flex: 1;
+      min-width: 0;
+      min-height: 3.5rem;
+      padding: .25rem .25rem .25rem 0;
+      border: 0;
+      background: none;
+      text-align: left;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .step {
+      flex: none;
+      width: var(--tap);
+      height: 3.5rem;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .step:disabled { color: var(--border); cursor: default; }
+
+    .count {
+      flex: none;
+      width: 2.5rem;
+      height: 2.5rem;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: .5rem;
+      background: var(--bg);
+      text-align: center;
+    }
+
+    .row.none .count { color: var(--muted); }
+    .row.ticked .name { color: var(--muted); text-decoration: line-through; }
+    .row.ticked .count, .row.ticked .step:enabled { color: var(--muted); }
+
+    /* ---- Side menu and edit sheet ---- */
+
+    dialog { border: 0; background: var(--surface); color: var(--text); }
+    dialog::backdrop { background: rgb(0 0 0 / .6); }
+
+    #menu {
+      width: min(18rem, 85vw);
+      height: 100%;
+      max-height: none;
       margin: 0;
-      color: var(--muted);
+      padding: calc(1rem + env(safe-area-inset-top)) .75rem 1rem;
+      border-right: 1px solid var(--border);
+    }
+
+    #menu p { padding: .25rem .75rem 1rem; font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+
+    #menu a {
+      display: flex;
+      align-items: center;
+      min-height: 3.25rem;
+      padding: 0 .75rem;
+      border-radius: .75rem;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    #menu a[aria-current] { background: var(--border); font-weight: 600; }
+
+    #sheet {
+      width: 100%;
+      max-width: 40rem;
+      margin: auto auto 0;
+      padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      border-radius: 1.25rem 1.25rem 0 0;
+    }
+
+    #sheet h2 { margin-bottom: 1rem; font-size: 1.25rem; outline: 0; overflow-wrap: anywhere; }
+    #sheet label { display: block; margin-bottom: .25rem; color: var(--muted); }
+    #sheet .field { margin-bottom: .25rem; }
+    #sheet .help { min-height: 1.5rem; margin-bottom: .75rem; font-size: .875rem; color: var(--muted); }
+    #sheet .help.error { color: var(--danger); }
+
+    .buttons { display: flex; gap: .75rem; margin-top: .75rem; }
+    .buttons.stacked { flex-direction: column; }
+
+    .button {
+      flex: 1;
+      min-height: var(--tap);
+      border: 1px solid var(--border);
+      border-radius: .75rem;
+      background: none;
+      font-weight: 600;
+    }
+
+    .button.main { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+    .button.danger { color: var(--danger); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #menu[open] { animation: from-left .2s ease-out; }
+      #sheet[open] { animation: from-below .2s ease-out; }
+      @keyframes from-left { from { transform: translateX(-100%); } }
+      @keyframes from-below { from { transform: translateY(100%); } }
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Grocery Tracker</h1>
+    <button class="icon-button" id="open-menu" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 6h18M3 12h18M3 18h18"/>
+      </svg>
+    </button>
+    <h1 id="page-title">Grocery list</h1>
   </header>
 
   <main>
-    <p>Coming soon: scan your receipts</p>
+    <p class="problem" id="problem" role="alert" hidden></p>
+
+    <div id="page-list">
+      <!-- Holds the place of the search box, which comes in a later step -->
+      <input class="field" type="search" placeholder="Search (coming soon)" aria-label="Search (coming soon)" disabled>
+
+      <section class="section">
+        <div class="section-title"><h2>Basket</h2> <span class="total" id="basket-total"></span></div>
+        <p class="empty" id="basket-empty"></p>
+        <div id="basket"></div>
+      </section>
+
+      <section class="section" id="done-section">
+        <div class="section-title"><h2>Done ✓</h2> <span class="total" id="done-total"></span></div>
+        <div id="done"></div>
+      </section>
+
+      <details class="section" id="other-section">
+        <summary class="section-title"><h2>All other items</h2> <span class="total" id="other-total"></span></summary>
+        <div id="other"></div>
+      </details>
+    </div>
+
+    <p class="soon" id="page-soon" hidden>Coming soon</p>
   </main>
+
+  <!-- <dialog> gives us Esc / Android back to close, and keeps taps off the page behind -->
+  <dialog id="menu" aria-label="Menu">
+    <p>Grocery Tracker</p>
+    <nav>
+      <a href="#list">Grocery list</a>
+      <a href="#receipts">Receipts</a>
+      <a href="#analytics">Analytics</a>
+    </nav>
+  </dialog>
+
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <form id="edit-form" novalidate>
+      <!-- Takes the focus first, so the keyboard doesn't pop up before it's needed -->
+      <h2 id="sheet-title" tabindex="-1" autofocus>Edit item</h2>
+      <label for="edit-name">Name</label>
+      <input class="field" id="edit-name" maxlength="60" autocomplete="off" aria-describedby="edit-error">
+      <p class="help error" id="edit-error" role="alert"></p>
+      <label for="edit-category">Category</label>
+      <select class="field" id="edit-category" aria-describedby="edit-hint"></select>
+      <p class="help" id="edit-hint"></p>
+      <div class="buttons">
+        <button class="button" type="button" id="cancel-edit">Cancel</button>
+        <button class="button main">Save</button>
+      </div>
+      <div class="buttons">
+        <button class="button danger" type="button" id="ask-delete">Delete item</button>
+      </div>
+    </form>
+    <div id="delete-confirm" hidden>
+      <h2 id="delete-title" tabindex="-1"></h2>
+      <p>Are you sure?</p>
+      <!-- Cancel sits where "Delete item" was, so a double tap can't delete by accident -->
+      <div class="buttons stacked">
+        <button class="button danger" type="button" id="confirm-delete">Delete</button>
+        <button class="button" type="button" id="cancel-delete">Cancel</button>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="row-template">
+    <li class="row">
+      <label class="tick"><input type="checkbox"></label>
+      <button class="name" type="button"></button>
+      <button class="step minus" type="button">−</button>
+      <input class="count" inputmode="numeric" maxlength="2" autocomplete="off">
+      <button class="step plus" type="button">+</button>
+    </li>
+  </template>
 
   <script src="config.js"></script>
   <script>
+    const $ = id => document.getElementById(id);
+
+    /* ---------- Fixed data ---------- */
+
+    // The ids will be database ids later, so never change them
+    const CATEGORIES = [
+      { id: 'fruit_veg', name: 'Fruit & vegetables', hint: 'Fresh fruit, vegetables, salads, herbs' },
+      { id: 'bakery', name: 'Bakery', hint: 'Bread, pitta, tortillas, croissants' },
+      { id: 'dairy_coldcuts', name: 'Dairy & cold cuts', hint: 'Milk, yoghurt, eggs, all cheese, butter, ham, salami' },
+      { id: 'meat_fish', name: 'Meat & fish', hint: 'Fresh chicken, meat, mince, fish' },
+      { id: 'frozen', name: 'Frozen', hint: 'Frozen food, pizza, ice cream' },
+      { id: 'pantry', name: 'Pantry', hint: 'Pasta, rice, flour, tins, oils, sauces, spices, stock' },
+      { id: 'breakfast', name: 'Breakfast & spreads', hint: 'Cereal, muesli, honey, jam, peanut butter, chocolate spread' },
+      { id: 'snacks', name: 'Snacks & sweets', hint: 'Crisps, chocolate, biscuits, nuts, all bars, gum' },
+      { id: 'coffee_tea', name: 'Coffee & tea', hint: 'Coffee, tea, hot chocolate' },
+      { id: 'drinks', name: 'Drinks', hint: 'Water, soft drinks, juice, iced tea' },
+      { id: 'alcohol', name: 'Alcohol', hint: 'Wine, beer, spirits' },
+      { id: 'household', name: 'Cleaning & household', hint: 'Cleaners, laundry, toilet paper, kitchen roll, bags, foil, homeware' },
+      { id: 'personal_care', name: 'Personal care', hint: 'Shampoo, soap, toothpaste, deodorant, razors, sanitary items' },
+      { id: 'baby', name: 'Baby', hint: 'Nappies, baby wipes, baby food' },
+      { id: 'pets', name: 'Pets', hint: 'Pet food, litter' },
+      { id: 'other', name: 'Other', hint: 'Anything else' }
+    ];
+
+    const categoryById = id => CATEGORIES.find(category => category.id === id);
+
+    // Only used once, when the app opens for the first time
+    const STARTER_ITEMS = {
+      fruit_veg: ['Bananas', 'Apples', 'Oranges', 'Lemons', 'Tomatoes', 'Cucumbers', 'Lettuce', 'Rocket',
+        'Carrots', 'Potatoes', 'Sweet potatoes', 'Onions', 'Garlic', 'Peppers', 'Courgettes', 'Mushrooms',
+        'Avocados', 'Strawberries', 'Cabbage', 'Ginger'],
+      bakery: ['Bread', 'Pitta bread', 'Tortillas'],
+      dairy_coldcuts: ['Milk', 'Yoghurt', 'Eggs', 'Butter', 'Margarine', 'Cream', 'Feta', 'Halloumi',
+        'Cheese slices', 'Grated cheese', 'Cream cheese', 'Ham', 'Turkey slices', 'Salami'],
+      meat_fish: ['Chicken fillet', 'Chicken mince', 'Beef mince', 'Pork chops', 'Fish fillet'],
+      frozen: ['Frozen vegetables', 'Frozen pizza', 'Chicken nuggets', 'Ice cream'],
+      pantry: ['Pasta', 'Rice', 'Orzo', 'Flour', 'Sugar', 'Tinned tuna', 'Tomato paste', 'Olive oil',
+        'Vegetable oil', 'Vinegar', 'Ketchup', 'Mayonnaise', 'Soy sauce', 'Salt', 'Black pepper',
+        'Oregano', 'Cinnamon', 'Stock cubes'],
+      breakfast: ['Cereal', 'Muesli', 'Honey', 'Jam', 'Peanut butter', 'Chocolate spread'],
+      snacks: ['Crisps', 'Chocolate', 'Biscuits', 'Rice cakes', 'Protein bars', 'Nuts', 'Chewing gum'],
+      coffee_tea: ['Coffee', 'Tea', 'Hot chocolate'],
+      drinks: ['Water', 'Soft drinks', 'Juice', 'Iced tea'],
+      alcohol: ['Wine', 'Beer'],
+      household: ['Toilet paper', 'Kitchen roll', 'Tissues', 'Bin bags', 'Aluminium foil',
+        'Cling film', 'Baking paper', 'Washing-up liquid', 'Dishwasher tablets',
+        'Laundry detergent', 'Fabric softener', 'Bleach', 'Surface cleaner', 'Glass cleaner',
+        'Toilet cleaner', 'Sponges', 'Air freshener'],
+      personal_care: ['Shampoo', 'Shower gel', 'Hand soap', 'Toothpaste', 'Toothbrush',
+        'Deodorant', 'Razors', 'Cotton pads', 'Sanitary pads'],
+      baby: ['Baby wipes', 'Nappies', 'Baby food'],
+      pets: ['Pet food'],
+      other: ['Batteries', 'Light bulbs']
+    };
+
+    /* ---------- Saved data ---------- */
+
+    const STORAGE_KEY = 'groceryTracker:v1';
+    const MAX_COUNT = 99;
+
+    let data; // { household_id, category_order, items }, filled in by start()
+
+    // crypto.randomUUID() is missing on older iPhones and on plain http, so build the id ourselves
+    function newId() {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
+      return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+    }
+
+    function newHousehold() {
+      const household_id = newId();
+      const updated_at = new Date().toISOString();
+      const items = Object.entries(STARTER_ITEMS).flatMap(([category_id, names]) =>
+        names.map(name => ({
+          id: newId(), household_id, category_id, name,
+          qty: 0, is_done: false, note: '', updated_at, deleted_at: null
+        })));
+      return { household_id, category_order: CATEGORIES.map(category => category.id), items };
+    }
+
+    function showProblem(text) {
+      $('problem').textContent = text;
+      $('problem').hidden = !text;
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        showProblem('');
+      } catch (err) {
+        console.error(err);
+        showProblem("Your last change couldn't be saved on this phone. Its storage may be full or blocked.");
+      }
+    }
+
+    const liveItems = () => data.items.filter(item => !item.deleted_at);
+    const itemById = id => data.items.find(item => item.id === id);
+
+    // Every change to an item goes through here, so it is always dated, saved and shown
+    function changeItem(id, changes) {
+      const item = itemById(id);
+      if (Object.keys(changes).every(key => item[key] === changes[key])) return;
+      Object.assign(item, changes, { updated_at: new Date().toISOString() });
+      save();
+      showRow(item);
+    }
+
+    function setCount(id, qty) {
+      // Count 0 means "not needed", so it can't stay ticked
+      changeItem(id, qty === 0 ? { qty, is_done: false } : { qty });
+      settleSoon();
+    }
+
+    function setTicked(id, is_done) {
+      changeItem(id, { is_done, qty: itemById(id).qty || 1 });
+      settleSoon();
+    }
+
+    /* ---------- Item rows ---------- */
+
+    const rows = new Map(); // item id → its row on the page
+
+    function rowFor(item) {
+      if (rows.has(item.id)) return rows.get(item.id);
+      const { id } = item;
+      const row = $('row-template').content.firstElementChild.cloneNode(true);
+      const count = row.querySelector('.count');
+      row.dataset.id = id;
+
+      row.querySelector('.tick input').onchange = event => setTicked(id, event.target.checked);
+      row.querySelector('.name').onclick = () => openSheet(id);
+      row.querySelector('.minus').onclick = () => setCount(id, Math.max(0, itemById(id).qty - 1));
+      row.querySelector('.plus').onclick = () => setCount(id, Math.min(MAX_COUNT, itemById(id).qty + 1));
+
+      count.onfocus = () => count.select();
+      count.onkeydown = event => { if (event.key === 'Enter') count.blur(); };
+      count.onchange = () => {
+        const typed = count.value.trim();
+        if (/^[0-9]{1,2}$/.test(typed)) setCount(id, Number(typed));
+        showRow(itemById(id)); // puts the old count back if what was typed isn't a whole number
+      };
+
+      rows.set(id, row);
+      return row;
+    }
+
+    function showRow(item) {
+      const row = rowFor(item);
+      const part = selector => row.querySelector(selector);
+      row.classList.toggle('ticked', item.is_done);
+      row.classList.toggle('none', item.qty === 0);
+      part('.tick input').checked = item.is_done;
+      part('.tick input').setAttribute('aria-label', `${item.name}: done`);
+      part('.name').textContent = item.name;
+      part('.name').setAttribute('aria-label', `Edit ${item.name}`);
+      part('.minus').disabled = item.qty === 0;
+      part('.minus').setAttribute('aria-label', `One less: ${item.name}`);
+      part('.plus').disabled = item.qty === MAX_COUNT;
+      part('.plus').setAttribute('aria-label', `One more: ${item.name}`);
+      part('.count').value = item.qty;
+      part('.count').setAttribute('aria-label', `Count: ${item.name}`);
+      return row;
+    }
+
+    /* ---------- Putting rows in the right section ---------- */
+
+    const SECTIONS = ['basket', 'done', 'other'];
+    const sectionOf = item => item.qty === 0 ? 'other' : item.is_done ? 'done' : 'basket';
+    const placeOf = item => `${sectionOf(item)}:${item.category_id}`;
+
+    const groups = new Map(); // "section:category" → its block on the page
+
+    function groupFor(section, categoryId) {
+      const key = `${section}:${categoryId}`;
+      if (!groups.has(key)) {
+        const group = document.createElement('div');
+        const title = document.createElement('h3');
+        const list = document.createElement('ul');
+        group.className = 'group';
+        list.className = 'rows';
+        title.textContent = categoryById(categoryId).name;
+        group.append(title, list);
+        groups.set(key, group);
+      }
+      return groups.get(key);
+    }
+
+    // Only touches what moved, so typing and taps on other rows aren't interrupted
+    function setChildren(parent, wanted) {
+      const keep = new Set(wanted);
+      [...parent.children].forEach(child => { if (!keep.has(child)) child.remove(); });
+      wanted.forEach((child, i) => {
+        if (parent.children[i] !== child) parent.insertBefore(child, parent.children[i] || null);
+      });
+    }
+
+    // A row in view that isn't about to move: used to stop the page jumping under the thumb
+    function findAnchor() {
+      if (window.scrollY === 0) return null;
+      const top = document.querySelector('header').offsetHeight;
+      return [...document.querySelectorAll('#page-list .row')].find(row => {
+        const item = itemById(row.dataset.id);
+        if (!item || item.deleted_at || row.dataset.place !== placeOf(item)) return false;
+        if (sectionOf(item) === 'other' && !$('other-section').open) return false;
+        return row.getBoundingClientRect().bottom > top;
+      });
+    }
+
+    function layout() {
+      const anchor = findAnchor();
+      const anchorTop = anchor && anchor.getBoundingClientRect().top;
+      const focused = document.activeElement;
+      const items = liveItems();
+
+      for (const section of SECTIONS) {
+        const inSection = items.filter(item => sectionOf(item) === section);
+        const sectionGroups = [];
+        for (const categoryId of data.category_order) {
+          const inGroup = inSection.filter(item => item.category_id === categoryId);
+          if (!inGroup.length) continue;
+          const group = groupFor(section, categoryId);
+          setChildren(group.lastElementChild, inGroup.map(item => {
+            const row = showRow(item);
+            row.dataset.place = placeOf(item);
+            return row;
+          }));
+          sectionGroups.push(group);
+        }
+        setChildren($(section), sectionGroups);
+        $(`${section}-total`).textContent = inSection.length || '';
+      }
+
+      const inBasket = items.some(item => sectionOf(item) === 'basket');
+      const inDone = items.some(item => sectionOf(item) === 'done');
+      $('done-section').hidden = !inDone;
+      $('basket-empty').hidden = inBasket;
+      $('basket-empty').textContent = inDone
+        ? 'Everything in your basket is ticked.'
+        : 'Nothing here yet. Open "All other items" below and tap + to add.';
+
+      if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - anchorTop);
+      // Moving a row drops its focus, which would send keyboard users back to the top
+      if (focused !== document.activeElement && focused.isConnected) focused.focus({ preventScroll: true });
+    }
+
+    // After a tap, the row stays put for a moment before it changes section. Without this,
+    // a second quick tap would land on whichever item slid into its place.
+    const SETTLE_MS = 700;
+    let settleTimer = null;
+    let needsSettling = false;
+
+    function settleSoon() {
+      needsSettling = true;
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        if (document.activeElement.matches('.count')) return; // still typing: focusout tries again
+        needsSettling = false;
+        layout();
+      }, SETTLE_MS);
+    }
+
+    const resumeSettling = () => { if (needsSettling) settleSoon(); };
+    document.addEventListener('pointerdown', () => clearTimeout(settleTimer));
+    document.addEventListener('pointerup', resumeSettling);
+    document.addEventListener('pointercancel', resumeSettling);
+    document.addEventListener('focusout', resumeSettling);
+
+    /* ---------- Edit sheet ---------- */
+
+    let editingId = null;
+
+    CATEGORIES.forEach(category => $('edit-category').add(new Option(category.name, category.id)));
+
+    const showHint = () => { $('edit-hint').textContent = categoryById($('edit-category').value).hint; };
+    $('edit-category').onchange = showHint;
+
+    function showDeleteConfirm(show) {
+      $('edit-form').hidden = show;
+      $('delete-confirm').hidden = !show;
+      $('sheet').setAttribute('aria-labelledby', show ? 'delete-title' : 'sheet-title');
+    }
+
+    function openSheet(id) {
+      const item = itemById(id);
+      editingId = id;
+      $('edit-name').value = item.name;
+      $('edit-category').value = item.category_id;
+      $('edit-error').textContent = '';
+      $('delete-title').textContent = `Delete "${item.name}"?`;
+      showHint();
+      showDeleteConfirm(false);
+      $('sheet').showModal();
+    }
+
+    const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+    $('edit-name').oninput = () => { $('edit-error').textContent = ''; };
+
+    $('edit-form').onsubmit = event => {
+      event.preventDefault();
+      const name = $('edit-name').value.trim();
+      const twin = liveItems().find(item => item.id !== editingId && sameName(item.name, name));
+      if (!name || twin) {
+        $('edit-error').textContent = twin
+          ? `"${twin.name}" is already in ${categoryById(twin.category_id).name}.`
+          : 'Please type a name.';
+        $('edit-name').focus();
+        return;
+      }
+      changeItem(editingId, { name, category_id: $('edit-category').value });
+      $('sheet').close();
+      layout();
+    };
+
+    $('cancel-edit').onclick = () => $('sheet').close();
+    $('ask-delete').onclick = () => { showDeleteConfirm(true); $('delete-title').focus(); };
+    $('cancel-delete').onclick = () => { showDeleteConfirm(false); $('sheet-title').focus(); };
+    $('confirm-delete').onclick = () => {
+      // Only marked as deleted, so the delete can be synced later
+      changeItem(editingId, { deleted_at: new Date().toISOString() });
+      $('sheet').close();
+      layout();
+    };
+
+    /* ---------- Menu and pages ---------- */
+
+    const PAGES = { list: 'Grocery list', receipts: 'Receipts', analytics: 'Analytics' };
+
+    // The page is kept in the address (#receipts), so the phone's back button works
+    function showPage() {
+      const hash = location.hash.slice(1);
+      const page = Object.keys(PAGES).includes(hash) ? hash : 'list';
+      $('page-title').textContent = PAGES[page];
+      $('page-list').hidden = page !== 'list' || !data;
+      $('page-soon').hidden = page === 'list';
+      document.querySelectorAll('#menu a').forEach(link => {
+        if (link.hash === `#${page}`) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+      window.scrollTo(0, 0);
+    }
+
+    window.addEventListener('hashchange', showPage);
+    $('open-menu').onclick = () => $('menu').showModal();
+    $('menu').addEventListener('click', event => { if (event.target.closest('a')) $('menu').close(); });
+
+    // A tap on the dark area outside closes the menu or sheet. It must also start there,
+    // or selecting text and letting go outside would close the sheet.
+    for (const dialog of [$('menu'), $('sheet')]) {
+      const isOutside = event => {
+        const box = dialog.getBoundingClientRect();
+        return event.target === dialog && (event.clientX < box.left || event.clientX > box.right
+          || event.clientY < box.top || event.clientY > box.bottom);
+      };
+      let startedOutside = false;
+      dialog.addEventListener('pointerdown', event => { startedOutside = isOutside(event); });
+      dialog.addEventListener('click', event => { if (startedOutside && isOutside(event)) dialog.close(); });
+    }
+
+    /* ---------- Start ---------- */
+
+    function start() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        data = saved ? JSON.parse(saved) : newHousehold();
+        if (!saved) save();
+        layout();
+      } catch (err) {
+        // Stop here rather than overwrite a list that might still be rescued
+        console.error(err);
+        data = null;
+        showProblem("Your saved list couldn't be opened. Nothing has been deleted.");
+      }
+      showPage();
+    }
+
+    // Keeps two open tabs in step, so one doesn't overwrite the other's changes
+    window.addEventListener('storage', event => {
+      if (event.key !== STORAGE_KEY || !event.newValue) return;
+      data = JSON.parse(event.newValue);
+      layout();
+    });
+
+    start();
+
     // The service worker lets the app open without internet
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js')
