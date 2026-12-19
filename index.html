@@ -281,6 +281,7 @@
       bottom: calc(.75rem + env(safe-area-inset-bottom));
       display: flex;
       align-items: center;
+      min-height: 3.25rem;
       max-width: 38.5rem;
       margin: 0 auto;
       padding: .125rem .5rem .125rem 1rem;
@@ -322,28 +323,31 @@
     #menu[open] { display: flex; flex-direction: column; }
     #version { margin-top: auto; padding: 1rem .75rem 0; color: var(--muted); font-size: .8125rem; }
 
-    #open-more { margin-left: auto; }
+    /* ---- Settings and Reorder categories ---- */
 
-    #more {
-      top: calc(3.25rem + env(safe-area-inset-top));
-      right: .5rem;
-      left: auto;
-      margin: 0;
-      padding: .25rem;
-      border: 1px solid var(--border);
-      border-radius: .75rem;
+    .setting {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      min-height: 4rem;
+      padding: .5rem 1.125rem .5rem .875rem;
+      color: inherit;
+      text-decoration: none;
+      line-height: 1.35;
     }
 
-    #more button {
-      min-height: var(--tap);
-      padding: 0 1rem;
-      border: 0;
-      border-radius: .5rem;
-      background: none;
-      text-align: left;
-    }
+    .setting small { display: block; color: var(--muted); font-size: .875rem; }
 
-    /* ---- Reorder categories ---- */
+    .setting::after {
+      content: "";
+      flex: none;
+      width: .5rem;
+      height: .5rem;
+      border: solid var(--muted);
+      border-width: 0 2px 2px 0;
+      transform: rotate(-45deg);
+    }
 
     .order-row { display: flex; align-items: center; min-height: 3.5rem; padding-left: .875rem; }
     .order-row + .order-row { border-top: 1px solid var(--border); }
@@ -448,11 +452,6 @@
         </svg>
       </button>
       <h1 id="page-title">Grocery list</h1>
-      <button class="icon-button" type="button" id="open-more" aria-label="More options">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
-        </svg>
-      </button>
     </div>
     <div class="search" id="search-bar">
       <input class="field" id="search" type="search" placeholder="Search or add an item" aria-label="Search or add an item"
@@ -489,6 +488,16 @@
       </div>
     </div>
 
+    <div id="page-settings" hidden>
+      <ul class="rows">
+        <li>
+          <a class="setting" href="#reorder" id="open-reorder">
+            <span>Reorder categories <small>Change the order categories appear in</small></span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
     <div id="page-reorder" hidden>
       <ol class="rows" id="order-rows"></ol>
       <div class="buttons order-buttons">
@@ -514,12 +523,9 @@
       <a href="#list">Grocery list</a>
       <a href="#receipts">Receipts</a>
       <a href="#analytics">Analytics</a>
+      <a href="#settings">Settings</a>
     </nav>
     <small id="version"></small>
-  </dialog>
-
-  <dialog id="more" aria-label="More options">
-    <button type="button" id="open-reorder">Reorder categories</button>
   </dialog>
 
   <dialog class="sheet" id="reset-sheet" aria-labelledby="reset-title">
@@ -607,7 +613,7 @@
   <script src="config.js"></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v8';
+    const APP_VERSION = 'v9';
 
     const $ = id => document.getElementById(id);
 
@@ -1178,8 +1184,10 @@
     let toastTimer = null;
     let undoLast = null;
 
-    function showToast(text, undo) {
+    // Without an undo function, it's just a message
+    function showToast(text, undo = null) {
       undoLast = undo;
+      $('undo').hidden = !undo;
       $('toast-text').textContent = text;
       $('toast').hidden = false;
       placeToast();
@@ -1291,13 +1299,21 @@
       window.scrollTo(0, 0);
     };
 
-    // Replaces this page in the history, so "back" from the list doesn't return here
-    $('reorder-done').onclick = () => location.replace('#list');
+    // Done goes back to Settings. If this page was opened some other way (e.g. after a reload),
+    // "back" could leave the app, so Settings takes this page's place instead.
+    let cameFromSettings = false;
+    $('open-reorder').onclick = () => { cameFromSettings = true; };
+    $('reorder-done').onclick = () => {
+      if (cameFromSettings) history.back();
+      else location.replace('#settings');
+      cameFromSettings = false;
+    };
 
     /* ---------- Menu and pages ---------- */
 
     const PAGES = {
-      list: 'Grocery list', reorder: 'Reorder categories', receipts: 'Receipts', analytics: 'Analytics'
+      list: 'Grocery list', receipts: 'Receipts', analytics: 'Analytics',
+      settings: 'Settings', reorder: 'Reorder categories'
     };
 
     // The page is kept in the address (#receipts), so the phone's back button works
@@ -1307,14 +1323,14 @@
       $('page-title').textContent = PAGES[page];
       $('page-list').hidden = page !== 'list' || !data;
       $('search-bar').hidden = $('page-list').hidden;
-      $('open-more').hidden = $('page-list').hidden;
+      $('page-settings').hidden = page !== 'settings';
       $('page-reorder').hidden = page !== 'reorder' || !data;
-      $('page-soon').hidden = page === 'list' || page === 'reorder';
+      $('page-soon').hidden = page !== 'receipts' && page !== 'analytics';
       if (page === 'reorder' && data) {
         movedId = null;
         showOrder();
       }
-      const menuPage = page === 'reorder' ? 'list' : page; // reordering belongs to the Grocery list
+      const menuPage = page === 'reorder' ? 'settings' : page;
       document.querySelectorAll('#menu a').forEach(link => {
         if (link.hash === `#${menuPage}`) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
@@ -1325,13 +1341,11 @@
     window.addEventListener('hashchange', showPage);
     $('open-menu').onclick = () => $('menu').showModal();
     $('version').textContent = `Version ${APP_VERSION}`;
-    $('open-more').onclick = () => $('more').showModal();
-    $('open-reorder').onclick = () => { $('more').close(); location.hash = 'reorder'; };
     $('menu').addEventListener('click', event => { if (event.target.closest('a')) $('menu').close(); });
 
     // A tap on the dark area outside closes a menu or a sheet. It must also start there,
     // or selecting text and letting go outside would close the sheet.
-    for (const dialog of [$('menu'), $('sheet'), $('picker'), $('finish-sheet'), $('more'), $('reset-sheet')]) {
+    for (const dialog of [$('menu'), $('sheet'), $('picker'), $('finish-sheet'), $('reset-sheet')]) {
       const isOutside = event => {
         const box = dialog.getBoundingClientRect();
         return event.target === dialog && (event.clientX < box.left || event.clientX > box.right
@@ -1369,8 +1383,38 @@
 
     start();
 
+    /* ---------- App updates ---------- */
+
+    // Left behind by the page that reloaded itself, so this one can say what happened
+    const UPDATED_KEY = 'groceryTracker:updated';
+    let canReload = true;
+
+    try {
+      if (sessionStorage.getItem(UPDATED_KEY)) {
+        sessionStorage.removeItem(UPDATED_KEY);
+        canReload = false; // we just did: never reload twice in a row
+        showToast(`Updated to ${APP_VERSION}`);
+      }
+    } catch { canReload = false; /* can't leave the note, so there'd be no protection against a loop */ }
+
+    function reloadForUpdate() {
+      if (!canReload) return;
+      // Don't throw away something half typed or an open sheet
+      if (document.querySelector('dialog[open]') || document.activeElement.matches('.field, .count')) {
+        setTimeout(reloadForUpdate, 1000);
+        return;
+      }
+      canReload = false;
+      sessionStorage.setItem(UPDATED_KEY, 'yes');
+      location.reload();
+    }
+
     // The service worker lets the app open without internet
     if ('serviceWorker' in navigator) {
+      // On the very first visit a service worker also takes over, but that's not an update
+      if (navigator.serviceWorker.controller) {
+        navigator.serviceWorker.addEventListener('controllerchange', reloadForUpdate, { once: true });
+      }
       navigator.serviceWorker.register('sw.js')
         .catch(err => console.error('Service worker failed to register:', err));
     }

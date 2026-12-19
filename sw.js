@@ -1,5 +1,8 @@
-// Change this on every release, together with APP_VERSION in index.html, or phones keep showing the old version
-const CACHE = 'grocery-v8';
+// Change this on every release, together with APP_VERSION in index.html, or phones keep the old files
+const CACHE = 'grocery-v9';
+
+// With a weak signal, waiting forever for the newest page is worse than showing the saved one
+const PAGE_WAIT_MS = 3000;
 
 const FILES = [
   './',
@@ -33,15 +36,31 @@ self.addEventListener('activate', event => {
   );
 });
 
+// The page itself: newest version from the internet, or the saved copy when that isn't possible
+async function getPage(request) {
+  const saved = await caches.open(CACHE).then(cache => cache.match(request));
+  // 'no-cache' makes the browser check with the server instead of reusing its own older copy
+  const fresh = fetch(request, { cache: 'no-cache' });
+  if (!saved) return fresh;
+  const tooSlow = new Promise(resolve => setTimeout(resolve, PAGE_WAIT_MS));
+  try {
+    const response = await Promise.race([fresh, tooSlow]);
+    if (response && response.status < 500) return response;
+  } catch { /* offline */ }
+  return saved;
+}
+
+// Everything else: saved copy first, because it belongs to this version and opens instantly
+async function getFile(request) {
+  const saved = await caches.open(CACHE).then(cache => cache.match(request));
+  return saved || fetch(request);
+}
+
 self.addEventListener('fetch', event => {
   const { request } = event;
 
   // Leave other sites (later: Supabase) alone, so private data is never cached here
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.open(CACHE)
-      .then(cache => cache.match(request))
-      .then(saved => saved || fetch(request))
-  );
+  event.respondWith(request.mode === 'navigate' ? getPage(request) : getFile(request));
 });

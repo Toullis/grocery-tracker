@@ -11,6 +11,7 @@ Side menu sections, built one at a time (finish one before starting the next):
 1. **Grocery list** — replaces the paper shopping list. ▶ Building now.
 2. **Receipts** — upload a receipt photo; AI reads it into data. Not designed yet.
 3. **Analytics** — spending insights from receipts. Not designed yet.
+4. **Settings** — one row for now: "Reorder categories".
 
 ## Current phase
 
@@ -42,7 +43,7 @@ Supabase later is a copy, not a redesign.
 
 - `index.html` — the app (HTML, CSS, JS in one file unless it grows too big).
 - `config.js` — Supabase URL and publishable key only (not used yet).
-- `sw.js` — service worker (offline cache). Has a `CACHE` version string.
+- `sw.js` — service worker (offline cache). Has a `CACHE` version string. See "App updates".
 - `manifest.json` — PWA install settings.
 - `icons/` — app icons.
 - `supabase/` — SQL and Edge Function code, kept for the record (run in the Supabase dashboard).
@@ -105,7 +106,7 @@ One reusable master list of everything the household buys (not a new list each w
 - No duplicate names in a household: case-, accent- and space-insensitive (via `normaliseName`).
   Refused adds and renames show: Already in your list: "<existing name>".
 - Users can't add categories, but can reorder them.
-- **Reorder categories** — opened from the ⋮ button at the top right of the Grocery list header.
+- **Reorder categories** — opened from Settings; "Done" returns to Settings.
   A full-screen page (`#reorder`, so the phone's back button works) with all 16 categories: name,
   hint, ↑ and ↓. ↑ is disabled on the first row, ↓ on the last.
   - Each tap moves the row and saves `category_order` straight away. The page scrolls along and the
@@ -151,6 +152,18 @@ One reusable master list of everything the household buys (not a new list each w
 - Later in Supabase: every table has RLS; users only see rows of households they belong to.
   Money will be `numeric(10,2)`.
 
+## App updates
+
+- **The page** (`index.html`): from the internet first, so a new release shows on the next opening.
+  The saved copy is used when offline, on a server error, or after 3 seconds without an answer
+  (weak signal in the supermarket).
+- **Other files** (`config.js`, icons, manifest): saved copy first, from the versioned `CACHE`.
+- A new service worker takes over straight away and deletes the old caches. The page then reloads
+  once and shows the toast "Updated to vNN". It waits while a sheet is open or a field is in use.
+- It can't loop: a page that was loaded by such a reload never reloads itself again
+  (`groceryTracker:updated` in sessionStorage). The first visit doesn't reload either.
+- This only works if `APP_VERSION` and `CACHE` are bumped together on every release.
+
 ## Secrets (never break these)
 
 - **Never** put the Supabase secret key (`sb_secret_…`) or any AI API key in the app code,
@@ -160,7 +173,7 @@ One reusable master list of everything the household buys (not a new list each w
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v8 → `'v8'` and `'grocery-v8'`). The side menu shows the version at the bottom.
+   (v9 → `'v9'` and `'grocery-v9'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.
