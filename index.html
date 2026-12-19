@@ -53,13 +53,24 @@
       position: sticky;
       top: 0;
       z-index: 1;
-      display: flex;
-      align-items: center;
-      gap: .25rem;
-      padding: calc(.25rem + env(safe-area-inset-top)) .5rem .25rem;
+      padding: calc(.25rem + env(safe-area-inset-top)) 0 .25rem;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
+
+    .title-bar { display: flex; align-items: center; gap: .25rem; padding: 0 .5rem; }
+
+    /* Lives in the header so it stays visible on scroll. Same width as the list below. */
+    .search {
+      position: relative;
+      max-width: 40rem;
+      margin: 0 auto;
+      padding: .25rem .75rem .5rem;
+    }
+
+    .search .field { padding-right: var(--tap); }
+    .search input::-webkit-search-cancel-button { display: none; } /* we have our own, bigger × */
+    .search .icon-button { position: absolute; top: .25rem; right: .75rem; color: var(--muted); }
 
     h1 { font-size: 1.25rem; }
 
@@ -99,12 +110,11 @@
       background: var(--bg);
     }
 
-    .field:disabled { opacity: 1; }
     .field::placeholder { color: var(--muted); opacity: 1; }
 
     /* ---- Grocery list ---- */
 
-    .section { margin-top: 1.5rem; }
+    .section + .section { margin-top: 1.5rem; }
 
     .section-title {
       display: flex;
@@ -228,7 +238,50 @@
     .row.ticked .name { color: var(--muted); text-decoration: line-through; }
     .row.ticked .count, .row.ticked .step:enabled { color: var(--muted); }
 
-    /* ---- Side menu and edit sheet ---- */
+    /* ---- Search results ---- */
+
+    .result { display: flex; align-items: center; min-height: 3.5rem; padding-left: .875rem; }
+    .result + .result { border-top: 1px solid var(--border); }
+    .result small { display: block; color: var(--muted); font-size: .8125rem; }
+    .result.ticked .item-name { color: var(--muted); text-decoration: line-through; }
+    .result-count { flex: none; min-width: 2rem; text-align: center; }
+    .result.none .result-count { color: var(--muted); }
+    .result .step { width: 4rem; font-size: 1.75rem; }
+
+    .add-new {
+      width: 100%;
+      min-height: 3.5rem;
+      padding: .5rem .875rem;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font-weight: 600;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    /* placeToast() lifts it above the on-screen keyboard */
+    .toast {
+      position: fixed;
+      z-index: 2;
+      left: .75rem;
+      right: .75rem;
+      bottom: calc(.75rem + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      max-width: 38.5rem;
+      margin: 0 auto;
+      padding: .125rem .5rem .125rem 1rem;
+      border-radius: .75rem;
+      background: var(--text);
+      color: var(--bg);
+      box-shadow: 0 .25rem 1rem rgb(0 0 0 / .5);
+    }
+
+    .toast span { overflow-wrap: anywhere; }
+    .toast .text-button { flex: none; color: inherit; text-decoration: underline; }
+
+    /* ---- Side menu and bottom sheets ---- */
 
     dialog { border: 0; background: var(--surface); color: var(--text); }
     dialog::backdrop { background: rgb(0 0 0 / .6); }
@@ -256,7 +309,7 @@
 
     #menu a[aria-current] { background: var(--border); font-weight: 600; }
 
-    #sheet {
+    .sheet {
       width: 100%;
       max-width: 40rem;
       margin: auto auto 0;
@@ -265,11 +318,40 @@
       border-radius: 1.25rem 1.25rem 0 0;
     }
 
-    #sheet h2 { margin-bottom: 1rem; font-size: 1.25rem; outline: 0; overflow-wrap: anywhere; }
+    .sheet h2 { margin-bottom: 1rem; font-size: 1.25rem; outline: 0; overflow-wrap: anywhere; }
     #sheet label { display: block; margin-bottom: .25rem; color: var(--muted); }
     #sheet .field { margin-bottom: .25rem; }
     #sheet .help { min-height: 1.5rem; margin-bottom: .75rem; font-size: .875rem; color: var(--muted); }
     #sheet .help.error { color: var(--danger); }
+
+    #picker { max-height: 85vh; padding-top: 0; overscroll-behavior: contain; }
+
+    /* Cancel stays in reach while the categories scroll */
+    .picker-title {
+      position: sticky;
+      top: 0;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .75rem 0;
+      background: var(--surface);
+    }
+
+    #picker h2 { margin: 0; }
+
+    .category {
+      display: block;
+      width: 100%;
+      min-height: 3.5rem;
+      padding: .5rem 0;
+      border: 0;
+      border-top: 1px solid var(--border);
+      background: none;
+      text-align: left;
+      line-height: 1.35;
+    }
+
+    .category small { display: block; color: var(--muted); font-size: .875rem; }
 
     .buttons { display: flex; gap: .75rem; margin-top: .75rem; }
     .buttons.stacked { flex-direction: column; }
@@ -288,7 +370,7 @@
 
     @media (prefers-reduced-motion: no-preference) {
       #menu[open] { animation: from-left .2s ease-out; }
-      #sheet[open] { animation: from-below .2s ease-out; }
+      .sheet[open] { animation: from-below .2s ease-out; }
       @keyframes from-left { from { transform: translateX(-100%); } }
       @keyframes from-below { from { transform: translateY(100%); } }
     }
@@ -296,38 +378,57 @@
 </head>
 <body>
   <header>
-    <button class="icon-button" id="open-menu" aria-label="Open menu">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="M3 6h18M3 12h18M3 18h18"/>
-      </svg>
-    </button>
-    <h1 id="page-title">Grocery list</h1>
+    <div class="title-bar">
+      <button class="icon-button" id="open-menu" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h18"/>
+        </svg>
+      </button>
+      <h1 id="page-title">Grocery list</h1>
+    </div>
+    <div class="search" id="search-bar">
+      <input class="field" id="search" type="search" placeholder="Search or add an item" aria-label="Search or add an item"
+        maxlength="60" autocomplete="off" enterkeyhint="done">
+      <button class="icon-button" type="button" id="clear-search" aria-label="Clear search" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19"/>
+        </svg>
+      </button>
+    </div>
   </header>
 
   <main>
     <p class="problem" id="problem" role="alert" hidden></p>
 
     <div id="page-list">
-      <!-- Holds the place of the search box, which comes in a later step -->
-      <input class="field" type="search" placeholder="Search (coming soon)" aria-label="Search (coming soon)" disabled>
+      <ul class="rows" id="results" aria-label="Search results" hidden></ul>
 
-      <section class="section">
-        <div class="section-title"><h2>Basket</h2> <span class="total" id="basket-total"></span></div>
-        <p class="empty" id="basket-empty">Nothing here yet. Open a category in the Items list below and tap + to add.</p>
-        <div id="basket"></div>
-      </section>
+      <div id="lists">
+        <section class="section">
+          <div class="section-title"><h2>Basket</h2> <span class="total" id="basket-total"></span></div>
+          <p class="empty" id="basket-empty">Nothing here yet. Search for an item, or open a category below and tap +.</p>
+          <div id="basket"></div>
+        </section>
 
-      <section class="section">
-        <div class="section-title">
-          <h2>Items list</h2>
-          <button class="text-button" type="button" id="toggle-all"></button>
-        </div>
-        <div id="items"></div>
-      </section>
+        <section class="section">
+          <div class="section-title">
+            <h2>Items list</h2>
+            <button class="text-button" type="button" id="toggle-all"></button>
+          </div>
+          <div id="items"></div>
+        </section>
+      </div>
     </div>
 
     <p class="soon" id="page-soon" hidden>Coming soon</p>
   </main>
+
+  <div role="status">
+    <div class="toast" id="toast" hidden>
+      <span id="toast-text"></span>
+      <button class="text-button" type="button" id="undo">Undo</button>
+    </div>
+  </div>
 
   <!-- <dialog> gives us Esc / Android back to close, and keeps taps off the page behind -->
   <dialog id="menu" aria-label="Menu">
@@ -339,7 +440,7 @@
     </nav>
   </dialog>
 
-  <dialog id="sheet" aria-labelledby="sheet-title">
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
     <form id="edit-form" novalidate>
       <!-- Takes the focus first, so the keyboard doesn't pop up before it's needed -->
       <h2 id="sheet-title" tabindex="-1" autofocus>Edit item</h2>
@@ -366,6 +467,14 @@
         <button class="button" type="button" id="cancel-delete">Cancel</button>
       </div>
     </div>
+  </dialog>
+
+  <dialog class="sheet" id="picker" aria-labelledby="picker-title">
+    <div class="picker-title">
+      <h2 id="picker-title" tabindex="-1" autofocus></h2>
+      <button class="text-button" type="button" id="cancel-picker">Cancel</button>
+    </div>
+    <div id="picker-categories"></div>
   </dialog>
 
   <template id="row-template">
@@ -451,14 +560,16 @@
       return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
     }
 
+    const newItem = (household_id, category_id, name, qty, updated_at) => ({
+      id: newId(), household_id, category_id, name,
+      qty, is_done: false, note: '', updated_at, deleted_at: null
+    });
+
     function newHousehold() {
       const household_id = newId();
       const updated_at = new Date().toISOString();
       const items = Object.entries(STARTER_ITEMS).flatMap(([category_id, names]) =>
-        names.map(name => ({
-          id: newId(), household_id, category_id, name,
-          qty: 0, is_done: false, note: '', updated_at, deleted_at: null
-        })));
+        names.map(name => newItem(household_id, category_id, name, 0, updated_at)));
       return { household_id, category_order: CATEGORIES.map(category => category.id), items };
     }
 
@@ -664,6 +775,7 @@
       $('basket-total').textContent = basketCount || '';
       $('basket-empty').hidden = basketCount > 0;
       showToggleAll();
+      showResults();
 
       if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - anchorTop);
       // Moving a row drops its focus, which would send keyboard users back to the top
@@ -749,6 +861,174 @@
       layout();
     };
 
+    /* ---------- Search and quick add ---------- */
+
+    // Ignores capitals and accents, so "γαλα" finds "Γάλα". Both Greek sigmas (σ, ς) count as one.
+    const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ς/g, 'σ');
+
+    const searchText = () => $('search').value.trim();
+
+    function findItems(text) {
+      const wanted = plain(text);
+      const startsWith = item => plain(item.name).startsWith(wanted);
+      return liveItems()
+        .filter(item => plain(item.name).includes(wanted))
+        .sort((a, b) => startsWith(b) - startsWith(a) || a.name.localeCompare(b.name));
+    }
+
+    // Names are put in with textContent, never as HTML, because people can type anything
+    function element(tag, className, text = '') {
+      const made = document.createElement(tag);
+      made.className = className;
+      made.textContent = text;
+      if (tag === 'button') made.type = 'button';
+      return made;
+    }
+
+    function resultRow(item) {
+      const row = element('li', 'result');
+      const name = element('button', 'name');
+      const plus = element('button', 'step plus', '+');
+      row.classList.toggle('ticked', item.is_done);
+      row.classList.toggle('none', item.qty === 0);
+      name.append(element('span', 'item-name', item.name), element('small', '', categoryById(item.category_id).name));
+      name.onclick = () => openSheet(item.id);
+      plus.setAttribute('aria-label', `Add ${item.name}`);
+      plus.disabled = item.qty === MAX_COUNT;
+      plus.onclick = () => quickAdd(item.id);
+      row.append(name, element('span', 'result-count', item.qty), plus);
+      return row;
+    }
+
+    function showResults() {
+      const text = searchText();
+      $('clear-search').hidden = !$('search').value;
+      $('results').hidden = !text;
+      $('lists').hidden = !!text;
+      if (!text) return $('results').replaceChildren();
+
+      const found = findItems(text).map(resultRow);
+      if (!liveItems().some(item => sameName(item.name, text))) {
+        const row = element('li', 'result');
+        const add = element('button', 'add-new', `Add "${text}"`);
+        row.style.paddingLeft = 0;
+        add.onclick = () => openPicker(text);
+        row.append(add);
+        found.push(row);
+      }
+      $('results').replaceChildren(...found);
+    }
+
+    $('search').oninput = () => { showResults(); window.scrollTo(0, 0); };
+    $('search').onkeydown = event => { if (event.key === 'Enter') $('search').blur(); }; // closes the keyboard
+
+    function clearSearch() {
+      $('search').value = '';
+      layout();
+      window.scrollTo(0, 0);
+      $('search').focus();
+    }
+
+    $('clear-search').onclick = clearSearch;
+
+    // A normal tap on a button takes the focus from the search box, which closes the keyboard
+    for (const id of ['results', 'clear-search', 'toast']) {
+      $(id).addEventListener('mousedown', event => {
+        if (!event.target.closest('.name, .add-new')) event.preventDefault();
+      });
+    }
+
+    // Adding swaps what's on the screen. Without this short pause, the second half of a
+    // double tap would change whichever item (or pick whichever category) appears there.
+    let ignoreTapsUntil = 0;
+    const ignoreDoubleTap = () => { ignoreTapsUntil = Date.now() + 700; };
+    for (const type of ['mousedown', 'click']) {
+      document.addEventListener(type, event => {
+        if (Date.now() >= ignoreTapsUntil) return;
+        event.preventDefault();
+        event.stopPropagation();
+      }, true);
+    }
+
+    function finishAdd(item, undo) {
+      clearSearch();
+      showToast(`Added: ${item.name} (${item.qty})`, undo);
+      ignoreDoubleTap();
+    }
+
+    function quickAdd(id) {
+      const item = itemById(id);
+      const before = item.qty;
+      changeItem(id, { qty: Math.min(MAX_COUNT, before + 1) });
+      finishAdd(item, () => setCount(id, before));
+    }
+
+    let newName = '';
+
+    function openPicker(text) {
+      const [first, ...rest] = text;
+      newName = first.toUpperCase() + rest.join('');
+      $('picker-title').textContent = `Add "${newName}" to…`;
+      $('picker-categories').replaceChildren(...data.category_order.map(categoryId => {
+        const category = categoryById(categoryId);
+        const button = element('button', 'category', category.name);
+        button.append(element('small', '', category.hint));
+        button.onclick = () => addNewItem(categoryId);
+        return button;
+      }));
+      $('picker').showModal();
+      $('picker').scrollTop = 0;
+      ignoreDoubleTap();
+    }
+
+    function addNewItem(categoryId) {
+      const item = newItem(data.household_id, categoryId, newName, 1, new Date().toISOString());
+      data.items.push(item);
+      save();
+      $('picker').close();
+      // The item didn't exist before, so Undo takes it away again instead of leaving it at 0
+      finishAdd(item, () => changeItem(item.id, { deleted_at: new Date().toISOString() }));
+    }
+
+    $('cancel-picker').onclick = () => $('picker').close();
+
+    const TOAST_MS = 5000;
+    let toastTimer = null;
+    let undoLast = null;
+
+    function showToast(text, undo) {
+      undoLast = undo;
+      $('toast-text').textContent = text;
+      $('toast').hidden = false;
+      placeToast();
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, TOAST_MS);
+    }
+
+    function hideToast() {
+      clearTimeout(toastTimer);
+      $('toast').hidden = true;
+    }
+
+    $('undo').onclick = () => {
+      hideToast();
+      undoLast();
+      layout();
+    };
+
+    // Phones draw the keyboard over the page, so "bottom of the screen" would be behind it
+    function placeToast() {
+      const view = window.visualViewport;
+      if (!view) return;
+      const covered = document.documentElement.clientHeight - view.height - view.offsetTop;
+      $('toast').style.transform = `translateY(${-Math.max(0, covered)}px)`;
+    }
+
+    if (window.visualViewport) {
+      visualViewport.addEventListener('resize', placeToast);
+      visualViewport.addEventListener('scroll', placeToast);
+    }
+
     /* ---------- Menu and pages ---------- */
 
     const PAGES = { list: 'Grocery list', receipts: 'Receipts', analytics: 'Analytics' };
@@ -759,6 +1039,7 @@
       const page = Object.keys(PAGES).includes(hash) ? hash : 'list';
       $('page-title').textContent = PAGES[page];
       $('page-list').hidden = page !== 'list' || !data;
+      $('search-bar').hidden = $('page-list').hidden;
       $('page-soon').hidden = page === 'list';
       document.querySelectorAll('#menu a').forEach(link => {
         if (link.hash === `#${page}`) link.setAttribute('aria-current', 'page');
@@ -771,9 +1052,9 @@
     $('open-menu').onclick = () => $('menu').showModal();
     $('menu').addEventListener('click', event => { if (event.target.closest('a')) $('menu').close(); });
 
-    // A tap on the dark area outside closes the menu or sheet. It must also start there,
+    // A tap on the dark area outside closes the menu or a sheet. It must also start there,
     // or selecting text and letting go outside would close the sheet.
-    for (const dialog of [$('menu'), $('sheet')]) {
+    for (const dialog of [$('menu'), $('sheet'), $('picker')]) {
       const isOutside = event => {
         const box = dialog.getBoundingClientRect();
         return event.target === dialog && (event.clientX < box.left || event.clientX > box.right

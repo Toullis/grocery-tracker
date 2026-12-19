@@ -52,9 +52,20 @@ Supabase later is a copy, not a redesign.
 One reusable master list of everything the household buys (not a new list each week).
 
 **Screen (one screen, no modes):**
-- Search box at the top. Typing filters the list. Each result has a quick **+**:
-  adds the item to the Basket with count 1, or +1 if it's already there.
-  No match → "Add 'xyz'" → pick a category (category picker shows each category's hint).
+- **Search box** in the header, so it stays visible on scroll. It has a clear (×) button.
+  While there is text in it, one flat results list replaces the Basket and Items list:
+  - Matches anywhere in the name, ignoring case and accents ("γαλα" finds "Γάλα").
+    Names that start with the text come first, then the rest; both A–Z.
+  - Each result: name, small category label, count, big **+**. Ticked items are greyed with a
+    strike-through. Tapping the name opens the edit sheet.
+  - **Quick +**: count 0 → 1 (into the Basket), otherwise +1 (max 99; a ticked item stays ticked).
+    Then the box is cleared, the keyboard stays open, and a toast shows for 5 seconds:
+    "Added: Toilet paper (1)" with **Undo** (puts the previous count back).
+  - Last row: **Add "xyz"**, unless that exact name exists (case-insensitive, but accents count).
+    It opens a bottom sheet with the categories and their hints; picking one creates the item with
+    count 1 and a capital first letter, then shows the same toast. Undo here deletes the new item.
+  - After an add, or when the category sheet opens, taps are ignored for 0.7 seconds, so a double
+    tap can't change whatever appears under the finger.
 - **Basket** — items with count > 0, grouped by category (in the household's category order).
   Ticked items stay in their category, greyed with a strike-through, at the end of that category.
 - **Items list** — items with count 0, grouped by category. No item count in its header.
