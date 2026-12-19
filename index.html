@@ -321,8 +321,8 @@
     .sheet h2 { margin-bottom: 1rem; font-size: 1.25rem; outline: 0; overflow-wrap: anywhere; }
     #sheet label { display: block; margin-bottom: .25rem; color: var(--muted); }
     #sheet .field { margin-bottom: .25rem; }
-    #sheet .help { min-height: 1.5rem; margin-bottom: .75rem; font-size: .875rem; color: var(--muted); }
-    #sheet .help.error { color: var(--danger); }
+    .sheet .help { min-height: 1.5rem; margin-bottom: .75rem; font-size: .875rem; color: var(--muted); }
+    .sheet .help.error { color: var(--danger); }
 
     #picker { max-height: 85vh; padding-top: 0; overscroll-behavior: contain; }
 
@@ -474,6 +474,7 @@
       <h2 id="picker-title" tabindex="-1" autofocus></h2>
       <button class="text-button" type="button" id="cancel-picker">Cancel</button>
     </div>
+    <p class="help error" id="picker-error" role="alert" hidden></p>
     <div id="picker-categories"></div>
   </dialog>
 
@@ -590,6 +591,18 @@
 
     const liveItems = () => data.items.filter(item => !item.deleted_at);
     const itemById = id => data.items.find(item => item.id === id);
+
+    // The one way to compare names: search and duplicate checks must always agree.
+    // Ignores capitals, accents and extra spaces, and treats both Greek sigmas (σ, ς) as one.
+    const normaliseName = text => text.trim().replace(/\s+/g, ' ').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ς/g, 'σ');
+
+    function findDuplicate(name, exceptId = null) {
+      const wanted = normaliseName(name);
+      return liveItems().find(item => item.id !== exceptId && normaliseName(item.name) === wanted);
+    }
+
+    const duplicateMessage = item => `Already in your list: "${item.name}"`;
 
     // Every change to an item goes through here, so it is always dated, saved and shown
     function changeItem(id, changes) {
@@ -831,18 +844,15 @@
       $('sheet').showModal();
     }
 
-    const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
-
     $('edit-name').oninput = () => { $('edit-error').textContent = ''; };
 
     $('edit-form').onsubmit = event => {
       event.preventDefault();
       const name = $('edit-name').value.trim();
-      const twin = liveItems().find(item => item.id !== editingId && sameName(item.name, name));
-      if (!name || twin) {
-        $('edit-error').textContent = twin
-          ? `"${twin.name}" is already in ${categoryById(twin.category_id).name}.`
-          : 'Please type a name.';
+      // An unchanged name is fine, so older duplicates can still be moved to another category
+      const duplicate = name !== itemById(editingId).name && findDuplicate(name, editingId);
+      if (!name || duplicate) {
+        $('edit-error').textContent = duplicate ? duplicateMessage(duplicate) : 'Please type a name.';
         $('edit-name').focus();
         return;
       }
@@ -863,16 +873,13 @@
 
     /* ---------- Search and quick add ---------- */
 
-    // Ignores capitals and accents, so "γαλα" finds "Γάλα". Both Greek sigmas (σ, ς) count as one.
-    const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ς/g, 'σ');
-
     const searchText = () => $('search').value.trim();
 
     function findItems(text) {
-      const wanted = plain(text);
-      const startsWith = item => plain(item.name).startsWith(wanted);
+      const wanted = normaliseName(text);
+      const startsWith = item => normaliseName(item.name).startsWith(wanted);
       return liveItems()
-        .filter(item => plain(item.name).includes(wanted))
+        .filter(item => normaliseName(item.name).includes(wanted))
         .sort((a, b) => startsWith(b) - startsWith(a) || a.name.localeCompare(b.name));
     }
 
@@ -908,7 +915,7 @@
       if (!text) return $('results').replaceChildren();
 
       const found = findItems(text).map(resultRow);
-      if (!liveItems().some(item => sameName(item.name, text))) {
+      if (!findDuplicate(text)) {
         const row = element('li', 'result');
         const add = element('button', 'add-new', `Add "${text}"`);
         row.style.paddingLeft = 0;
@@ -976,12 +983,21 @@
         button.onclick = () => addNewItem(categoryId);
         return button;
       }));
+      $('picker-error').hidden = true;
       $('picker').showModal();
       $('picker').scrollTop = 0;
       ignoreDoubleTap();
     }
 
     function addNewItem(categoryId) {
+      // The Add row is hidden for duplicates, but another tab may have added this name meanwhile
+      const duplicate = findDuplicate(newName);
+      if (duplicate) {
+        $('picker-error').textContent = duplicateMessage(duplicate);
+        $('picker-error').hidden = false;
+        $('picker').scrollTop = 0;
+        return;
+      }
       const item = newItem(data.household_id, categoryId, newName, 1, new Date().toISOString());
       data.items.push(item);
       save();

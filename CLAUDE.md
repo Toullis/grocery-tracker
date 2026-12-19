@@ -54,14 +54,14 @@ One reusable master list of everything the household buys (not a new list each w
 **Screen (one screen, no modes):**
 - **Search box** in the header, so it stays visible on scroll. It has a clear (×) button.
   While there is text in it, one flat results list replaces the Basket and Items list:
-  - Matches anywhere in the name, ignoring case and accents ("γαλα" finds "Γάλα").
+  - Matches anywhere in the name, ignoring case, accents and extra spaces ("γαλα" finds "Γάλα").
     Names that start with the text come first, then the rest; both A–Z.
   - Each result: name, small category label, count, big **+**. Ticked items are greyed with a
     strike-through. Tapping the name opens the edit sheet.
   - **Quick +**: count 0 → 1 (into the Basket), otherwise +1 (max 99; a ticked item stays ticked).
     Then the box is cleared, the keyboard stays open, and a toast shows for 5 seconds:
     "Added: Toilet paper (1)" with **Undo** (puts the previous count back).
-  - Last row: **Add "xyz"**, unless that exact name exists (case-insensitive, but accents count).
+  - Last row: **Add "xyz"**, unless that name already exists (compared with `normaliseName`).
     It opens a bottom sheet with the categories and their hints; picking one creates the item with
     count 1 and a capital first letter, then shows the same toast. Undo here deletes the new item.
   - After an add, or when the category sheet opens, taps are ignored for 0.7 seconds, so a double
@@ -85,7 +85,8 @@ One reusable master list of everything the household buys (not a new list each w
 - **Finish shopping** button asks: **Clear bought** (ticked items → count 0, untick; unticked
   Basket items stay) or **Clear all** (every item → count 0, untick).
 - Items can be renamed, moved to another category, or deleted (with "Are you sure?").
-- No duplicate names in a household (case-insensitive, trimmed).
+- No duplicate names in a household: case-, accent- and space-insensitive (via `normaliseName`).
+  Refused adds and renames show: Already in your list: "<existing name>".
 - Users can't add categories, but can reorder them.
 - New households start with the starter set of items (all at count 0).
 
