@@ -416,6 +416,9 @@
       z-index: 2;
       left: 16px;
       right: 16px;
+      top: auto; /* this and the next two undo what browsers give a popover, see showToast() */
+      width: auto;
+      border: 0;
       bottom: calc(84px + var(--bar-space));
       display: flex;
       align-items: center;
@@ -432,6 +435,7 @@
       box-shadow: 0 8px 24px rgba(58, 46, 37, .3);
     }
 
+    .toast[popover] { bottom: calc(138px + var(--bar-space)); } /* above an open sheet: clear of its Save button */
     .toast .icon { color: var(--accent); stroke-width: 2.4; }
     #toast-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     #undo { flex: none; height: 44px; padding: 0 14px; color: var(--accent); font-weight: 800; }
@@ -628,18 +632,77 @@
     .note-box .icon-button { position: absolute; top: 3px; right: 6px; }
     .error { margin-top: 6px; color: var(--danger); font-size: 14px; font-weight: 700; }
 
-    .photo { display: flex; align-items: center; gap: 12px; opacity: .6; }
+    /* The Photo part of the item sheet shows one of these at a time */
+    .photo-line { display: flex; align-items: center; gap: 12px; width: 100%; font-size: 15px; font-weight: 700; text-align: left; }
+    .photo-tile { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 14px; background: var(--tint); }
+    #add-photo .photo-tile { border: 2px dashed var(--dash); background: var(--bg); color: var(--icon); }
 
-    .photo button {
-      display: grid;
-      place-items: center;
-      width: 64px;
-      height: 64px;
-      border: 2px dashed var(--dash);
+    #photo-signin {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 10px 12px;
       border-radius: 14px;
-      background: var(--bg);
-      color: var(--icon);
+      background: var(--tint);
+      font-size: 15px;
+      font-weight: 800;
+      text-align: left;
     }
+
+    #photo-signin .tile { width: 44px; height: 44px; background: var(--accent); color: var(--ink); }
+    #photo-signin .tile .icon { width: 24px; height: 24px; }
+    #photo-signin > span:not(.tile) { flex: 1; min-width: 0; }
+    #photo-signin small { display: block; color: var(--muted-2); font-size: 13px; font-weight: 400; }
+    #photo-signin > .icon { stroke-width: 2.2; }
+
+    .photo-wide {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 120px;
+      overflow: hidden;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      background: var(--soon);
+      color: var(--muted-2);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .photo-wide img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-wide .icon { width: 28px; height: 28px; color: var(--icon); }
+    .spinner { width: 28px; height: 28px; }
+
+    /* ---- Photo viewer ---- */
+
+    #viewer {
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      max-height: none;
+      margin: 0;
+      padding: calc(14px + env(safe-area-inset-top)) 0 calc(40px + env(safe-area-inset-bottom));
+      background: #1E1712;
+      color: #FFFFFF;
+    }
+
+    #viewer[open] { display: flex; flex-direction: column; gap: 16px; }
+    #viewer > * { width: 100%; max-width: 40rem; margin: 0 auto; }
+    .viewer-top { display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+    .viewer-top .icon { width: 24px; height: 24px; stroke-width: 2.2; }
+    .viewer-top div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .viewer-top h2 { font-size: 18px; }
+    #viewer-note { color: #D8C8B6; font-size: 13px; }
+    .viewer-photo { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; flex: 1; min-height: 0; padding: 0 16px; }
+    .viewer-photo img { max-width: 100%; max-height: 100%; border-radius: 20px; object-fit: contain; }
+    .viewer-buttons { display: flex; gap: 12px; padding: 0 16px; }
+    .viewer-buttons .button { flex: 1; min-height: 52px; border-color: #6B5A4C; border-radius: 16px; font-size: 16px; }
+    #remove-photo { color: #FFB4A8; }
+    #viewer[open] ~ #ask::backdrop { background: rgba(0, 0, 0, .5); }
 
     #change-category {
       display: flex;
@@ -757,6 +820,8 @@
     @media (prefers-reduced-motion: no-preference) {
       .track div { transition: width .25s; }
       .chevron { transition: transform .2s; }
+      .spinner { animation: turn 1s linear infinite; }
+      @keyframes turn { to { transform: rotate(360deg); } }
       #menu[open] { animation: from-left .2s ease-out; }
       .sheet[open] { animation: from-below .2s ease-out; }
       @keyframes from-left { from { transform: translateX(-100%); } }
@@ -804,6 +869,8 @@
     <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
     <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-8 8"/></symbol>
+    <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.3-.19"/><path d="M21.53 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7 7 0 0 0 10 5.07"/></symbol>
+    <symbol id="i-spinner" viewBox="0 0 24 24"><g fill="none" stroke-width="3"><circle cx="12" cy="12" r="9" style="stroke: var(--track)"/><path d="M12 3a9 9 0 0 1 9 9" stroke-linecap="round" style="stroke: var(--accent)"/></g></symbol>
     <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
   </svg>
 
@@ -1041,11 +1108,30 @@
       </div>
 
       <span class="label">Photo</span>
-      <div class="photo">
-        <button type="button" disabled aria-label="Add photo, coming soon">
-          <svg class="icon big" aria-hidden="true"><use href="#i-camera"/></svg>
+      <div id="photo">
+        <button type="button" id="photo-signin" data-photo="signed-out" hidden>
+          <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg></span>
+          <span>Sign in to add photos <small>It's free and backs up your list</small></span>
+          <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
         </button>
-        <span class="pill">Coming soon</span>
+        <button class="photo-line" type="button" id="add-photo" data-photo="none" hidden>
+          <span class="photo-tile"><svg class="icon big" aria-hidden="true"><use href="#i-camera"/></svg></span>
+          Add photo
+        </button>
+        <div class="photo-line" role="status" data-photo="uploading" hidden>
+          <span class="photo-tile"><svg class="spinner" aria-hidden="true"><use href="#i-spinner"/></svg></span>
+          Uploading photo…
+        </div>
+        <button class="photo-wide" type="button" id="open-photo" data-photo="here" aria-label="Open photo" hidden>
+          <img id="sheet-photo" alt="">
+        </button>
+        <div class="photo-wide" role="img" aria-label="Loading photo" data-photo="loading" hidden>
+          <svg class="spinner" aria-hidden="true"><use href="#i-spinner"/></svg>
+        </div>
+        <div class="photo-wide" data-photo="later" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-cloud-off"/></svg>
+          Photo will load when you're back online
+        </div>
       </div>
 
       <span class="label">Category</span>
@@ -1063,6 +1149,24 @@
         <svg class="icon" aria-hidden="true"><use href="#i-bin"/></svg>Delete item
       </button>
     </form>
+  </dialog>
+
+  <!-- Opens on top of the item sheet, so what was typed there stays -->
+  <dialog id="viewer" aria-labelledby="viewer-name">
+    <div class="viewer-top">
+      <button class="icon-button" type="button" data-close aria-label="Close photo">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <div>
+        <h2 id="viewer-name" tabindex="-1" autofocus></h2>
+        <p id="viewer-note"></p>
+      </div>
+    </div>
+    <div class="viewer-photo"><img id="viewer-photo" alt=""></div>
+    <div class="viewer-buttons">
+      <button class="button" type="button" id="replace-photo">Replace</button>
+      <button class="button" type="button" id="remove-photo">Remove</button>
+    </div>
   </dialog>
 
   <dialog class="sheet" id="picker" aria-labelledby="picker-title">
@@ -1123,7 +1227,7 @@
   <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v12';
+    const APP_VERSION = 'v13';
 
     const $ = id => document.getElementById(id);
 
@@ -1388,7 +1492,7 @@
 
       function show(item) {
         name.textContent = item.name;
-        photo.toggleAttribute('hidden', !item.photo_path); // no item has a photo yet: that's a later step
+        photo.toggleAttribute('hidden', !item.photo_path);
         note.textContent = item.note || '';
         note.hidden = !item.note;
         button.setAttribute('aria-label', `Edit ${item.name}${item.note ? `, note: ${item.note}` : ''}`
@@ -1727,11 +1831,13 @@
       showDraft();
       $('sheet').showModal();
       $('sheet').scrollTop = 0;
+      showPhoto();
     }
 
     // Back from the category picker or the delete question, with everything typed still there
     function reopenSheet() {
       $('sheet').showModal();
+      showPhoto();
       ignoreDoubleTap();
     }
 
@@ -1951,13 +2057,20 @@
     let toastTimer = null;
     let undoLast = null;
 
-    // Without an undo function, it's just a message with a check mark
-    function showToast(text, undo = null) {
+    // Without an undo function, it's just a message with a check mark (or not, when something didn't work)
+    function showToast(text, undo = null, check = !undo) {
       undoLast = undo;
       $('undo').hidden = !undo;
-      $('toast-check').toggleAttribute('hidden', !!undo);
+      $('toast-check').toggleAttribute('hidden', !check);
       $('toast-text').textContent = text;
       $('toast').hidden = false;
+      // An open sheet covers the rest of the page. As a "popover" the message is drawn above it.
+      const covered = document.querySelector('dialog[open]') && $('toast').showPopover;
+      $('toast').popover = null;
+      if (covered) {
+        $('toast').popover = 'manual';
+        $('toast').showPopover();
+      }
       placeToast();
       clearTimeout(toastTimer);
       toastTimer = setTimeout(hideToast, TOAST_MS);
@@ -1965,6 +2078,7 @@
 
     function hideToast() {
       clearTimeout(toastTimer);
+      $('toast').popover = null;
       $('toast').hidden = true;
     }
 
@@ -2338,7 +2452,7 @@
       clearTimeout(syncTimer);
       if (running) syncSoon(SEND_AFTER_MS); // something may have changed after this one started
       else if (signedIn() && cloud && navigator.onLine) {
-        running = syncOnce().finally(() => { running = null; showSyncStatus(); });
+        running = syncOnce().finally(() => { running = null; showSyncStatus(); photosSoon(); });
       }
       showSyncStatus();
       return running;
@@ -2388,29 +2502,48 @@
       // Look a little further back: a slow send can arrive with a slightly older date than we've already seen.
       // Seeing an item twice does no harm.
       const since = mine.lastPulledAt && new Date(Date.parse(mine.lastPulledAt) - OVERLAP_MS).toISOString();
+      const askedAt = Date.now();
       const [items, household] = await Promise.all([fetchItems(mine.householdId, since), fetchHousehold(mine.householdId)]);
       if (sync !== mine) return;
-      takeItems(items);
+      takeItems(items, askedAt);
       if (household) takeHousehold(household);
       mine.lastPulledAt = lastReceived(items) || mine.lastPulledAt; // last, so a crash only means fetching again
       saveSync();
     }
 
     // Takes over what is new here, or newer than what this phone has
-    function takeItems(fetched) {
+    function takeItems(fetched, askedAt = Date.now()) {
+      const newPhotos = takePhotoPaths(fetched, askedAt);
       const newer = fetched.map(fromCloud).filter(item => {
         const mine = itemById(item.id);
         return !mine || isNewer(item.updated_at, mine.updated_at);
       });
-      if (!newer.length) return;
+      if (!newer.length && !newPhotos) return;
       for (const item of newer) {
         const mine = itemById(item.id);
-        if (mine) Object.assign(mine, item);
+        if (mine) Object.assign(mine, item, { photo_path: mine.photo_path || null }); // see takePhotoPaths
         else data.items.push(item);
         fromOthers.add(item.id);
       }
       save();
       settleSoon();
+      if (newPhotos) showPhoto();
+    }
+
+    // A photo change doesn't change updated_at, so "the newest wins" can't see it.
+    // That's why the photo of every fetched item is taken over, also when the item itself isn't newer.
+    function takePhotoPaths(fetched, askedAt) {
+      let found = false;
+      for (const { id, photo_path } of fetched) {
+        const mine = itemById(id);
+        if (!mine || (mine.photo_path || null) === (photo_path || null)) continue;
+        if (photoSetAt.get(id) >= askedAt) continue; // this answer can be older than what we just did here
+        mine.photo_path = photo_path || null;
+        fromOthers.add(id);
+        found = true;
+      }
+      if (found) photosSoon();
+      return found;
     }
 
     function takeHousehold({ name, category_order, category_order_updated_at, household_members }) {
@@ -2438,6 +2571,7 @@
         if (!unsent()) sync.lastSyncedAt = new Date().toISOString();
         saveSync();
         showSyncStatus();
+        photosSoon();
       };
       const table = name => ({ event: '*', schema: 'public', table: name });
       // A new name each time: the library would hand back an old channel that is still closing
@@ -2511,10 +2645,345 @@
       else localStorage.removeItem(SIGN_IN_KEY); // from a sign-in that was never finished
     });
 
+    /* ---------- Item photos ---------- */
+
+    // The files are in Supabase, in the private bucket below. item.photo_path says which file belongs to an
+    // item, and only the database function set_item_photo changes it. Every photo is also kept on this phone.
+
+    const PHOTO_BUCKET = 'item-photos';
+    const PHOTO_CACHE = 'photos-grocery-tracker'; // must not start with "grocery-": sw.js deletes those on a release
+    const PHOTO_MAX_PX = 1280;
+    const PHOTO_QUALITY = 0.8;
+    const DOWNLOADS_AT_ONCE = 2;
+    const KEEP_DELETED_MS = 60000; // by then, any Undo is over
+
+    const uploads = new Map(); // item id → { path, done }, while its new photo is on its way
+    const photoSetAt = new Map(); // item id → when this phone last changed its photo
+
+    /* ---- The photos kept on this phone ---- */
+
+    const photoKey = path => `/__photo/${path}`;
+    const photoFiles = () => cloud.storage.from(PHOTO_BUCKET);
+
+    async function readPhoto(path) {
+      try {
+        const saved = await (await caches.open(PHOTO_CACHE)).match(photoKey(path));
+        return saved ? await saved.blob() : null;
+      } catch (err) {
+        console.warn("Couldn't read a photo:", err.message);
+        return null;
+      }
+    }
+
+    // When this fails (storage full), the photo is simply downloaded again later
+    async function keepPhoto(path, photo) {
+      try {
+        await (await caches.open(PHOTO_CACHE)).put(photoKey(path), new Response(photo));
+      } catch (err) { console.warn("Couldn't keep a photo:", err.message); }
+    }
+
+    // The file nobody uses any more. If it can't be deleted now, it's only a bit of wasted space.
+    async function dropPhoto(path) {
+      if (!path) return;
+      await Promise.allSettled([
+        photoFiles().remove([path]),
+        caches.open(PHOTO_CACHE).then(cache => cache.delete(photoKey(path)))
+      ]);
+    }
+
+    const forgetPhotos = () => {
+      clearTimeout(photosTimer);
+      if (window.caches) caches.delete(PHOTO_CACHE).catch(err => console.warn(err));
+    };
+
+    /* ---- In the background: fetch what is missing, tidy up what isn't used ---- */
+
+    let photosTimer = null;
+    let photosRunning = false;
+
+    function photosSoon() {
+      clearTimeout(photosTimer);
+      photosTimer = setTimeout(updatePhotos, 300);
+    }
+
+    async function updatePhotos() {
+      if (!signedIn() || !cloud || !navigator.onLine) return;
+      if (photosRunning) return photosSoon();
+      photosRunning = true;
+      const mine = sync;
+      try {
+        await clearDeletedPhotos(mine);
+        await downloadPhotos(mine);
+        if (sync === mine) await removeUnusedPhotos();
+      } catch (err) {
+        console.warn('Photos: trying again later:', err.message);
+      } finally { photosRunning = false; }
+    }
+
+    async function clearDeletedPhotos(mine) {
+      const old = data.items.filter(item => item.deleted_at && item.photo_path && !mine.changed.includes(item.id)
+        && Date.now() - Date.parse(item.deleted_at) > KEEP_DELETED_MS);
+      for (const { id } of old) {
+        let path = null;
+        try {
+          path = await answer(cloud.rpc('set_item_photo', { p_item: id, p_path: null }));
+        } catch (err) {
+          if (err.message !== 'Item not found') throw err;
+        }
+        if (sync !== mine) return;
+        setPhoto(id, null);
+        await dropPhoto(path);
+      }
+    }
+
+    async function downloadPhotos(mine) {
+      const cache = await caches.open(PHOTO_CACHE);
+      const missing = [];
+      for (const { photo_path } of liveItems()) {
+        if (photo_path && !await cache.match(photoKey(photo_path))) missing.push(photo_path);
+      }
+      const work = async () => {
+        while (missing.length && sync === mine) {
+          const path = missing.shift();
+          try {
+            const photo = await answer(photoFiles().download(path));
+            if (sync !== mine) return;
+            await keepPhoto(path, photo);
+            showPhoto();
+          } catch (err) { console.warn("Couldn't download a photo, trying again later:", err.message); }
+        }
+      };
+      await Promise.all(Array.from({ length: DOWNLOADS_AT_ONCE }, work));
+    }
+
+    async function removeUnusedPhotos() {
+      const cache = await caches.open(PHOTO_CACHE);
+      const saved = await cache.keys();
+      const used = new Set([...data.items.map(item => item.photo_path), ...[...uploads.values()].map(upload => upload.path)]
+        .filter(Boolean).map(photoKey));
+      await Promise.all(saved.filter(({ url }) => !used.has(new URL(url).pathname)).map(request => cache.delete(request)));
+    }
+
+    /* ---- Add, replace, remove ---- */
+
+    // Not an edit of the item: updated_at stays, and it isn't sent by the sync
+    function setPhoto(id, path) {
+      photoSetAt.set(id, Date.now());
+      const item = itemById(id);
+      if (!item) return;
+      item.photo_path = path;
+      save();
+      showItem(item);
+      showPhoto();
+    }
+
+    // Smaller files upload faster. Drawing the photo again also leaves out where it was taken.
+    async function shrinkPhoto(file) {
+      const image = new Image();
+      const url = URL.createObjectURL(file);
+      try {
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error('Not a photo this phone can read'));
+          image.src = url;
+        });
+        const { naturalWidth: width, naturalHeight: height } = image;
+        const scale = Math.min(1, PHOTO_MAX_PX / Math.max(width, height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
+        const paper = canvas.getContext('2d');
+        paper.fillStyle = '#fff'; // a JPEG can't be see-through: without this, those parts turn black
+        paper.fillRect(0, 0, canvas.width, canvas.height);
+        paper.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const photo = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', PHOTO_QUALITY));
+        if (!photo) throw new Error('The photo could not be made smaller');
+        return photo;
+      } finally { URL.revokeObjectURL(url); }
+    }
+
+    // Returns the path of the photo it replaced, or null
+    async function linkPhoto(id, path) {
+      try {
+        return await answer(cloud.rpc('set_item_photo', { p_item: id, p_path: path }));
+      } catch (err) {
+        if (!err.offline) throw err;
+        // Only the answer may have got lost. Deleting a file that is in use would leave an item with a
+        // photo that never loads, so ask first. When that fails too, the file stays.
+        err.keepFile = true;
+        const [found] = await answer(cloud.from('items').select('photo_path').eq('id', id)).catch(() => { throw err; });
+        if (found && found.photo_path === path) return itemById(id).photo_path || null;
+        err.keepFile = false;
+        throw err;
+      }
+    }
+
+    function startUpload(id, file) {
+      const path = `${sync.householdId}/${id}/${newId()}.jpg`;
+      const upload = { path };
+      uploads.set(id, upload);
+      showPhoto();
+      upload.done = uploadPhoto(id, file, path);
+    }
+
+    async function uploadPhoto(id, file, path) {
+      const mine = sync;
+      let problem = "Couldn't upload the photo. Try again.";
+      let sent = false;
+      let old = null;
+      try {
+        // The item itself must be in the cloud first. A sync that is already busy may have missed it.
+        await running;
+        await syncNow();
+        if (sync !== mine || mine.changed.includes(id)) throw new Error("The item isn't in the cloud yet");
+        const photo = await shrinkPhoto(file).catch(err => {
+          problem = "Couldn't read this photo. Try another one.";
+          throw err;
+        });
+        sent = true;
+        await answer(photoFiles().upload(path, photo, { contentType: 'image/jpeg', upsert: false }));
+        old = await linkPhoto(id, path);
+        await keepPhoto(path, photo);
+        if (sync === mine) setPhoto(id, path);
+      } catch (err) {
+        console.warn('Photo not saved:', err.message);
+        if (sent && !err.keepFile) dropPhoto(path);
+        if (sync === mine) showToast(problem, null, false);
+      } finally {
+        uploads.delete(id);
+        showPhoto();
+      }
+      if (old !== path) await dropPhoto(old);
+    }
+
+    async function removePhoto(id) {
+      const mine = sync;
+      $('replace-photo').disabled = $('remove-photo').disabled = true;
+      try {
+        const old = await answer(cloud.rpc('set_item_photo', { p_item: id, p_path: null }));
+        if (sync !== mine) return;
+        dropPhoto(old);
+        setPhoto(id, null); // also closes the viewer
+      } catch (err) {
+        console.warn('Photo not removed:', err.message);
+        if (sync === mine) showToast("Couldn't remove the photo. Try again.", null, false);
+      } finally { $('replace-photo').disabled = $('remove-photo').disabled = false; }
+    }
+
+    /* ---- In the item sheet ---- */
+
+    const shownPhotos = { 'sheet-photo': null, 'viewer-photo': null }; // <img> id → { path, url }
+    let photoLook = 0;
+
+    function putPhoto(imageId, path = null, photo = null) {
+      const shown = shownPhotos[imageId];
+      if (shown) URL.revokeObjectURL(shown.url);
+      shownPhotos[imageId] = photo && { path, url: URL.createObjectURL(photo) };
+      if (photo) $(imageId).src = shownPhotos[imageId].url;
+      else $(imageId).removeAttribute('src');
+    }
+
+    const showPhotoPart = name => {
+      for (const part of $('photo').children) part.hidden = part.dataset.photo !== name;
+    };
+
+    // Shows the one part that fits: called whenever something about the photo or the connection changes
+    async function showPhoto() {
+      if (!$('sheet').open) return;
+      const look = ++photoLook;
+      const id = editingId;
+      const path = itemById(id)?.photo_path;
+      if ($('viewer').open && shownPhotos['viewer-photo']?.path !== path) $('viewer').close();
+      if (!signedIn()) return showPhotoPart('signed-out');
+      if (uploads.has(id)) return showPhotoPart('uploading');
+      if (!path) return showPhotoPart('none');
+      if (shownPhotos['sheet-photo']?.path !== path) {
+        const photo = await readPhoto(path);
+        if (look !== photoLook || !$('sheet').open) return; // something newer is being shown
+        if (!photo) return showPhotoPart(navigator.onLine ? 'loading' : 'later');
+        putPhoto('sheet-photo', path, photo);
+      }
+      showPhotoPart('here');
+    }
+
+    window.addEventListener('online', showPhoto);
+    window.addEventListener('offline', showPhoto);
+    $('sheet').addEventListener('close', () => {
+      if ($('sheet').open) return;
+      putPhoto('sheet-photo');
+      showPhotoPart('here'); // so the next item starts with an empty frame, not with this one's photo
+    });
+    $('viewer').addEventListener('close', () => putPhoto('viewer-photo'));
+
+    $('photo-signin').onclick = () => {
+      $('sheet').close();
+      location.hash = 'signin';
+      ignoreDoubleTap();
+    };
+
+    // Without "capture", the phone offers both the camera and the gallery. It isn't on the page itself,
+    // because nothing under an open sheet or viewer can be used.
+    const photoInput = document.createElement('input');
+    photoInput.type = 'file';
+    photoInput.accept = 'image/*';
+
+    function choosePhoto() {
+      const id = editingId;
+      photoInput.value = ''; // or choosing the same photo again would do nothing
+      photoInput.onchange = () => {
+        const [file] = photoInput.files;
+        if (!file || !signedIn() || uploads.has(id)) return;
+        $('viewer').close();
+        startUpload(id, file);
+      };
+      photoInput.click();
+    }
+
+    $('add-photo').onclick = () => {
+      if (!navigator.onLine) return showToast('Connect to the internet to add a photo', null, false);
+      choosePhoto();
+    };
+
+    $('open-photo').onclick = async () => {
+      const { photo_path, name, note } = itemById(editingId);
+      const photo = await readPhoto(photo_path);
+      if (!photo || !$('sheet').open || $('viewer').open) return;
+      putPhoto('viewer-photo', photo_path, photo);
+      $('viewer-photo').alt = `Photo of ${name}`;
+      $('viewer-name').textContent = name;
+      $('viewer-note').textContent = note || '';
+      $('viewer').showModal();
+      ignoreDoubleTap();
+    };
+
+    const NO_PHOTO_CHANGE = 'Connect to the internet to change the photo';
+
+    $('replace-photo').onclick = () => {
+      if (!navigator.onLine) return showToast(NO_PHOTO_CHANGE, null, false);
+      choosePhoto();
+    };
+
+    $('remove-photo').onclick = () => {
+      if (!navigator.onLine) return showToast(NO_PHOTO_CHANGE, null, false);
+      const id = editingId;
+      const path = itemById(id).photo_path;
+      ask({
+        title: 'Remove photo?',
+        action: 'Remove',
+        danger: true,
+        yes: () => {
+          if (itemById(id).photo_path !== path) return; // someone else just changed it
+          if (!navigator.onLine) showToast(NO_PHOTO_CHANGE, null, false);
+          else removePhoto(id);
+        }
+      });
+    };
+
     /* ---------- Account: sign in, create account, sign out ---------- */
 
     function showAccount() {
       showSyncStatus();
+      showPhoto(); // it depends on being signed in
       const isIn = signedIn();
       $('open-account').setAttribute('href', isIn ? '#account' : '#signin');
       $('account-hint').textContent = isIn ? sync.email : 'Sign in to back up and sync your list';
@@ -2704,7 +3173,7 @@
     // This list was synced with another account, so the cloud already has these ids, in a household that
     // this account can't change. Under new ids they can be uploaded again.
     function useNewIdsIfSentBefore() {
-      if (sync) data.items.forEach(item => { item.id = newId(); });
+      if (sync) data.items.forEach(item => Object.assign(item, { id: newId(), photo_path: null })); // its photo belongs to the other account
     }
 
     function finishSignIn(household, page, message = '') {
@@ -2746,6 +3215,7 @@
     async function signOut() {
       $('sign-out').disabled = true;
       // One last sync. It must get through, because after this the only copy is the one in the cloud.
+      await Promise.all([...uploads.values()].map(upload => upload.done));
       await running;
       await syncNow();
       $('sign-out').disabled = false;
@@ -2757,6 +3227,7 @@
       sync = null;
       localStorage.removeItem(SYNC_KEY);
       localStorage.removeItem(STORAGE_KEY);
+      forgetPhotos();
       data = newHousehold();
       save();
       forgetSignIn();
@@ -2810,9 +3281,9 @@
 
     function reloadForUpdate() {
       if (!canReload) return;
-      // Don't throw away something half typed, an open sheet, a search or a sign-in
+      // Don't throw away something half typed, an open sheet, a search, a sign-in or an upload
       if (document.querySelector('dialog[open]') || searchText() || SIGNED_OUT_PAGES.includes(currentPage())
-        || document.activeElement.matches('.field, .count, #search')) {
+        || uploads.size || document.activeElement.matches('.field, .count, #search')) {
         setTimeout(reloadForUpdate, 1000);
         return;
       }

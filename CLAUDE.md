@@ -15,10 +15,10 @@ Side menu sections, built one at a time (finish one before starting the next):
 
 ## Current phase
 
-**Step 6: sign-in and sync (since v12).** Signing in is optional. Signed out, all data lives in the browser
+**Step 6: sign-in and sync (since v12). Step 7: item photos (since v13).** Signing in is optional. Signed out, all data lives in the browser
 (localStorage) and the app makes no Supabase calls at all. Signed in, the same local data is also kept in
 Supabase and on the household's other phones. The screens always read from the local data, never from the network.
-Not built yet: rename, invite and join a household (step 8), "Forgot password?", Google sign-in, photos.
+Not built yet: rename, invite and join a household (step 8), "Forgot password?", Google sign-in.
 
 ## Stack and how it deploys
 
@@ -30,7 +30,7 @@ Not built yet: rename, invite and join a household (step 8), "Forgot password?",
   - Project URL: https://vkkvnduazcxcnuxytqya.supabase.co
   - Publishable key (`sb_publishable_…`): safe in the app; kept in `config.js`.
   - Email confirmation is off, so creating an account signs in straight away.
-  - Storage: private bucket `receipts` exists; `item-photos` will be added later.
+  - Storage: private buckets `item-photos` (in use, see "Item photos") and `receipts` (not used yet).
 - **Workflow:** Panos asks Claude Code → Claude Code edits and commits locally on the `dev` branch →
   Panos tests on `localhost:8000` → Panos pushes `dev` with GitHub Desktop → Netlify branch deploy
   at https://dev--toullis-grocery-tracker.netlify.app (free) → when a step is finished, Panos merges
@@ -60,7 +60,7 @@ Not built yet: rename, invite and join a household (step 8), "Forgot password?",
   They are reference only: the app doesn't load them. Copy the look, not the mockup markup.
   Where this file says something else, this file wins (e.g. since v11: the List title, the × in the note,
   no "N items" in the Basket).
-- Not built yet: `M-Edit` (the photo in the item sheet), `M-Photo`, and the parts of `M-Household` marked "Coming soon".
+- Not built yet: the parts of `M-Household` marked "Coming soon".
   The mockup's invite code is a sample: the app shows dots instead.
 - Light theme only. Colours come from the `:root` variables. Text on saffron is always dark.
 - Font: Plus Jakarta Sans from `fonts/`, one file for all weights. Greek letters use the phone's own font.
@@ -118,8 +118,8 @@ and categories:
   Toast "Added to your list: Xyz"; Undo deletes it.
 
 **Item sheet** ("Edit item"): opens by tapping a name in the List, the Basket or the search results.
-- Name, Note, Photo (coming soon, disabled), Category ("Change" opens the picker), In basket, Save, Delete item.
-- Nothing is stored until Save, which stores everything at once. ×, Esc and a tap on the dim area
+- Name, Note, Photo (see "Item photos"), Category ("Change" opens the picker), In basket, Save, Delete item.
+- Nothing is stored until Save, which stores everything at once (except the photo, which saves straight away). ×, Esc and a tap on the dim area
   close it without saving.
 - **Note**: one line, max 50 characters. A × in the field (only when there's text) empties it and keeps
   the focus there; like the rest, that's stored on Save. Older notes can be longer or have line breaks:
@@ -127,8 +127,7 @@ and categories:
 - **Names** must be unique in the household, ignoring case, accents and spaces. A duplicate shows a red
   border and 'Already in your list: "Feta"', and Save is off. An unchanged name is always allowed.
 - **Delete item** asks first, then sets `deleted_at`. Cancel returns to the sheet with the typed text.
-- Photo marker: a small icon after the name when `item.photo_path` is set. Nothing sets it yet
-  (it comes with the photo step).
+- Photo marker: a small icon after the name when `item.photo_path` is set.
 
 **Finish shopping**: button below the last Basket card (not floating). Its sheet says how many are ticked and has:
 - **Clear bought (N)**: the N ticked items → count 0, untick. Unticked items stay. Disabled when N = 0.
@@ -138,7 +137,8 @@ Both include items in collapsed categories, set `updated_at` on the changed item
 "Cleared N items" with Undo (restores each count and tick). Notes are not touched.
 
 **Parts shared by all screens** (always reuse these):
-- `showToast(text, undo)`: every message. 5 seconds. With an undo function it shows "Undo", without one a check icon.
+- `showToast(text, undo, check)`: every message. 5 seconds. With an undo function it shows "Undo", without one a check icon;
+  `check = false` leaves that out (when something didn't work). Over an open sheet or viewer it is drawn on top.
 - `ask({ title, text, action, danger, yes, no })`: every "are you sure?". Never use `confirm()` or `alert()`.
 - `openPicker({ title, help, pick, closed })`: the category picker (icon, name, hint).
 - `orderedCategories()`: whenever categories are listed.
@@ -211,12 +211,41 @@ what is being typed. Saving the item sheet only stores the fields that were edit
 - Never merge two different lists: the same item would appear twice.
 
 **Sign out** (`signOut`): first one last sync; without a connection it stops with "Connect to the internet to sign out safely".
-Then the local list is removed and a new starter list is made. It signs out this phone only.
+Then the local list and photos are removed and a new starter list is made. It signs out this phone only.
 If Supabase ends the sign-in by itself (e.g. the password changed), the list and the unsent changes stay on the phone.
 
 **Known and accepted:** if two phones add the same name while offline, both items appear; delete one.
 
 **Testing without the real Supabase:** use a fake server with made-up data. Claude Code never creates accounts in Supabase.
+
+## Item photos
+
+One photo per item, only when signed in. Adding, replacing and removing need the internet; looking at them doesn't.
+
+**In Supabase** (`supabase/002_item_photos.sql`)
+- Private bucket `item-photos` (max 2 MB, JPEG or WebP); only members of the household can view, add and delete files.
+- Path: `{household_id}/{item_id}/{6-40 characters A-Z a-z 0-9 _ -}.jpg`. Files are never overwritten: every photo gets a new name.
+- `set_item_photo(p_item, p_path)` is the **only** way `photo_path` changes. It returns the path it replaced, and doesn't
+  change `updated_at`. `sync_items` ignores `photo_path`.
+
+**So on the phone** a photo change never touches `updated_at` and never goes into `sync.changed`. "The newest wins" can't
+see it, so `takeItems` copies `photo_path` from **every** fetched row, also when the item isn't newer (`takePhotoPaths`).
+
+**Photo part of the item sheet** (`showPhoto` shows exactly one): signed out → "Sign in to add photos" · no photo → "Add photo" ·
+"Uploading photo…" · the photo (tap → viewer) · not on this phone yet: a spinner, or offline "Photo will load when you're back online".
+**Viewer**: opens on top of the sheet, so typed text stays. Replace, and Remove (asks first).
+
+**Add or replace** (`uploadPhoto`): sync the item first → shrink to 1280 px JPEG on the phone (also removes the location) →
+upload → `set_item_photo` → keep a copy on this phone → delete the old file. It finishes when the sheet is closed;
+sign-out and the update reload wait for it.
+- If the answer of `set_item_photo` got lost, it asks the database whether the photo was linked. Only if not, the new file is
+  deleted. No answer at all → the file stays (at worst one unused file).
+
+**On this phone**: Cache Storage `photos-grocery-tracker`, key `/__photo/` + path. The name must **not** start with `grocery-`:
+`sw.js` deletes every old `grocery-*` cache on each release. Sign-out deletes it.
+
+**In the background** (`updatePhotos`: after every sync and live update, so also on opening and when back online): downloads
+missing photos, 2 at a time; removes copies no item uses; and clears the photo of items deleted more than 1 minute ago.
 
 ## Categories (fixed; use these ids — they will be database ids later)
 
@@ -246,7 +275,7 @@ If Supabase ends the sign-in by itself (e.g. the password changed), the list and
   `category_order_updated_at` (since v12) is missing until the order is changed or the phone signs in.
 - Each item: `{ id (uuid), household_id, category_id, name, qty, is_done, note, updated_at, deleted_at }`.
   `note` is trimmed text, or null when empty (items made before v7 may still have `''`).
-  Items that came from Supabase also have `photo_path` (null until the photo step).
+  Items that came from Supabase also have `photo_path` (null = no photo; missing on items made on this phone).
   These names match the future Supabase columns — don't rename them.
 - `category_order` always holds every category id exactly once. On load, `readData` removes repeats
   and appends missing ids in default order.
@@ -265,7 +294,7 @@ If Supabase ends the sign-in by itself (e.g. the password changed), the list and
 - **Supabase** requests are never saved by the service worker.
 - A new service worker takes over straight away and deletes the old caches. The page then reloads
   once and shows the toast "Updated to vNN". It waits while a sheet, dialog or search is open, a field is in use,
-  or the Sign in or Create account page is open.
+  the Sign in or Create account page is open, or a photo is uploading.
 - It can't loop: a page that was loaded by such a reload never reloads itself again
   (`groceryTracker:updated` in sessionStorage). The first visit doesn't reload either.
 - This only works if `APP_VERSION` and `CACHE` are bumped together on every release.
@@ -282,7 +311,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v12 → `'v12'` and `'grocery-v12'`). The side menu shows the version at the bottom.
+   (v13 → `'v13'` and `'grocery-v13'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.
