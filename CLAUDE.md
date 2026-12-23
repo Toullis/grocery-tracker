@@ -15,7 +15,7 @@ Side menu sections, built one at a time (finish one before starting the next):
 
 ## Current phase
 
-**Step 6: sign-in and sync (since v12). Step 7: item photos (since v13).** Signing in is optional. Signed out, all data lives in the browser
+**Step 6: sign-in and sync (since v12). Step 7: item photos (since v13). Account profile (since v15).** Signing in is optional. Signed out, all data lives in the browser
 (localStorage) and the app makes no Supabase calls at all. Signed in, the same local data is also kept in
 Supabase and on the household's other phones. The screens always read from the local data, never from the network.
 Not built yet: rename, invite and join a household (step 8), "Forgot password?", Google sign-in.
@@ -155,16 +155,22 @@ New households start with the starter set of items (all at count 0).
 ## Other screens
 
 - **Side menu**: Grocery list, Receipts, Analytics, Settings, and the version at the bottom. The sync status
-  is under the name.
+  is under the app's name. Between two lines: signed in, the person's first name (→ Profile; hidden until a first name is
+  known); signed out, "Sign in".
 - **Receipts, Analytics**: a "Coming soon" page each.
 - **Settings**: Reorder categories; Account and sharing (signed out: "Sign in to back up and sync your list" → Sign in;
   signed in: the email → Account); Version.
 - **Sign in** (`#signin`) and **Create account** (`#signup`): email and password. Errors show under the password field;
   the texts are in `ACCOUNT_ERRORS`. Passwords need 8 characters (checked before anything is sent).
-- **Account** (`#account`): email, sync status, household (name and number of members), Sign out.
+  - Create account also asks first name, last name and the password again; these three show their error under their own field.
+    Everything is checked at once (`showProblems`). Afterwards "About you" opens; after Sign in, Account.
+  - The eye in a password field shows or hides that field. Emptying the form or leaving the page hides it again.
+- **Your name, About you, Profile** (`#yourname`, `#aboutyou`, `#profile`): see "Account profile".
+- **Account** (`#account`): full name, email (alone and in bold until the name is known), sync status, household (name and number of members), Sign out.
   The number of members uses `tabular-nums`: the font's normal "1" is narrow, so "1 member" looked like it had no space.
-- **Household** (`#household`): name and members (for now only you). The rest is "Coming soon".
+- **Household** (`#household`): name and members (for now only you, by first name). The rest is "Coming soon".
 - Signed out, `#account` and `#household` open Sign in; signed in, `#signin` and `#signup` open Account.
+  The three profile pages also need a sign-in.
 - **Sync status** (`showSyncStatus`, side menu and Account): "Saved on this phone" · "Syncing…" · "Synced just now" /
   "Synced N min ago" · "Offline · will sync when back online".
 - **Reorder categories** (`#reorder`, so the phone's back button works): the 16 categories with ↑ and ↓.
@@ -213,12 +219,37 @@ what is being typed. Saving the item sheet only stores the fields that were edit
 - Never merge two different lists: the same item would appear twice.
 
 **Sign out** (`signOut`): first one last sync; without a connection it stops with "Connect to the internet to sign out safely".
-Then the local list and photos are removed and a new starter list is made. It signs out this phone only.
+Then the local list, photos and profile are removed and a new starter list is made. It signs out this phone only.
 If Supabase ends the sign-in by itself (e.g. the password changed), the list and the unsent changes stay on the phone.
 
 **Known and accepted:** if two phones add the same name while offline, both items appear; delete one.
 
 **Testing without the real Supabase:** use a fake server with made-up data. Claude Code never creates accounts in Supabase.
+
+## Account profile
+
+Name (required) and four optional answers. Only when signed in. Looking works offline, saving needs the internet.
+
+**In Supabase** (`supabase/003_profiles.sql`)
+- Table `profiles`, one row per account; RLS: you can only read and change your own. Unanswered = null.
+  - `first_name`, `last_name`: 1-20 characters.
+  - `gender`: male, female, other, prefer_not
+  - `age_group`: under_25, 25_34, 35_44, 45_54, 55_64, 65_plus, prefer_not
+  - `marital_status`: single, married, living_together, widowed, prefer_not
+  - `household_size`: 1-6 (6 is shown as "6+")
+- The codes and the words we show are in `QUESTIONS`. A new code must also be allowed in the database.
+- A trigger makes the row when an account is created, with the names that Create account sends along (`options.data`).
+- `household_first_names(p_household)` → `user_id, first_name`: for step 8, not used yet. Members never see each other's answers.
+
+**On the phone**: `groceryTracker:profile`, a copy with the `user_id`, so the name also shows offline. Removed on sign-out, or when
+another account signs in. The profile isn't part of the sync: `loadProfile` gets it after signing in, on opening and when back online
+(after a failure also when the app comes back to the screen). `saveProfile` sends only the fields on that page.
+An answer that was asked for before a save is ignored, and a page where something was typed or chosen isn't filled again.
+
+**Your name** (`#yourname`): signed in, loaded from Supabase (`profileLoaded`, not just the copy) and a name is missing
+(`nameMissing`) → `showPage` sends every page there, until both names are saved. Then About you opens.
+**About you** (`#aboutyou`): after Create account and after Your name. Continue saves the four answers, Skip saves nothing.
+**Profile** (`#profile`): the names and the four questions; Save opens the List tab with "Profile saved".
 
 ## Item photos
 
@@ -300,7 +331,7 @@ missing photos, 2 at a time; removes copies no item uses; and clears the photo o
 - **Supabase** requests are never saved by the service worker.
 - A new service worker takes over straight away and deletes the old caches. The page then reloads
   once and shows the toast "Updated to vNN". It waits while a sheet, dialog or search is open, a field is in use,
-  the Sign in or Create account page is open, or a photo is uploading.
+  the Sign in, Create account, Your name, About you or Profile page is open, or a photo is uploading.
 - It can't loop: a page that was loaded by such a reload never reloads itself again
   (`groceryTracker:updated` in sessionStorage). The first visit doesn't reload either.
 - This only works if `APP_VERSION` and `CACHE` are bumped together on every release.
@@ -317,7 +348,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v14 → `'v14'` and `'grocery-v14'`). The side menu shows the version at the bottom.
+   (v15 → `'v15'` and `'grocery-v15'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.

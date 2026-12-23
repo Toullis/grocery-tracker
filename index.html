@@ -492,13 +492,22 @@
     .account-form > .tile .icon { width: 30px; height: 30px; }
     .account-form h1 { margin-top: 18px; font-size: 30px; }
     .account-form h1 + p { margin-top: 6px; color: var(--muted-2); }
-    .account-form h1 + p + form { margin-top: 22px; }
-    .account-form .label:first-child { margin-top: 0; }
-    .account-form .field { height: 52px; background: var(--card); }
+    .account-form h1 + p + form, .account-form h1 + form { margin-top: 22px; }
+    .account-form .label:first-child, .names .label { margin-top: 0; }
+    .account-form .field, .names .field { height: 52px; background: var(--card); }
     .account-form .hint { margin-top: 6px; color: var(--muted-2); font-size: 13px; }
 
     .forgot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; height: 44px; margin-bottom: 4px; font-size: 14px; font-weight: 700; opacity: .6; }
     #signup-form .button { margin-top: 22px; }
+    #page-signup .switch { margin-top: 14px; }
+
+    .names { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+    .names > div { min-width: 0; }
+
+    .password-box { position: relative; }
+    .password-box .field { padding-right: 52px; } /* text never runs under the eye */
+    .password-box .icon-button { position: absolute; top: 4px; right: 4px; color: var(--muted); }
+    .password-box .icon { width: 22px; height: 22px; }
 
     .or { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--muted); font-size: 14px; font-weight: 600; }
     .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
@@ -510,6 +519,27 @@
     .switch { margin-top: 18px; text-align: center; font-size: 15px; }
     .switch a { display: inline-flex; align-items: center; height: 44px; padding: 0 4px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
     .not-now { display: flex; align-items: center; justify-content: center; height: 44px; color: var(--muted-2); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+    /* ---- Your name, About you and Profile ---- */
+
+    #page-yourname { padding-top: 62px; } /* no title bar on these two */
+    #page-yourname .button { margin-top: 26px; }
+    #page-yourname .hint { margin-top: 10px; text-align: center; }
+    #page-aboutyou { padding-top: 40px; }
+    #page-aboutyou h1 { margin-top: 0; }
+    #page-aboutyou h1 small { color: var(--muted); font-size: 20px; font-weight: 700; letter-spacing: 0; }
+    #page-aboutyou .button, #page-profile .button { margin-top: 26px; }
+    #skip-about { height: 48px; width: 100%; margin-top: 4px; color: var(--muted-2); font-weight: 700; }
+    #page-profile { padding: 14px 20px 0; }
+    #page-profile h2 { margin-top: 26px; font-size: 19px; }
+    #page-profile h2 small { color: var(--muted); font-size: 15px; font-weight: 700; }
+
+    .question { margin: 18px 0 10px; color: var(--muted); font-size: 15px; font-weight: 700; }
+    .question:first-child { margin-top: 20px; }
+    .answers { display: flex; flex-wrap: wrap; gap: 8px; }
+    .answers button { height: 40px; padding: 0 15px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--card); font-size: 15px; font-weight: 700; }
+    .answers.short button { min-width: 48px; }
+    .answers button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #FFFFFF; }
 
     /* ---- Account and Household ---- */
 
@@ -523,6 +553,7 @@
     .who .avatar { width: 52px; height: 52px; font-size: 20px; }
     .who b { display: block; margin-bottom: 3px; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
     .who > span:last-child { flex: 1; min-width: 0; }
+    #account-email { display: block; margin: -1px 0 3px; color: var(--muted-2); font-size: 14px; overflow-wrap: anywhere; }
 
     #page-account .setting { min-height: 74px; padding: 4px 0; }
     #sign-out { min-height: 56px; margin-top: auto; border-color: var(--edge); border-radius: 16px; background: var(--card); color: var(--danger); font-weight: 800; }
@@ -576,7 +607,7 @@
 
     #menu[open] { display: flex; flex-direction: column; }
 
-    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 22px; font-size: 18px; font-weight: 800; }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 14px; font-size: 18px; font-weight: 800; }
     .brand .tile { width: 46px; height: 46px; border-radius: 14px; background: var(--accent); color: var(--ink); }
     .brand .tile .icon { width: 26px; height: 26px; }
 
@@ -584,6 +615,11 @@
     #menu a .icon { width: 22px; height: 22px; }
     #menu a span:not(.pill) { flex: 1; }
     #menu a[aria-current] { background: var(--tint); font-weight: 800; }
+    #menu a.person { gap: 12px; height: auto; min-height: 60px; border-radius: 16px; background: var(--bg); font-size: 17px; font-weight: 800; }
+    #menu a.person .avatar { flex: none; width: 40px; height: 40px; }
+    #menu a.person span:last-of-type { min-width: 0; overflow-wrap: anywhere; }
+    #menu a.person > .icon { width: 20px; height: 20px; color: var(--muted); stroke-width: 2.2; }
+    #menu-signin .avatar { background: var(--tint); color: var(--icon); }
     #menu hr { height: 1px; margin: 12px 8px; border: 0; background: var(--line); }
     #version { margin-top: auto; padding: 0 12px; color: var(--muted); font-size: 13px; }
 
@@ -871,6 +907,9 @@
     <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15 15a5 5 0 0 1 6 5"/></symbol>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4Z"/><path d="M10 20v-6h4v6"/></symbol>
     <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9Z"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2"/><path d="M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
     <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-8 8"/></symbol>
@@ -979,7 +1018,10 @@
         <label class="label" for="signin-email">Email</label>
         <input class="field" id="signin-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false">
         <label class="label" for="signin-password">Password</label>
-        <input class="field" id="signin-password" type="password" autocomplete="current-password" aria-describedby="signin-error">
+        <div class="password-box">
+          <input class="field" id="signin-password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="signin-error">
+          <button class="icon-button" type="button" aria-label="Show password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+        </div>
         <p class="error" id="signin-error" role="alert" hidden></p>
         <p class="forgot">Forgot password? <span class="pill">Coming soon</span></p>
         <button class="button main large">Sign in</button>
@@ -997,21 +1039,89 @@
       <h1>Create account</h1>
       <p>Back up your list and use it on any phone.</p>
       <form id="signup-form" novalidate>
+        <div class="names">
+          <div>
+            <label class="label" for="signup-first">First name</label>
+            <input class="field" id="signup-first" maxlength="20" autocomplete="given-name" autocapitalize="words" spellcheck="false" aria-describedby="signup-first-error">
+            <p class="error" id="signup-first-error" role="alert" hidden></p>
+          </div>
+          <div>
+            <label class="label" for="signup-last">Last name</label>
+            <input class="field" id="signup-last" maxlength="20" autocomplete="family-name" autocapitalize="words" spellcheck="false" aria-describedby="signup-last-error">
+            <p class="error" id="signup-last-error" role="alert" hidden></p>
+          </div>
+        </div>
         <label class="label" for="signup-email">Email</label>
         <input class="field" id="signup-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false">
         <label class="label" for="signup-password">Password</label>
-        <input class="field" id="signup-password" type="password" autocomplete="new-password" aria-describedby="signup-hint signup-error">
+        <div class="password-box">
+          <input class="field" id="signup-password" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" aria-describedby="signup-hint signup-error">
+          <button class="icon-button" type="button" aria-label="Show password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+        </div>
         <p class="hint" id="signup-hint">At least 8 characters</p>
         <p class="error" id="signup-error" role="alert" hidden></p>
+        <label class="label" for="signup-repeat">Repeat password</label>
+        <div class="password-box">
+          <input class="field" id="signup-repeat" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" aria-describedby="signup-repeat-error">
+          <button class="icon-button" type="button" aria-label="Show password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+        </div>
+        <p class="error" id="signup-repeat-error" role="alert" hidden></p>
         <button class="button main large">Create account</button>
       </form>
       <p class="switch">Already have an account? <a href="#signin" id="back-to-signin">Sign in</a></p>
     </div>
 
+    <!-- Only for an account without a name. Nothing else can be opened until it's filled in. -->
+    <div class="account-form" id="page-yourname" hidden>
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-basket"/></svg></span>
+      <h1>Let us know who you are!</h1>
+      <form id="yourname-form" novalidate>
+        <div class="names">
+          <div>
+            <label class="label" for="yourname-first">First name</label>
+            <input class="field" id="yourname-first" maxlength="20" autocomplete="given-name" autocapitalize="words" spellcheck="false">
+          </div>
+          <div>
+            <label class="label" for="yourname-last">Last name</label>
+            <input class="field" id="yourname-last" maxlength="20" autocomplete="family-name" autocapitalize="words" spellcheck="false">
+          </div>
+        </div>
+        <button class="button main large" id="save-name" disabled>Continue</button>
+        <p class="hint">Please fill the above fields to continue using the app</p>
+      </form>
+    </div>
+
+    <div class="account-form" id="page-aboutyou" hidden>
+      <h1>About you <small>(Optional)</small></h1>
+      <div id="aboutyou-questions"></div>
+      <button class="button main large" type="button" id="save-about">Continue</button>
+      <button type="button" id="skip-about">Skip</button>
+    </div>
+
+    <div id="page-profile" hidden>
+      <form id="profile-form" novalidate>
+        <div class="names">
+          <div>
+            <label class="label" for="profile-first">First name</label>
+            <input class="field" id="profile-first" maxlength="20" autocomplete="given-name" autocapitalize="words" spellcheck="false" aria-describedby="profile-first-error">
+            <p class="error" id="profile-first-error" role="alert" hidden></p>
+          </div>
+          <div>
+            <label class="label" for="profile-last">Last name</label>
+            <input class="field" id="profile-last" maxlength="20" autocomplete="family-name" autocapitalize="words" spellcheck="false" aria-describedby="profile-last-error">
+            <p class="error" id="profile-last-error" role="alert" hidden></p>
+          </div>
+        </div>
+        <h2>About you <small>(Optional)</small></h2>
+        <div id="profile-questions"></div>
+        <button class="button main large" id="save-profile">Save</button>
+      </form>
+    </div>
+
     <div id="page-account" hidden>
       <div class="card who">
         <span class="avatar" id="account-letter" aria-hidden="true"></span>
-        <span><b id="account-email"></b><span class="sync-status"></span></span>
+        <span><b id="account-name"></b><span id="account-email"></span><span class="sync-status"></span></span>
       </div>
       <h2 class="section">Household</h2>
       <div class="card">
@@ -1034,7 +1144,7 @@
         </div>
         <div class="member">
           <span class="avatar" id="member-letter" aria-hidden="true"></span>
-          <span id="member-email"></span>
+          <span id="member-name"></span>
           <small>You</small>
         </div>
       </div>
@@ -1080,6 +1190,18 @@
     <div class="brand">
       <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-basket"/></svg></span>
       <span>Grocery Tracker <small class="sync-status">Saved on this phone</small></span>
+    </div>
+    <hr>
+    <div id="menu-person">
+      <a class="person" id="menu-profile" href="#profile">
+        <span class="avatar" id="menu-letter" aria-hidden="true"></span><span id="menu-name"></span>
+        <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
+      </a>
+      <a class="person" id="menu-signin" href="#signin">
+        <span class="avatar"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg></span><span>Sign in</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
+      </a>
+      <hr>
     </div>
     <nav>
       <a href="#list"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span>Grocery list</span></a>
@@ -1246,7 +1368,7 @@
   <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v14';
+    const APP_VERSION = 'v15';
 
     const $ = id => document.getElementById(id);
 
@@ -2212,13 +2334,15 @@
     const PAGES = {
       list: 'Grocery list', receipts: 'Receipts', analytics: 'Analytics',
       settings: 'Settings', reorder: 'Reorder categories',
-      signin: 'Sign in', signup: 'Create account', account: 'Account', household: 'Household'
+      signin: 'Sign in', signup: 'Create account', account: 'Account', household: 'Household',
+      yourname: 'Your name', aboutyou: 'About you', profile: 'Profile'
     };
 
     // These have a back arrow instead of the menu button. It goes to the page named here.
-    const PARENTS = { reorder: 'settings', signin: 'settings', signup: 'signin', account: 'settings', household: 'account' };
+    const PARENTS = { reorder: 'settings', signin: 'settings', signup: 'signin', account: 'settings', household: 'account', profile: 'list' };
     const SIGNED_OUT_PAGES = ['signin', 'signup'];
-    const SIGNED_IN_PAGES = ['account', 'household'];
+    const SIGNED_IN_PAGES = ['account', 'household', 'yourname', 'aboutyou', 'profile'];
+    const NO_BAR_PAGES = ['yourname', 'aboutyou']; // no menu and no back arrow
 
     const SOON = {
       receipts: 'Photograph your supermarket receipts and see where your money goes.',
@@ -2258,12 +2382,15 @@
     function showPage() {
       const page = currentPage();
       if ((signedIn() ? SIGNED_OUT_PAGES : SIGNED_IN_PAGES).includes(page)) return goTo(signedIn() ? 'account' : 'signin');
+      // An account without a name can only open the page that asks for it, and nobody else needs that page
+      if (nameMissing() !== (page === 'yourname')) return goTo(nameMissing() ? 'yourname' : 'list');
       const parent = PARENTS[page];
       const tab = page === 'list' && data ? ui.tab : null;
       $('page-title').textContent = tab === 'basket' ? 'Basket' : PAGES[page];
       $('page-title').classList.toggle('long', page === 'reorder');
       $('page-title').hidden = SIGNED_OUT_PAGES.includes(page); // they show their own, bigger title
       $('title-bar').classList.toggle('arrow-only', SIGNED_OUT_PAGES.includes(page));
+      $('title-bar').hidden = NO_BAR_PAGES.includes(page);
       $('open-menu').hidden = !!parent;
       $('back').hidden = !parent;
       if (parent) $('back').setAttribute('aria-label', `Back to ${PAGES[parent]}`);
@@ -2273,7 +2400,9 @@
       $('page-settings').hidden = page !== 'settings';
       $('page-reorder').hidden = page !== 'reorder' || !data;
       for (const name of [...SIGNED_OUT_PAGES, ...SIGNED_IN_PAGES]) $(`page-${name}`).hidden = page !== name;
+      hidePasswords();
       showAccount();
+      fillProfilePage(page);
       $('page-soon').hidden = !SOON[page];
       if (SOON[page]) {
         $('soon-icon').setAttribute('href', `#i-${page}`);
@@ -2287,7 +2416,7 @@
         if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
       });
-      const menuPage = parent ? 'settings' : page;
+      const menuPage = parent && page !== 'profile' ? 'settings' : page;
       document.querySelectorAll('#menu a').forEach(link => {
         if (link.hash === `#${menuPage}`) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
@@ -2618,6 +2747,7 @@
         console.error(err);
         unreachable = true;
       }
+      if (!profileLoaded) loadProfile();
       return syncNow();
     }
 
@@ -2626,6 +2756,7 @@
       failures = 0;
       unreachable = false;
       channel = null;
+      profileLoaded = false;
       if (cloud) cloud.removeAllChannels();
     }
 
@@ -2652,7 +2783,10 @@
       else showAccount();
     }
 
-    window.addEventListener('online', startSync);
+    window.addEventListener('online', () => {
+      if (profileLoaded) loadProfile(); // if not, startSync() does it
+      startSync();
+    });
     window.addEventListener('offline', showSyncStatus);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') startSync();
@@ -2990,15 +3124,15 @@
       ignoreDoubleTap();
     };
 
-    const NO_PHOTO_CHANGE = 'Connect to the internet to change the photo';
-
     $('replace-photo').onclick = () => {
-      if (!navigator.onLine) return showToast(NO_PHOTO_CHANGE, null, false);
+      if (!navigator.onLine) return showToast('Connect to the internet to replace the photo', null, false);
       askPhotoSource('Replace photo');
     };
 
+    const NO_PHOTO_REMOVE = 'Connect to the internet to remove the photo';
+
     $('remove-photo').onclick = () => {
-      if (!navigator.onLine) return showToast(NO_PHOTO_CHANGE, null, false);
+      if (!navigator.onLine) return showToast(NO_PHOTO_REMOVE, null, false);
       const id = editingId;
       const path = itemById(id).photo_path;
       ask({
@@ -3007,7 +3141,7 @@
         danger: true,
         yes: () => {
           if (itemById(id).photo_path !== path) return; // someone else just changed it
-          if (!navigator.onLine) showToast(NO_PHOTO_CHANGE, null, false);
+          if (!navigator.onLine) showToast(NO_PHOTO_REMOVE, null, false);
           else removePhoto(id);
         }
       });
@@ -3021,10 +3155,19 @@
       const isIn = signedIn();
       $('open-account').setAttribute('href', isIn ? '#account' : '#signin');
       $('account-hint').textContent = isIn ? sync.email : 'Sign in to back up and sync your list';
+      const firstName = isIn && profile?.first_name || '';
+      $('menu-name').textContent = firstName;
+      $('menu-person').hidden = isIn && !firstName;
+      $('menu-profile').hidden = !isIn;
+      $('menu-signin').hidden = isIn;
       if (!isIn) return;
-      const letter = [...sync.email][0].toUpperCase();
-      $('account-letter').textContent = $('member-letter').textContent = letter;
-      $('account-email').textContent = $('member-email').textContent = sync.email;
+      const letter = [...(firstName || sync.email)][0].toUpperCase();
+      for (const id of ['account-letter', 'member-letter', 'menu-letter']) $(id).textContent = letter;
+      $('member-name').textContent = firstName || sync.email;
+      // Until the name is known, the email takes its place
+      $('account-name').textContent = firstName ? [firstName, profile.last_name].filter(Boolean).join(' ') : sync.email;
+      $('account-email').textContent = sync.email;
+      $('account-email').hidden = !firstName;
       $('account-household').textContent = $('household-name').textContent = sync.householdName;
       $('account-members').textContent = `${sync.members} ${sync.members === 1 ? 'member' : 'members'}`;
     }
@@ -3048,42 +3191,66 @@
       return ['Something went wrong. Please try again.'];
     }
 
-    function setUpForm(name, busyText, check, send) {
+    // Each problem is [text, the field it is about]. The text goes under that field if there is a place for it
+    // there, and otherwise in the form's general one (under the password).
+    function showProblems(form, keys, problems = []) {
+      const texts = {};
+      for (const [text, about] of problems) texts[$(`${form}-${about}-error`) ? about : 'general'] ??= text;
+      const show = (line, text = '') => {
+        if (!line) return;
+        line.textContent = text;
+        line.hidden = !text;
+      };
+      show($(`${form}-error`), texts.general);
+      for (const key of keys) {
+        show($(`${form}-${key}-error`), texts[key]);
+        $(`${form}-${key}`).setAttribute('aria-invalid', problems.some(([, about]) => about === key));
+      }
+    }
+
+    const nameProblems = ({ first, last }) => [
+      ...(first ? [] : [['Enter your first name', 'first']]),
+      ...(last ? [] : [['Enter your last name', 'last']])
+    ];
+
+    // check gives a list of problems (empty = fine). page: where to go after signing in.
+    function setUpForm(name, keys, busyText, page, check, send) {
       const form = $(`${name}-form`);
-      const fields = { email: $(`${name}-email`), password: $(`${name}-password`) };
       const button = form.querySelector('.button');
       const buttonText = button.textContent;
 
-      function showError(text = '', about = null) {
-        $(`${name}-error`).textContent = text;
-        $(`${name}-error`).hidden = !text;
-        if (name === 'signup') $('signup-hint').hidden = !!text;
-        for (const key in fields) fields[key].setAttribute('aria-invalid', key === about);
+      function showErrors(problems) {
+        showProblems(name, keys, problems);
+        if (name === 'signup') $('signup-hint').hidden = !$('signup-error').hidden;
       }
 
-      form.oninput = () => showError();
+      form.oninput = () => showErrors();
+      form.onreset = hidePasswords;
       form.onsubmit = async event => {
         event.preventDefault();
         if (button.disabled) return;
-        const email = fields.email.value.trim();
-        const password = fields.password.value;
-        const problem = check(email, password);
-        if (problem) return showError(...problem);
+        const values = {};
+        for (const key of keys) {
+          const { value } = $(`${name}-${key}`);
+          values[key] = key === 'password' || key === 'repeat' ? value : value.trim();
+        }
+        const problems = check(values);
+        showErrors(problems);
+        if (problems.length) return;
 
-        showError();
         button.disabled = true;
         button.textContent = busyText;
         try {
           if (!SUPABASE_KEY.startsWith('sb_publishable_')) throw new Error('The publishable key is missing in config.js');
           connect();
-          const { data: result, error } = await send({ email, password });
+          const { data: result, error } = await send(values);
           if (error) throw error;
           if (!result.session) throw new Error('No session: is "Confirm email" switched on in Supabase?');
-          if (await joinHousehold(result.user)) form.reset();
+          if (await joinHousehold(result.user, page)) form.reset();
           else forgetSignIn();
         } catch (err) {
           if (!signedIn()) forgetSignIn(); // half signed in is worse than not signed in
-          showError(...accountError(err));
+          showErrors([accountError(err)]);
         } finally {
           button.disabled = false;
           button.textContent = buttonText;
@@ -3091,19 +3258,232 @@
       };
     }
 
-    setUpForm('signin', 'Signing in…',
-      (email, password) => email && password ? null : ['Please type your email and password.'],
-      details => cloud.auth.signInWithPassword(details));
+    // The eye in a password field. Shown passwords are hidden again when the form is emptied or its page is left.
+    function showPassword(box, shown) {
+      box.querySelector('input').type = shown ? 'text' : 'password';
+      box.querySelector('button').setAttribute('aria-label', shown ? 'Hide password' : 'Show password');
+      box.querySelector('use').setAttribute('href', shown ? '#i-eye-off' : '#i-eye');
+    }
 
-    setUpForm('signup', 'Creating account…',
-      (email, password) => !email ? ['Please type your email.', 'email']
-        : password.length < 8 ? ['Use at least 8 characters', 'password'] : null,
-      details => cloud.auth.signUp(details));
+    function hidePasswords(event) {
+      document.querySelectorAll('.password-box').forEach(box => {
+        if (event ? event.target.contains(box) : box.closest('[hidden]')) showPassword(box, false);
+      });
+    }
+
+    document.querySelectorAll('.password-box').forEach(box => {
+      const eye = box.querySelector('button');
+      eye.onmousedown = event => event.preventDefault(); // the tap would close the keyboard
+      eye.onclick = () => showPassword(box, box.querySelector('input').type === 'password');
+    });
+
+    setUpForm('signin', ['email', 'password'], 'Signing in…', 'account',
+      ({ email, password }) => email && password ? [] : [['Please type your email and password.']],
+      ({ email, password }) => cloud.auth.signInWithPassword({ email, password }));
+
+    setUpForm('signup', ['first', 'last', 'email', 'password', 'repeat'], 'Creating account…', 'aboutyou',
+      values => [
+        ...nameProblems(values),
+        ...(!values.email ? [['Please type your email.', 'email']]
+          : values.password.length < 8 ? [['Use at least 8 characters', 'password']] : []),
+        ...(values.repeat === values.password ? [] : [["Passwords don't match", 'repeat']])
+      ],
+      ({ email, password, first, last }) => cloud.auth.signUp({
+        email, password, options: { data: { first_name: first, last_name: last } } // the database makes the profile from it
+      }));
 
     // 'local': only this phone. Without it, Supabase signs out every phone of this account.
     function forgetSignIn() {
       if (cloud) cloud.auth.signOut({ scope: 'local' }).catch(err => console.warn(err));
     }
+
+    /* ---- Profile: name and the optional "About you" answers ---- */
+
+    // The profile is in Supabase, one row per account. This phone only keeps a copy, so the name also shows offline.
+
+    const PROFILE_KEY = 'groceryTracker:profile';
+    const PROFILE_COLUMNS = 'first_name,last_name,gender,age_group,marital_status,household_size';
+    const NO_ANSWER = ['prefer_not', 'Prefer not to say'];
+    const QUESTIONS = { // column → its question, and [the code in the database, what we show]
+      gender: ['Gender', [['male', 'Male'], ['female', 'Female'], ['other', 'Other'], NO_ANSWER]],
+      age_group: ['Age group', [['under_25', 'Under 25'], ['25_34', '25–34'], ['35_44', '35–44'], ['45_54', '45–54'],
+        ['55_64', '55–64'], ['65_plus', '65+'], NO_ANSWER]],
+      marital_status: ['Marital status', [['single', 'Single'], ['married', 'Married'],
+        ['living_together', 'Living together'], ['widowed', 'Widowed'], NO_ANSWER]],
+      household_size: ['People in your household', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6+']]]
+    };
+
+    let profile = null; // { user_id, and the columns above }
+    let profileLoaded = false; // true once Supabase has told us, because the copy can be old
+    let profileAsk = 0; // only the newest request counts, so an old answer can't undo a save
+
+    const nameMissing = () => signedIn() && profileLoaded && !(profile?.first_name && profile.last_name);
+
+    function readProfile() {
+      try {
+        profile = JSON.parse(localStorage.getItem(PROFILE_KEY));
+      } catch { profile = null; }
+    }
+
+    function takeProfile(userId, row) {
+      profile = { ...row, user_id: userId };
+      profileLoaded = true;
+      try {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      } catch (err) { console.warn(err); }
+      showAccount();
+    }
+
+    function forgetProfile() {
+      profileAsk++;
+      profile = null;
+      profileLoaded = false;
+      localStorage.removeItem(PROFILE_KEY);
+    }
+
+    async function signedInUser() {
+      connect();
+      const { data: { session } } = await cloud.auth.getSession();
+      if (!session) throw new Error('Not signed in');
+      return session.user.id;
+    }
+
+    async function loadProfile() {
+      if (!signedIn() || !navigator.onLine) return;
+      const mine = sync;
+      const ask = ++profileAsk;
+      try {
+        const userId = await signedInUser();
+        const row = await answer(cloud.from('profiles').select(PROFILE_COLUMNS).eq('user_id', userId).maybeSingle());
+        if (sync !== mine || ask !== profileAsk) return;
+        takeProfile(userId, row);
+        if (nameMissing() !== (currentPage() === 'yourname')) showPage();
+        else if (!profileTouched) fillProfilePage(currentPage(), true);
+      } catch (err) {
+        console.warn("Couldn't load the profile, trying again later:", err.message);
+      }
+    }
+
+    // Resolves to true if it's saved, and the page may be left
+    async function saveProfile(values, button) {
+      if (!navigator.onLine) {
+        showToast('Connect to the internet to save your profile', null, false);
+        return false;
+      }
+      const mine = sync;
+      const page = currentPage();
+      profileAsk++;
+      button.disabled = true;
+      try {
+        const userId = await signedInUser();
+        const row = await answer(cloud.from('profiles').upsert({ user_id: userId, ...values }).select(PROFILE_COLUMNS).single());
+        if (sync !== mine) return false;
+        takeProfile(userId, row);
+        return currentPage() === page;
+      } catch (err) {
+        console.warn("Couldn't save the profile:", err.message);
+        if (sync === mine) showToast("Couldn't save your profile. Try again.", null, false);
+        return false;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    // The four questions, on About you and on Profile. Tapping the chosen answer again clears it.
+    function makeQuestions(box) {
+      const chosen = {};
+      const buttons = [];
+      const show = () => buttons.forEach(({ button, column, code }) => button.setAttribute('aria-pressed', chosen[column] === code));
+      for (const column in QUESTIONS) {
+        const [question, answers] = QUESTIONS[column];
+        const group = element('div', column === 'household_size' ? 'answers short' : 'answers');
+        group.setAttribute('role', 'group');
+        group.setAttribute('aria-label', question);
+        for (const [code, text] of answers) {
+          const button = element('button', '', text);
+          button.type = 'button';
+          button.onclick = () => {
+            chosen[column] = chosen[column] === code ? null : code;
+            profileTouched = true;
+            show();
+          };
+          buttons.push({ button, column, code });
+          group.append(button);
+        }
+        box.append(element('h3', 'question', question), group);
+      }
+      return {
+        chosen,
+        fill() {
+          for (const column in QUESTIONS) chosen[column] = profile?.[column] ?? null;
+          show();
+        }
+      };
+    }
+
+    const questionsOn = { aboutyou: makeQuestions($('aboutyou-questions')), profile: makeQuestions($('profile-questions')) };
+    let filledPage = null;
+    let profileTouched = false; // something was typed or chosen: don't overwrite it
+
+    // Puts what is saved on the page, when it's opened
+    function fillProfilePage(page, again = false) {
+      if (page === filledPage && !again) return;
+      filledPage = page;
+      profileTouched = false;
+      questionsOn[page]?.fill();
+      if (page !== 'yourname' && page !== 'profile') return;
+      $(`${page}-first`).value = profile?.first_name || '';
+      $(`${page}-last`).value = profile?.last_name || '';
+      $(`${page}-form`).oninput();
+      profileTouched = false;
+    }
+
+    const typedName = page => ({ first: $(`${page}-first`).value.trim(), last: $(`${page}-last`).value.trim() });
+
+    function openList() {
+      ui.tab = 'list';
+      saveUi();
+      if (currentPage() === 'profile') goBack();
+      else goTo('list');
+      ignoreDoubleTap();
+    }
+
+    $('yourname-form').oninput = () => {
+      profileTouched = true;
+      $('save-name').disabled = nameProblems(typedName('yourname')).length > 0;
+    };
+
+    $('yourname-form').onsubmit = async event => {
+      event.preventDefault();
+      const { first, last } = typedName('yourname');
+      if ($('save-name').disabled || !await saveProfile({ first_name: first, last_name: last }, $('save-name'))) return;
+      goTo('aboutyou');
+      ignoreDoubleTap();
+    };
+
+    $('save-about').onclick = async () => {
+      if (await saveProfile({ ...questionsOn.aboutyou.chosen }, $('save-about'))) openList();
+    };
+
+    $('skip-about').onclick = openList;
+
+    $('profile-form').oninput = () => {
+      profileTouched = true;
+      showProblems('profile', ['first', 'last']);
+    };
+
+    $('profile-form').onsubmit = async event => {
+      event.preventDefault();
+      if ($('save-profile').disabled) return;
+      const name = typedName('profile');
+      const problems = nameProblems(name);
+      showProblems('profile', ['first', 'last'], problems);
+      if (problems.length) return;
+      const values = { first_name: name.first, last_name: name.last, ...questionsOn.profile.chosen };
+      if (!await saveProfile(values, $('save-profile'))) return;
+      openList();
+      showToast('Profile saved');
+    };
 
     /* ---- First sign-in: which list to keep ---- */
 
@@ -3143,15 +3523,16 @@
         householdId, changed, categoryOrderChanged, lastPulledAt, lastSyncedAt: null,
         email: user.email, householdName: 'Our home', members: 1, signedOut: false
       };
+      if (profile?.user_id !== user.id) forgetProfile(); // that of the account that was signed in before
       save(); // before saveSync(), because another open tab checks that the two belong together
       saveSync();
     }
 
-    // Returns false if the user chose Cancel
-    async function joinHousehold(user) {
+    // Returns false if the user chose Cancel. page: the one to open, unless another list was taken over.
+    async function joinHousehold(user, page) {
       const [membership] = await answer(cloud.from('household_members').select('household_id')
         .eq('user_id', user.id).order('joined_at').limit(1));
-      if (!membership) return createHousehold(user);
+      if (!membership) return createHousehold(user, page);
 
       const id = membership.household_id;
       const [items, household] = await Promise.all([fetchItems(id), fetchHousehold(id)]);
@@ -3167,7 +3548,7 @@
           lastPulledAt
         });
         takeItems(items);
-        return finishSignIn(household, 'account');
+        return finishSignIn(household, page);
       }
 
       const keep = isUntouched() ? 'untouched' : await askWhichList(inAccount.length, liveItems().length);
@@ -3193,15 +3574,15 @@
         };
         linkTo(id, user, { lastPulledAt });
       }
-      return finishSignIn(household, keep === 'untouched' ? 'account' : 'list');
+      return finishSignIn(household, keep === 'untouched' ? page : 'list');
     }
 
-    async function createHousehold(user) {
+    async function createHousehold(user, page) {
       const id = sync ? newId() : data.household_id;
       await answer(cloud.rpc('create_household', { p_id: id, p_name: 'Our home', p_category_order: data.category_order }));
       useNewIdsIfSentBefore();
       linkTo(id, user, { changed: data.items.map(item => item.id) });
-      return finishSignIn(null, 'account', 'Your list is backed up');
+      return finishSignIn(null, page, 'Your list is backed up');
     }
 
     // This list was synced with another account, so the cloud already has these ids, in a household that
@@ -3262,6 +3643,7 @@
       localStorage.removeItem(SYNC_KEY);
       localStorage.removeItem(STORAGE_KEY);
       forgetPhotos();
+      forgetProfile();
       data = newHousehold();
       save();
       forgetSignIn();
@@ -3278,6 +3660,7 @@
         data = saved ? readData(saved) : newHousehold();
         if (!saved) save();
         readSync();
+        readProfile();
         layout();
       } catch (err) {
         // Stop here rather than overwrite a list that might still be rescued
@@ -3291,6 +3674,10 @@
     // Keeps two open tabs in step, so one doesn't overwrite the other's changes
     window.addEventListener('storage', event => {
       if (event.key === SYNC_KEY) return followOtherTab();
+      if (event.key === PROFILE_KEY) {
+        readProfile();
+        return showAccount();
+      }
       if (event.key !== STORAGE_KEY || !event.newValue) return;
       data = readData(event.newValue);
       showOrder();
@@ -3315,8 +3702,9 @@
 
     function reloadForUpdate() {
       if (!canReload) return;
-      // Don't throw away something half typed, an open sheet, a search, a sign-in or an upload
-      if (document.querySelector('dialog[open]') || searchText() || SIGNED_OUT_PAGES.includes(currentPage())
+      // Don't throw away something half typed, an open sheet, a search, a sign-in, a profile or an upload
+      if (document.querySelector('dialog[open]') || searchText()
+        || [...SIGNED_OUT_PAGES, ...NO_BAR_PAGES, 'profile'].includes(currentPage())
         || uploads.size || document.activeElement.matches('.field, .count, #search')) {
         setTimeout(reloadForUpdate, 1000);
         return;
