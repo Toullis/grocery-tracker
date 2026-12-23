@@ -280,7 +280,7 @@
     }
 
     .name-line { display: flex; align-items: center; gap: 6px; max-width: 100%; font-weight: 600; }
-    .name-line .icon { color: var(--icon); }
+    .name-line .icon { color: var(--icon); transform: translateY(1.5px); } /* level with the middle of the small letters */
     .item-name { min-width: 0; overflow-wrap: anywhere; }
     .item-name b { font-weight: 800; }
 
@@ -438,6 +438,8 @@
     .toast[popover] { bottom: calc(138px + var(--bar-space)); } /* above an open sheet: clear of its Save button */
     .toast .icon { color: var(--accent); stroke-width: 2.4; }
     #toast-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .toast.centred { justify-content: center; padding-right: 18px; text-align: center; } /* no Undo */
+    .toast.centred #toast-text { flex: 0 1 auto; }
     #undo { flex: none; height: 44px; padding: 0 14px; color: var(--accent); font-weight: 800; }
     #undo:focus-visible { outline-color: var(--accent); outline-offset: -4px; }
 
@@ -464,6 +466,7 @@
     .setting > span:not(.tile, .pill) { flex: 1; min-width: 0; font-weight: 700; }
     .setting small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; overflow-wrap: anywhere; }
     .setting > .icon { color: var(--muted); stroke-width: 2.2; }
+    #account-members { font-variant-numeric: tabular-nums; } /* the normal "1" is narrow: the space after it looks missing */
     .version { display: flex; align-items: center; justify-content: space-between; min-height: 60px; font-weight: 600; }
     .version b { color: var(--muted); font-weight: 700; }
 
@@ -769,7 +772,7 @@
     .category span:not(.tile) { flex: 1; min-width: 0; }
     .category small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
 
-    #finish-sheet::before { margin-bottom: 14px; }
+    #finish-sheet::before, #photo-source::before { margin-bottom: 14px; }
     #finish-text { margin: 4px 0 18px; color: var(--muted); font-size: 15px; }
 
     .choice {
@@ -794,7 +797,9 @@
     .choice.main .tile { background: rgba(255, 255, 255, .55); }
     .choice.main small { color: inherit; font-weight: 500; }
     #clear-bought .icon { stroke-width: 2.4; }
-    #cancel-finish { margin-top: 12px; }
+    #cancel-finish, #cancel-source { margin-top: 12px; }
+    #photo-source h2 { margin-bottom: 10px; }
+    #photo-source .tile { color: var(--icon); }
 
     /* ---- Are you sure? ---- */
 
@@ -1169,6 +1174,20 @@
     </div>
   </dialog>
 
+  <!-- Opens on top of the item sheet or the viewer -->
+  <dialog class="sheet" id="photo-source" aria-labelledby="source-title">
+    <h2 id="source-title" tabindex="-1" autofocus></h2>
+    <button class="choice" type="button" id="take-photo">
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg></span>
+      <span>Take a photo</span>
+    </button>
+    <button class="choice" type="button" id="from-gallery">
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg></span>
+      <span>Choose from gallery</span>
+    </button>
+    <button class="link-button" type="button" id="cancel-source" data-close>Cancel</button>
+  </dialog>
+
   <dialog class="sheet" id="picker" aria-labelledby="picker-title">
     <div class="picker-top">
       <div class="sheet-title">
@@ -1227,7 +1246,7 @@
   <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v13';
+    const APP_VERSION = 'v14';
 
     const $ = id => document.getElementById(id);
 
@@ -2061,6 +2080,7 @@
     function showToast(text, undo = null, check = !undo) {
       undoLast = undo;
       $('undo').hidden = !undo;
+      $('toast').classList.toggle('centred', !undo);
       $('toast-check').toggleAttribute('hidden', !check);
       $('toast-text').textContent = text;
       $('toast').hidden = false;
@@ -2921,27 +2941,41 @@
       ignoreDoubleTap();
     };
 
-    // Without "capture", the phone offers both the camera and the gallery. It isn't on the page itself,
-    // because nothing under an open sheet or viewer can be used.
+    // The app asks first (askPhotoSource), then opens the camera or the gallery: many phones offer only one
+    // of them by themselves. The inputs aren't on the page itself, because nothing under an open sheet or
+    // viewer can be used.
     const photoInput = document.createElement('input');
     photoInput.type = 'file';
     photoInput.accept = 'image/*';
+    const cameraInput = photoInput.cloneNode();
+    cameraInput.setAttribute('capture', 'environment'); // straight to the back camera
 
-    function choosePhoto() {
+    function askPhotoSource(title) {
+      $('source-title').textContent = title;
+      $('photo-source').showModal();
+      ignoreDoubleTap();
+    }
+
+    $('take-photo').onclick = () => { $('photo-source').close(); choosePhoto(cameraInput); };
+    $('from-gallery').onclick = () => { $('photo-source').close(); choosePhoto(photoInput); };
+    // Cancel is right above "Delete item" in the sheet below
+    $('photo-source').addEventListener('close', () => ignoreDoubleTap());
+
+    function choosePhoto(input) {
       const id = editingId;
-      photoInput.value = ''; // or choosing the same photo again would do nothing
-      photoInput.onchange = () => {
-        const [file] = photoInput.files;
+      input.value = ''; // or choosing the same photo again would do nothing
+      input.onchange = () => {
+        const [file] = input.files;
         if (!file || !signedIn() || uploads.has(id)) return;
         $('viewer').close();
         startUpload(id, file);
       };
-      photoInput.click();
+      input.click();
     }
 
     $('add-photo').onclick = () => {
       if (!navigator.onLine) return showToast('Connect to the internet to add a photo', null, false);
-      choosePhoto();
+      askPhotoSource('Add photo');
     };
 
     $('open-photo').onclick = async () => {
@@ -2960,7 +2994,7 @@
 
     $('replace-photo').onclick = () => {
       if (!navigator.onLine) return showToast(NO_PHOTO_CHANGE, null, false);
-      choosePhoto();
+      askPhotoSource('Replace photo');
     };
 
     $('remove-photo').onclick = () => {

@@ -139,6 +139,7 @@ Both include items in collapsed categories, set `updated_at` on the changed item
 **Parts shared by all screens** (always reuse these):
 - `showToast(text, undo, check)`: every message. 5 seconds. With an undo function it shows "Undo", without one a check icon;
   `check = false` leaves that out (when something didn't work). Over an open sheet or viewer it is drawn on top.
+  Without Undo the check icon and the text are centred together (class `centred`); with Undo: text left, Undo right.
 - `ask({ title, text, action, danger, yes, no })`: every "are you sure?". Never use `confirm()` or `alert()`.
 - `openPicker({ title, help, pick, closed })`: the category picker (icon, name, hint).
 - `orderedCategories()`: whenever categories are listed.
@@ -161,6 +162,7 @@ New households start with the starter set of items (all at count 0).
 - **Sign in** (`#signin`) and **Create account** (`#signup`): email and password. Errors show under the password field;
   the texts are in `ACCOUNT_ERRORS`. Passwords need 8 characters (checked before anything is sent).
 - **Account** (`#account`): email, sync status, household (name and number of members), Sign out.
+  The number of members uses `tabular-nums`: the font's normal "1" is narrow, so "1 member" looked like it had no space.
 - **Household** (`#household`): name and members (for now only you). The rest is "Coming soon".
 - Signed out, `#account` and `#household` open Sign in; signed in, `#signin` and `#signup` open Account.
 - **Sync status** (`showSyncStatus`, side menu and Account): "Saved on this phone" · "Syncing…" · "Synced just now" /
@@ -234,6 +236,10 @@ see it, so `takeItems` copies `photo_path` from **every** fetched row, also when
 **Photo part of the item sheet** (`showPhoto` shows exactly one): signed out → "Sign in to add photos" · no photo → "Add photo" ·
 "Uploading photo…" · the photo (tap → viewer) · not on this phone yet: a spinner, or offline "Photo will load when you're back online".
 **Viewer**: opens on top of the sheet, so typed text stays. Replace, and Remove (asks first).
+
+**Camera or gallery** (`askPhotoSource`): Add photo and Replace first open a small sheet, on top of the item sheet or the viewer:
+"Take a photo" (`cameraInput`, with `capture`) · "Choose from gallery" (`photoInput`, without) · Cancel. The app asks itself, because
+many phones offer only one of the two. Cancel, the dim area and Back close only this sheet. Offline it doesn't open: only the message.
 
 **Add or replace** (`uploadPhoto`): sync the item first → shrink to 1280 px JPEG on the phone (also removes the location) →
 upload → `set_item_photo` → keep a copy on this phone → delete the old file. It finishes when the sheet is closed;
@@ -311,7 +317,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v13 → `'v13'` and `'grocery-v13'`). The side menu shows the version at the bottom.
+   (v14 → `'v14'` and `'grocery-v14'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.
