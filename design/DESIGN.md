@@ -46,9 +46,9 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | Existing account: your name (v15) | `M-NamePrompt.dc.html` |
 | Side menu, signed in (v15, replaces `M-Menu`) | `M-MenuName.dc.html` |
 | Side menu, signed out (v15) | `M-MenuSignedOut.dc.html` |
-| Profile (v15) | `M-Profile.dc.html` |
-| Profile, name missing (v15) | `M-ProfileError.dc.html` |
-| Profile, offline (v15) | `M-ProfileOffline.dc.html` |
+| Profile (v15; v16: Save faded until something changes) | `M-Profile.dc.html` |
+| Profile, name missing (v15; v16: adds "Please fill required fields") | `M-ProfileError.dc.html` |
+| Profile, offline (v16 wording) | `M-ProfileOffline.dc.html` |
 | Profile saved (v15) | `M-ProfileSaved.dc.html` |
 | Account with your name (v15, replaces `M-Account`) | `M-Account2.dc.html` |
 | Remove photo confirm (step 7) | `M-PhotoRemove.dc.html` |
@@ -156,3 +156,6 @@ which makes the space after it look missing.
 - **Field error:** 2px `--danger` border, message under the field in 14px/700 `--danger`.
 - **Side menu:** a line under the app name and a line under the name row. The name row is 60px, radius 16px,
   `--bg` background, 40px saffron circle with the first letter, first name only (17px/800), chevron.
+- **Profile Save (v16):** faded (opacity .45) and not tappable until a name or an answer differs from what is
+  saved. Empty name on Save: the red field and its message, plus the centred message "Please fill required fields",
+  and the screen scrolls to the first empty field.
