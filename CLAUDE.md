@@ -11,15 +11,14 @@ Side menu sections, built one at a time (finish one before starting the next):
 1. **Grocery list** — replaces the paper shopping list. ▶ Building now.
 2. **Receipts** — upload a receipt photo; AI reads it into data. Not designed yet.
 3. **Analytics** — spending insights from receipts. Not designed yet.
-4. **Settings** — "Reorder categories" and the version. Account and sharing comes with Supabase.
+4. **Settings** — "Reorder categories", "Account and sharing" (sign-in, account, household) and the version.
 
 ## Current phase
 
-**Front end first, data on the phone.** While we test and change the design, all data lives in
-the browser (localStorage). No Supabase calls yet. Supabase (login, households, sync, photos)
-comes after the Grocery list front end is frozen.
-So: shape the local data exactly like the future tables (see "Data rules") so moving it to
-Supabase later is a copy, not a redesign.
+**Step 6: sign-in and sync (since v12).** Signing in is optional. Signed out, all data lives in the browser
+(localStorage) and the app makes no Supabase calls at all. Signed in, the same local data is also kept in
+Supabase and on the household's other phones. The screens always read from the local data, never from the network.
+Not built yet: rename, invite and join a household (step 8), "Forgot password?", Google sign-in, photos.
 
 ## Stack and how it deploys
 
@@ -27,9 +26,10 @@ Supabase later is a copy, not a redesign.
 - **GitHub repo:** `Toullis/grocery-tracker` (public — so never commit secrets).
 - **Hosting:** Netlify project `toullis-grocery-tracker` → https://toullis-grocery-tracker.netlify.app
   Netlify publishes `main` automatically. Other branches get a Deploy Preview.
-- **Backend (later):** Supabase project `grocery-tracker` (Frankfurt, free plan)
+- **Backend:** Supabase project `grocery-tracker` (Frankfurt, free plan)
   - Project URL: https://vkkvnduazcxcnuxytqya.supabase.co
   - Publishable key (`sb_publishable_…`): safe in the app; kept in `config.js`.
+  - Email confirmation is off, so creating an account signs in straight away.
   - Storage: private bucket `receipts` exists; `item-photos` will be added later.
 - **Workflow:** Panos asks Claude Code → Claude Code edits and commits locally on the `dev` branch →
   Panos tests on `localhost:8000` → Panos pushes `dev` with GitHub Desktop → Netlify branch deploy
@@ -42,13 +42,17 @@ Supabase later is a copy, not a redesign.
 ## Files
 
 - `index.html` — the app (HTML, CSS, JS in one file unless it grows too big).
-- `config.js` — Supabase URL and publishable key only (not used yet).
+- `config.js` — Supabase URL and publishable key only.
+- `vendor/supabase.js` — the Supabase JS library 2.121.0, UMD build, unmodified (with its licence). No CDN, so the app
+  opens offline. To update it: replace the file, change the number here, and release a new version.
 - `sw.js` — service worker (offline cache). Has a `CACHE` version string. See "App updates".
 - `manifest.json` — PWA install settings.
 - `icons/` — app icons.
 - `fonts/` — Plus Jakarta Sans (latin, woff2) and its licence.
 - `design/` — the agreed design: `DESIGN.md` and `mockups/`. Reference only, not part of the app.
 - `supabase/` — SQL and Edge Function code, kept for the record (run in the Supabase dashboard).
+- The sync code stays in `index.html` on purpose: the page always comes fresh from the internet and other files from the
+  saved copy, so a separate file could be an older version than the page.
 
 ## Design
 
@@ -56,7 +60,8 @@ Supabase later is a copy, not a redesign.
   They are reference only: the app doesn't load them. Copy the look, not the mockup markup.
   Where this file says something else, this file wins (e.g. since v11: the List title, the × in the note,
   no "N items" in the Basket).
-- Not built yet: `M-Edit` (the photo in the item sheet), `M-Photo`, `M-Login`, `M-Household`.
+- Not built yet: `M-Edit` (the photo in the item sheet), `M-Photo`, and the parts of `M-Household` marked "Coming soon".
+  The mockup's invite code is a sample: the app shows dots instead.
 - Light theme only. Colours come from the `:root` variables. Text on saffron is always dark.
 - Font: Plus Jakarta Sans from `fonts/`, one file for all weights. Greek letters use the phone's own font.
 - Icons: one `<symbol id="i-…">` each at the top of the page body; category icons are `i-` + the category id.
@@ -148,16 +153,70 @@ New households start with the starter set of items (all at count 0).
 
 ## Other screens
 
-- **Side menu**: Grocery list, Receipts, Analytics, Settings, and the version at the bottom. The line under
-  the name says "Saved on this phone" (later: the sync status).
+- **Side menu**: Grocery list, Receipts, Analytics, Settings, and the version at the bottom. The sync status
+  is under the name.
 - **Receipts, Analytics**: a "Coming soon" page each.
-- **Settings**: Reorder categories; Account and sharing (coming soon, disabled); Version.
+- **Settings**: Reorder categories; Account and sharing (signed out: "Sign in to back up and sync your list" → Sign in;
+  signed in: the email → Account); Version.
+- **Sign in** (`#signin`) and **Create account** (`#signup`): email and password. Errors show under the password field;
+  the texts are in `ACCOUNT_ERRORS`. Passwords need 8 characters (checked before anything is sent).
+- **Account** (`#account`): email, sync status, household (name and number of members), Sign out.
+- **Household** (`#household`): name and members (for now only you). The rest is "Coming soon".
+- Signed out, `#account` and `#household` open Sign in; signed in, `#signin` and `#signup` open Account.
+- **Sync status** (`showSyncStatus`, side menu and Account): "Saved on this phone" · "Syncing…" · "Synced just now" /
+  "Synced N min ago" · "Offline · will sync when back online".
 - **Reorder categories** (`#reorder`, so the phone's back button works): the 16 categories with ↑ and ↓.
   Users can't add categories.
   - Each tap moves the row and saves `category_order` straight away. The page scrolls along and the
     row is highlighted, so tapping the same spot again keeps moving the same category.
   - "Reset to default order" asks first. "Done" and the back arrow return to Settings.
   - The order is used in the List, the chips, the Basket and the picker. Search results stay A–Z.
+
+## Sign-in and sync
+
+**The rule: the newest `updated_at` wins**, on the phone and in the database. Nothing else decides who is right.
+So every change must set `updated_at` (`dateAfter()` makes it later than the old one, even if the phone's clock is slow)
+and go through `changeItems`, `addNewItem` or `saveOrder`, which also call `markChanged()`.
+
+**In Supabase** (`supabase/001_grocery_list.sql`; all tables have RLS, so you only see households you belong to):
+- Tables: `households` (name, `category_order`, `category_order_updated_at`), `household_members`, `items`
+  (same columns as the local items, plus `server_updated_at`, set by the database at every write).
+- Functions: `create_household(p_id, p_name, p_category_order)`, `sync_items(p_items)` (adds or updates; an older
+  `updated_at` is ignored), `set_category_order(p_household, p_order, p_updated_at)`.
+- Limits there: name 100 characters, note 120, count 0–99.
+
+**On the phone**
+- `groceryTracker:sync` (only while signed in): `{ householdId, changed: [item ids], categoryOrderChanged, lastPulledAt,
+  lastSyncedAt, email, householdName, members, signedOut }`.
+- `groceryTracker:auth`: the sign-in, written and renewed by the Supabase library.
+
+**Sending** (`sendChanges`): the items in `changed`, 200 at a time, 1 second after the last change, on opening, when the
+app comes back to the screen or leaves it, and when the connection returns. An id leaves the list only after the server
+accepted it, and stays if the item changed again meanwhile. After a failure: again after 5 s, 30 s, then every 2 min.
+
+**Fetching** (`fetchChanges`): items with `server_updated_at` after `lastPulledAt`, in pages of 1000, and the household row.
+It starts 10 seconds earlier than `lastPulledAt`, because two phones can save at the same moment; seeing an item twice is harmless.
+
+**Live updates** (`listen`): Supabase Realtime on `items` and `households`; on every (re)connect it also fetches.
+Changes from others never show a message, and never move the scroll place, close a sheet or search, or overwrite
+what is being typed. Saving the item sheet only stores the fields that were edited there.
+
+**First sign-in** (`joinHousehold`):
+- No household yet → `create_household` with the local `household_id`, send all items, toast "Your list is backed up".
+- The household is already the phone's → merge (newest wins), so unsent changes are kept.
+- The phone is **untouched** (`isUntouched`: exactly the starter items, all counts 0, no notes, ticks or deleted items,
+  default category order) → take the account's list without asking.
+- Otherwise "Which list do you want to keep?"; the longer list is the saffron one. Keeping the phone's list marks the
+  account's items as deleted; Cancel signs out again and leaves the phone's list as it was.
+- Never merge two different lists: the same item would appear twice.
+
+**Sign out** (`signOut`): first one last sync; without a connection it stops with "Connect to the internet to sign out safely".
+Then the local list is removed and a new starter list is made. It signs out this phone only.
+If Supabase ends the sign-in by itself (e.g. the password changed), the list and the unsent changes stay on the phone.
+
+**Known and accepted:** if two phones add the same name while offline, both items appear; delete one.
+
+**Testing without the real Supabase:** use a fake server with made-up data. Claude Code never creates accounts in Supabase.
 
 ## Categories (fixed; use these ids — they will be database ids later)
 
@@ -183,27 +242,30 @@ New households start with the starter set of items (all at count 0).
 ## Data rules (most important)
 
 - Local storage key: `groceryTracker:v1`. One object:
-  `{ household_id, category_order: [ids], items: [...] }`.
+  `{ household_id, category_order: [ids], category_order_updated_at, items: [...] }`.
+  `category_order_updated_at` (since v12) is missing until the order is changed or the phone signs in.
 - Each item: `{ id (uuid), household_id, category_id, name, qty, is_done, note, updated_at, deleted_at }`.
   `note` is trimmed text, or null when empty (items made before v7 may still have `''`).
-  The photo step will add `photo_path`.
+  Items that came from Supabase also have `photo_path` (null until the photo step).
   These names match the future Supabase columns — don't rename them.
 - `category_order` always holds every category id exactly once. On load, `readData` removes repeats
   and appends missing ids in default order.
 - Deleting sets `deleted_at` (hidden from the UI); don't remove the object. This lets deletes sync later.
 - Set `updated_at` on every change to an item.
 - Never change the storage key or the item shape without asking first. Add new fields instead.
-- Later in Supabase: every table has RLS; users only see rows of households they belong to.
-  Money will be `numeric(10,2)`.
+- In Supabase every table has RLS; users only see rows of households they belong to. Money will be `numeric(10,2)`.
 
 ## App updates
 
 - **The page** (`index.html`): from the internet first, so a new release shows on the next opening.
   The saved copy is used when offline, on a server error, or when the whole page hasn't arrived after
   3 seconds (weak signal in the supermarket).
-- **Other files** (`config.js`, font, icons, manifest): saved copy first, from the versioned `CACHE`.
+- **Other files** (`config.js`, `vendor/`, font, icons, manifest): saved copy first, from the versioned `CACHE`.
+  `config.js` is also renewed in the background, so a new key works from the next opening.
+- **Supabase** requests are never saved by the service worker.
 - A new service worker takes over straight away and deletes the old caches. The page then reloads
-  once and shows the toast "Updated to vNN". It waits while a sheet, dialog or search is open or a field is in use.
+  once and shows the toast "Updated to vNN". It waits while a sheet, dialog or search is open, a field is in use,
+  or the Sign in or Create account page is open.
 - It can't loop: a page that was loaded by such a reload never reloads itself again
   (`groceryTracker:updated` in sessionStorage). The first visit doesn't reload either.
 - This only works if `APP_VERSION` and `CACHE` are bumped together on every release.
@@ -215,15 +277,19 @@ New households start with the starter set of items (all at count 0).
 
 ## Rules for every change
 
+**Golden rule: everything that already works must keep working exactly as before, signed in or signed out.**
+Before committing, re-test the existing features as well as the new ones, and fix anything that broke.
+
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v11 → `'v11'` and `'grocery-v11'`). The side menu shows the version at the bottom.
+   (v12 → `'v12'` and `'grocery-v12'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.
 6. **Don't push.** Panos pushes himself.
 7. No zip files. Git is the archive.
-8. Test before handing over: app opens, works offline, data survives a reload, no console errors.
+8. Test before handing over: app opens, works offline, data survives a reload, no console errors; signed out it makes
+   no Supabase calls.
 
 ## What to hand back after a change
 

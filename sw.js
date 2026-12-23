@@ -1,5 +1,5 @@
 // Change this on every release, together with APP_VERSION in index.html, or phones keep the old files
-const CACHE = 'grocery-v11';
+const CACHE = 'grocery-v12';
 
 // With a weak signal, waiting forever for the newest page is worse than showing the saved one
 const PAGE_WAIT_MS = 3000;
@@ -8,6 +8,7 @@ const FILES = [
   './',
   'index.html',
   'config.js',
+  'vendor/supabase.js',
   'manifest.json',
   'fonts/plus-jakarta-sans-latin.woff2',
   'icons/icon-192.png',
@@ -59,11 +60,23 @@ async function getFile(request) {
   return saved || fetch(request);
 }
 
+// config.js can change without a new version (the Supabase key). So the saved copy is used,
+// and also renewed for the next opening.
+async function renewSaved(request) {
+  try {
+    const response = await fetch(request, { cache: 'no-cache' });
+    const isScript = (response.headers.get('Content-Type') || '').includes('javascript');
+    if (response.ok && isScript) await caches.open(CACHE).then(cache => cache.put(request, response));
+  } catch { /* offline */ }
+}
+
 self.addEventListener('fetch', event => {
   const { request } = event;
 
-  // Leave other sites (later: Supabase) alone, so private data is never cached here
+  // Leave other sites alone. Supabase is one of them: its answers are private and must be fresh,
+  // so they are never saved here.
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
 
   event.respondWith(request.mode === 'navigate' ? getPage(request) : getFile(request));
+  if (request.url.endsWith('/config.js')) event.waitUntil(renewSaved(request));
 });

@@ -36,8 +36,15 @@
       --track: #F3E2C9;
       --soon: #F6EBDC;
       --off: #D9C7B3; /* arrows that can't be used */
-      --grey: #A79C92;
+      --edge: #E8D6BE; /* outlined buttons on the page background */
       --danger: #B42318;
+      /* The sync status line: a dot and its text */
+      --idle: #B9A895;
+      --ok: #6A8F35;
+      --ok-text: #4E6B26;
+      --busy-text: #7A5200;
+      --offline: #C2410C;
+      --offline-text: #9A330A;
       --shadow: 0 2px 10px rgba(120, 80, 30, .07);
       /* Keeps the bottom bar clear of the line at the bottom of newer iPhones */
       --bar-space: max(12px, env(safe-area-inset-bottom));
@@ -150,6 +157,7 @@
 
     h1 { flex: 1; min-width: 0; font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
     h1.long { font-size: 24px; letter-spacing: 0; }
+    .title-bar.arrow-only { padding: 14px 12px 0; } /* Sign in and Create account have their own, bigger title */
 
     .search-bar { padding: 8px 16px 0; }
 
@@ -439,21 +447,19 @@
     .message p { margin-top: 8px; color: var(--muted-2); }
     .message .button { width: 200px; min-height: 52px; margin: 24px auto 0; border-radius: 16px; }
     #page-soon .tile { background: var(--accent); color: var(--ink); }
-    #page-soon .button { width: 220px; border-color: #E8D6BE; background: var(--card); }
+    #page-soon .button { width: 220px; border-color: var(--edge); background: var(--card); }
 
     /* ---- Settings and Reorder categories ---- */
 
-    #page-settings, #page-reorder { padding: 0 16px; }
-    #page-settings h2 { margin: 24px 4px 8px; color: var(--muted); font-size: 15px; font-weight: 700; }
-    #page-settings h2:first-child { margin-top: 20px; }
+    #page-settings, #page-reorder, #page-account, #page-household { padding: 0 16px; }
+    .section { display: flex; align-items: center; gap: 8px; margin: 24px 4px 8px; color: var(--muted); font-size: 15px; font-weight: 700; }
+    #page-settings .section:first-child { margin-top: 20px; }
     #page-settings .card, #page-reorder .card { padding-top: 0; padding-bottom: 0; }
 
     .setting { display: flex; align-items: center; gap: 12px; min-height: 70px; padding: 8px 0; }
     .setting > span:not(.tile, .pill) { flex: 1; min-width: 0; font-weight: 700; }
-    .setting small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .setting small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; overflow-wrap: anywhere; }
     .setting > .icon { color: var(--muted); stroke-width: 2.2; }
-    .setting.off { color: var(--muted); }
-    .setting.off .tile { background: var(--soon); color: inherit; }
     .version { display: flex; align-items: center; justify-content: space-between; min-height: 60px; font-weight: 600; }
     .version b { color: var(--muted); font-weight: 700; }
 
@@ -471,6 +477,80 @@
 
     #reorder-done { margin: 18px 0 8px; }
     #ask-reset { font-size: 15px; }
+
+    /* ---- Sign in and Create account ---- */
+
+    .account-form { padding: 4px 24px 0; }
+    .account-form > .tile { width: 56px; height: 56px; border-radius: 17px; background: var(--accent); color: var(--ink); }
+    .account-form > .tile .icon { width: 30px; height: 30px; }
+    .account-form h1 { margin-top: 18px; font-size: 30px; }
+    .account-form h1 + p { margin-top: 6px; color: var(--muted-2); }
+    .account-form h1 + p + form { margin-top: 22px; }
+    .account-form .label:first-child { margin-top: 0; }
+    .account-form .field { height: 52px; background: var(--card); }
+    .account-form .hint { margin-top: 6px; color: var(--muted-2); font-size: 13px; }
+
+    .forgot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; height: 44px; margin-bottom: 4px; font-size: 14px; font-weight: 700; opacity: .6; }
+    #signup-form .button { margin-top: 22px; }
+
+    .or { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+    .account-form .google { gap: 10px; border-color: var(--edge); background: var(--card); font-size: 16px; font-weight: 700; }
+    .google:disabled { opacity: .6; }
+    .google .letter { display: grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--edge); border-radius: 999px; font-size: 14px; font-weight: 800; }
+
+    .switch { margin-top: 18px; text-align: center; font-size: 15px; }
+    .switch a { display: inline-flex; align-items: center; height: 44px; padding: 0 4px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+    .not-now { display: flex; align-items: center; justify-content: center; height: 44px; color: var(--muted-2); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+    /* ---- Account and Household ---- */
+
+    /* Fills the screen, so "Sign out" sits at the bottom of it */
+    #page-account { display: flex; flex-direction: column; min-height: calc(100vh - 94px); min-height: calc(100dvh - 94px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+    #page-account .section, #page-household .section { margin-top: 22px; }
+
+    .avatar { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 999px; background: var(--accent); font-weight: 800; }
+
+    .who { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 18px 16px; }
+    .who .avatar { width: 52px; height: 52px; font-size: 20px; }
+    .who b { display: block; margin-bottom: 3px; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
+    .who > span:last-child { flex: 1; min-width: 0; }
+
+    #page-account .setting { min-height: 74px; padding: 4px 0; }
+    #sign-out { min-height: 56px; margin-top: auto; border-color: var(--edge); border-radius: 16px; background: var(--card); color: var(--danger); font-weight: 800; }
+    #page-account .card + #sign-out { margin-top: auto; }
+
+    .household-name, .member { display: flex; align-items: center; gap: 12px; min-height: 60px; }
+    .household-name b { flex: 1; min-width: 0; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
+    .household-name > span { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; opacity: .6; }
+    .member { min-height: 58px; border-top: 1px dashed var(--line); font-weight: 600; }
+    .member span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .member small { color: var(--muted); font-size: 13px; font-weight: 700; }
+    #page-household .card { padding-top: 6px; padding-bottom: 6px; }
+
+    /* Coming soon: visibly off, and nothing in it can be tapped */
+    #page-household .card.off { opacity: .55; }
+    .card.off .button:disabled { opacity: 1; }
+    #invite.card { padding: 16px; }
+    #invite p { color: var(--muted-2); font-size: 15px; }
+    #invite .code { display: grid; place-items: center; height: 64px; margin-top: 12px; border-radius: 16px; background: var(--tint); font-size: 30px; font-weight: 800; letter-spacing: 4px; }
+    #invite div:last-child { display: flex; gap: 10px; margin-top: 12px; }
+    #join.card { display: flex; gap: 10px; padding: 14px; }
+    #join .field { flex: 1; min-width: 0; }
+    #join .field::placeholder { color: var(--muted); opacity: 1; }
+    #join .button { width: auto; padding: 0 20px; border-color: transparent; background: var(--ink); color: #FFFFFF; font-weight: 800; }
+
+    /* ---- Sync status: under the app's name in the menu, and on Account ---- */
+
+    .sync-status { display: flex; align-items: center; gap: 6px; color: var(--muted-2); font-size: 13px; font-weight: 600; }
+    .sync-status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 999px; background: var(--idle); }
+    .sync-status[data-state="ok"] { color: var(--ok-text); }
+    .sync-status[data-state="ok"]::before { background: var(--ok); }
+    .sync-status[data-state="busy"] { color: var(--busy-text); }
+    .sync-status[data-state="busy"]::before { background: var(--accent); }
+    .sync-status[data-state="offline"] { color: var(--offline-text); }
+    .sync-status[data-state="offline"]::before { background: var(--offline); }
 
     /* ---- Side menu ---- */
 
@@ -492,8 +572,6 @@
     .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 22px; font-size: 18px; font-weight: 800; }
     .brand .tile { width: 46px; height: 46px; border-radius: 14px; background: var(--accent); color: var(--ink); }
     .brand .tile .icon { width: 26px; height: 26px; }
-    .brand small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
-    .brand small::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--grey); }
 
     #menu a { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 12px; border-radius: 14px; font-weight: 600; }
     #menu a .icon { width: 22px; height: 22px; }
@@ -637,27 +715,27 @@
       gap: 14px;
       width: 100%;
       padding: 16px;
-      border: 1.5px solid transparent;
+      border: 1.5px solid var(--line);
       border-radius: 18px;
       font-size: 17px;
       font-weight: 800;
       text-align: left;
     }
 
-    .choice + .choice { margin-top: 10px; border-color: var(--line); }
+    .choice + .choice { margin-top: 10px; }
     .choice .tile { width: 40px; height: 40px; color: var(--ink); }
     .choice .icon { width: 22px; height: 22px; }
     .choice small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
     .choice:disabled { opacity: .45; }
-    #clear-bought { background: var(--accent); }
-    #clear-bought .tile { background: rgba(255, 255, 255, .55); }
+    .choice.main { border-color: transparent; background: var(--accent); }
+    .choice.main .tile { background: rgba(255, 255, 255, .55); }
+    .choice.main small { color: inherit; font-weight: 500; }
     #clear-bought .icon { stroke-width: 2.4; }
-    #clear-bought small { color: inherit; font-weight: 500; }
     #cancel-finish { margin-top: 12px; }
 
     /* ---- Are you sure? ---- */
 
-    #ask {
+    #ask, #keep {
       width: calc(100% - 56px);
       max-width: 24rem;
       margin: auto;
@@ -666,9 +744,15 @@
       box-shadow: 0 12px 40px rgba(58, 46, 37, .3);
     }
 
-    #ask h2 { font-size: 21px; }
-    #ask p { margin-top: 8px; color: var(--muted-2); font-size: 15px; }
+    #ask h2, #keep h2 { font-size: 21px; }
+    #ask p, #keep p { margin-top: 8px; color: var(--muted-2); font-size: 15px; }
     #ask div { display: flex; gap: 10px; margin-top: 20px; }
+
+    #keep { width: calc(100% - 48px); }
+    #keep p { margin-bottom: 18px; }
+    #keep .choice small { color: var(--muted-2); }
+    #keep .choice.main small { color: inherit; }
+    #keep .link-button { margin-top: 8px; }
 
     @media (prefers-reduced-motion: no-preference) {
       .track div { transition: width .25s; }
@@ -715,17 +799,20 @@
     <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
     <symbol id="i-order" viewBox="0 0 24 24"><path d="M8 4v16M8 4 5 7M8 4l3 3M16 20V4M16 20l-3-3M16 20l3-3"/></symbol>
     <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15 15a5 5 0 0 1 6 5"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4Z"/><path d="M10 20v-6h4v6"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9Z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
     <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-8 8"/></symbol>
     <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
   </svg>
 
   <header>
-    <div class="title-bar">
+    <div class="title-bar" id="title-bar">
       <button class="icon-button" type="button" id="open-menu" aria-label="Menu">
         <svg class="icon big" aria-hidden="true"><use href="#i-menu"/></svg>
       </button>
-      <button class="icon-button" type="button" id="back" aria-label="Back to Settings" hidden>
+      <button class="icon-button" type="button" id="back" hidden>
         <svg class="icon big" aria-hidden="true"><use href="#i-back"/></svg>
       </button>
       <h1 id="page-title">Grocery list</h1>
@@ -783,23 +870,23 @@
     </div>
 
     <div id="page-settings" hidden>
-      <h2>Grocery list</h2>
+      <h2 class="section">Grocery list</h2>
       <div class="card">
-        <a class="setting" href="#reorder" id="open-reorder">
+        <a class="setting" href="#reorder">
           <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-order"/></svg></span>
           <span>Reorder categories <small>Change the order categories appear in</small></span>
           <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
         </a>
       </div>
-      <h2>Household</h2>
+      <h2 class="section">Household</h2>
       <div class="card">
-        <div class="setting off">
+        <a class="setting" href="#signin" id="open-account">
           <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg></span>
-          <span>Account and sharing <small>Sign in and invite your household</small></span>
-          <span class="pill">Coming soon</span>
-        </div>
+          <span>Account and sharing <small id="account-hint"></small></span>
+          <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
+        </a>
       </div>
-      <h2>About</h2>
+      <h2 class="section">About</h2>
       <div class="card">
         <p class="version">Version <b id="settings-version"></b></p>
       </div>
@@ -810,6 +897,89 @@
       <ol class="card" id="order-rows"></ol>
       <button class="button main large" type="button" id="reorder-done">Done</button>
       <button class="link-button" type="button" id="ask-reset">Reset to default order</button>
+    </div>
+
+    <div class="account-form" id="page-signin" hidden>
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-basket"/></svg></span>
+      <h1>Sign in</h1>
+      <p>Keep your list safe, use it on any phone and share it with your household.</p>
+      <form id="signin-form" novalidate>
+        <label class="label" for="signin-email">Email</label>
+        <input class="field" id="signin-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false">
+        <label class="label" for="signin-password">Password</label>
+        <input class="field" id="signin-password" type="password" autocomplete="current-password" aria-describedby="signin-error">
+        <p class="error" id="signin-error" role="alert" hidden></p>
+        <p class="forgot">Forgot password? <span class="pill">Coming soon</span></p>
+        <button class="button main large">Sign in</button>
+      </form>
+      <p class="or">or</p>
+      <button class="button large google" type="button" disabled>
+        <span class="letter" aria-hidden="true">G</span>Continue with Google <span class="pill">Coming soon</span>
+      </button>
+      <p class="switch">New here? <a href="#signup">Create an account</a></p>
+      <a class="not-now" href="#list">Not now, keep using it on this phone</a>
+    </div>
+
+    <div class="account-form" id="page-signup" hidden>
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-basket"/></svg></span>
+      <h1>Create account</h1>
+      <p>Back up your list and use it on any phone.</p>
+      <form id="signup-form" novalidate>
+        <label class="label" for="signup-email">Email</label>
+        <input class="field" id="signup-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false">
+        <label class="label" for="signup-password">Password</label>
+        <input class="field" id="signup-password" type="password" autocomplete="new-password" aria-describedby="signup-hint signup-error">
+        <p class="hint" id="signup-hint">At least 8 characters</p>
+        <p class="error" id="signup-error" role="alert" hidden></p>
+        <button class="button main large">Create account</button>
+      </form>
+      <p class="switch">Already have an account? <a href="#signin" id="back-to-signin">Sign in</a></p>
+    </div>
+
+    <div id="page-account" hidden>
+      <div class="card who">
+        <span class="avatar" id="account-letter" aria-hidden="true"></span>
+        <span><b id="account-email"></b><span class="sync-status"></span></span>
+      </div>
+      <h2 class="section">Household</h2>
+      <div class="card">
+        <a class="setting" href="#household">
+          <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>
+          <span><span id="account-household"></span> <small id="account-members"></small></span>
+          <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
+        </a>
+      </div>
+      <button class="button" type="button" id="sign-out">Sign out</button>
+    </div>
+
+    <!-- Rename, Invite and Join are for a later step: they only show what is coming -->
+    <div id="page-household" hidden>
+      <h2 class="section">Your household</h2>
+      <div class="card">
+        <div class="household-name">
+          <b id="household-name"></b>
+          <span>Rename <span class="pill">Coming soon</span></span>
+        </div>
+        <div class="member">
+          <span class="avatar" id="member-letter" aria-hidden="true"></span>
+          <span id="member-email"></span>
+          <small>You</small>
+        </div>
+      </div>
+      <h2 class="section">Invite someone <span class="pill">Coming soon</span></h2>
+      <div class="card off" id="invite">
+        <p>Anyone with this code can join and sees the same list.</p>
+        <div class="code" aria-hidden="true">••• •••</div>
+        <div>
+          <button class="button main" type="button" disabled>Share code</button>
+          <button class="button" type="button" disabled>Copy</button>
+        </div>
+      </div>
+      <h2 class="section">Join another household <span class="pill">Coming soon</span></h2>
+      <div class="card off" id="join">
+        <input class="field" placeholder="Enter invite code" aria-label="Invite code" disabled>
+        <button class="button" type="button" disabled>Join</button>
+      </div>
     </div>
   </main>
 
@@ -837,7 +1007,7 @@
   <dialog id="menu" aria-label="Main menu">
     <div class="brand">
       <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-basket"/></svg></span>
-      <span>Grocery Tracker <small>Saved on this phone</small></span>
+      <span>Grocery Tracker <small class="sync-status">Saved on this phone</small></span>
     </div>
     <nav>
       <a href="#list"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span>Grocery list</span></a>
@@ -914,7 +1084,7 @@
   <dialog class="sheet" id="finish-sheet" aria-labelledby="finish-title">
     <h2 id="finish-title" tabindex="-1" autofocus>Finish shopping</h2>
     <p id="finish-text"></p>
-    <button class="choice" type="button" id="clear-bought">
+    <button class="choice main" type="button" id="clear-bought">
       <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
       <span><span id="clear-bought-label"></span> <small>Unticked items stay in the Basket</small></span>
     </button>
@@ -934,10 +1104,26 @@
     </div>
   </dialog>
 
+  <dialog id="keep" role="alertdialog" aria-labelledby="keep-title" aria-describedby="keep-text">
+    <h2 id="keep-title" tabindex="-1" autofocus>Which list do you want to keep?</h2>
+    <p id="keep-text">This phone and your account both have a list. Select one to keep.</p>
+    <button class="choice" type="button" id="keep-account">
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg></span>
+      <span>Your account's list <small id="keep-account-count"></small></span>
+    </button>
+    <button class="choice" type="button" id="keep-phone">
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>
+      <span>This phone's list <small id="keep-phone-count"></small></span>
+    </button>
+    <button class="link-button" type="button" data-close>Cancel</button>
+  </dialog>
+
   <script src="config.js"></script>
+  <!-- Supabase's own code, only for syncing. "defer": the list never waits for it. -->
+  <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v11';
+    const APP_VERSION = 'v12';
 
     const $ = id => document.getElementById(id);
 
@@ -1003,7 +1189,7 @@
     const STORAGE_KEY = 'groceryTracker:v1';
     const MAX_COUNT = 99;
 
-    let data; // { household_id, category_order, items }, filled in by start()
+    let data; // { household_id, category_order, category_order_updated_at, items }, filled in by start()
 
     // crypto.randomUUID() is missing on older iPhones and on plain http, so build the id ourselves
     function newId() {
@@ -1028,11 +1214,18 @@
     }
 
     // Older or damaged data may miss or repeat a category, which would hide its items or show them twice
+    const completeOrder = order => [...new Set([...(order || []), ...DEFAULT_ORDER])];
+
     function readData(text) {
       const read = JSON.parse(text);
-      read.category_order = [...new Set([...(read.category_order || []), ...DEFAULT_ORDER])];
+      read.category_order = completeOrder(read.category_order);
       return read;
     }
+
+    // When phones sync, the newest change wins. So a change never gets an older date than what it
+    // replaces, even if this phone's clock runs behind.
+    const dateAfter = previous => new Date(Math.max(Date.now(), (Date.parse(previous) || 0) + 1)).toISOString();
+    const isNewer = (date, than) => Date.parse(date) > (Date.parse(than) || 0);
 
     function showProblem(text) {
       $('problem').textContent = text;
@@ -1067,13 +1260,16 @@
     // Every change to an item goes through here, so it is always dated, saved and shown.
     // Takes a list of { id, changes } and saves once, so a big clear can't be half saved.
     function changeItems(list) {
-      const updated_at = new Date().toISOString();
       const changed = list.filter(({ id, changes }) => {
         const item = itemById(id);
         return Object.keys(changes).some(key => item[key] !== changes[key]);
       });
       if (!changed.length) return;
-      changed.forEach(({ id, changes }) => Object.assign(itemById(id), changes, { updated_at }));
+      changed.forEach(({ id, changes }) => {
+        const item = itemById(id);
+        Object.assign(item, changes, { updated_at: dateAfter(item.updated_at) });
+      });
+      markChanged(changed.map(({ id }) => id));
       save();
       changed.forEach(({ id }) => showItem(itemById(id)));
       showTotals();
@@ -1147,7 +1343,7 @@
 
       function show(name, newQty) {
         qty = newQty;
-        count.value = qty;
+        count.value = count.defaultValue = qty; // defaultValue: see halfTyped()
         minus.disabled = qty === 0;
         plus.disabled = qty === MAX_COUNT;
         minus.setAttribute('aria-label', `One less: ${name}`);
@@ -1377,14 +1573,40 @@
 
     // After a tick, the row stays put for a moment before it moves to the end of its category.
     // Without this, a second quick tap would land on whichever item slid into its place.
+    // Changes from other phones wait for the same quiet moment.
     const SETTLE_MS = 700;
     let settleTimer = null;
     let needsSettling = false;
+    const fromOthers = new Set(); // ids of items changed by another phone, not on the screen yet
 
     function settleSoon() {
       needsSettling = true;
       clearTimeout(settleTimer);
-      settleTimer = setTimeout(() => { needsSettling = false; layout(); }, SETTLE_MS);
+      settleTimer = setTimeout(() => {
+        if (halfTyped()) return settleSoon(); // redrawing would wipe the number being typed
+        needsSettling = false;
+        if (fromOthers.size) showOthersChanges();
+        else layout();
+      }, SETTLE_MS);
+    }
+
+    function halfTyped() {
+      const field = document.activeElement;
+      return field.matches('.count') && field.value !== field.defaultValue;
+    }
+
+    // Other people's changes can add or remove rows above what you are looking at.
+    // The page scrolls along, so what is at the top of your screen stays there.
+    function showOthersChanges() {
+      const changed = new Set([...fromOthers].map(id => rows[ui.tab].get(id)?.row));
+      const inView = part => part.offsetParent && !changed.has(part)
+        && part.getBoundingClientRect().bottom > header.offsetHeight;
+      const place = window.scrollY > 0 && [...document.querySelectorAll('.card-toggle, .row')].find(inView);
+      const topBefore = place && place.getBoundingClientRect().top;
+      fromOthers.clear();
+      layout();
+      if (currentPage() === 'reorder') showOrder();
+      if (place && place.offsetParent) window.scrollBy(0, place.getBoundingClientRect().top - topBefore);
     }
 
     // Nothing moves while a finger is on the screen
@@ -1481,7 +1703,7 @@
     /* ---------- Edit sheet ---------- */
 
     let editingId = null;
-    let draft = null; // { category_id, qty, shownNote }: nothing is stored until Save
+    let draft = null; // { category_id, qty, before }: nothing is stored until Save
 
     const editStepper = makeStepper(qty => { draft.qty = qty; showDraft(); });
     $('edit-count').append(editStepper.box);
@@ -1498,7 +1720,8 @@
       $('edit-name').value = item.name;
       // Older notes can have line breaks, which this one-line box would glue together
       $('edit-note').value = (item.note || '').replace(/\s*\n\s*/g, ' ');
-      draft = { category_id: item.category_id, qty: item.qty, shownNote: $('edit-note').value };
+      const { name, category_id, qty } = item;
+      draft = { category_id, qty, before: { name, category_id, qty, note: $('edit-note').value } };
       checkName();
       showClearNote();
       showDraft();
@@ -1538,13 +1761,15 @@
     $('edit-form').onsubmit = event => {
       event.preventDefault();
       if (!checkName()) return; // another tab may have added this name meanwhile
-      const changes = {
-        name: $('edit-name').value.trim(),
-        category_id: draft.category_id,
-        ...countChanges(draft.qty)
-      };
-      // Only a note that was really edited is stored, so longer notes from before v10 stay whole
-      if ($('edit-note').value !== draft.shownNote) changes.note = $('edit-note').value.trim() || null;
+      // Only what was really edited is stored. So longer notes from before v10 stay whole, and a count
+      // that someone else changed while this sheet was open isn't put back.
+      const { before } = draft;
+      const name = $('edit-name').value.trim();
+      const changes = {};
+      if (name !== before.name) changes.name = name;
+      if (draft.category_id !== before.category_id) changes.category_id = draft.category_id;
+      if (draft.qty !== before.qty) Object.assign(changes, countChanges(draft.qty));
+      if ($('edit-note').value !== before.note) changes.note = $('edit-note').value.trim() || null;
       changeItem(editingId, changes);
       $('sheet').close();
       layout();
@@ -1711,6 +1936,7 @@
       }
       const item = newItem(data.household_id, categoryId, name, 0, new Date().toISOString());
       data.items.push(item);
+      markChanged([item.id]);
       save();
       $('picker').close();
       layout();
@@ -1814,6 +2040,8 @@
 
     function saveOrder(order) {
       data.category_order = order;
+      data.category_order_updated_at = dateAfter(data.category_order_updated_at);
+      markChanged([], { order: true });
       save();
       showOrder();
       layout();
@@ -1845,22 +2073,18 @@
       }
     });
 
-    // Done and the back arrow go to Settings. If this page was opened some other way (e.g. after a
-    // reload), "back" could leave the app, so Settings takes this page's place instead.
-    let cameFromSettings = false;
-    $('open-reorder').onclick = () => { cameFromSettings = true; };
-    $('reorder-done').onclick = $('back').onclick = () => {
-      if (cameFromSettings) history.back();
-      else location.replace('#settings');
-      cameFromSettings = false;
-    };
-
     /* ---------- Tabs, menu and pages ---------- */
 
     const PAGES = {
       list: 'Grocery list', receipts: 'Receipts', analytics: 'Analytics',
-      settings: 'Settings', reorder: 'Reorder categories'
+      settings: 'Settings', reorder: 'Reorder categories',
+      signin: 'Sign in', signup: 'Create account', account: 'Account', household: 'Household'
     };
+
+    // These have a back arrow instead of the menu button. It goes to the page named here.
+    const PARENTS = { reorder: 'settings', signin: 'settings', signup: 'signin', account: 'settings', household: 'account' };
+    const SIGNED_OUT_PAGES = ['signin', 'signup'];
+    const SIGNED_IN_PAGES = ['account', 'household'];
 
     const SOON = {
       receipts: 'Photograph your supermarket receipts and see where your money goes.',
@@ -1872,19 +2096,50 @@
       return Object.keys(PAGES).includes(hash) ? hash : 'list';
     }
 
+    function goTo(page) {
+      if (page === currentPage()) showPage();
+      else location.replace(`#${page}`);
+    }
+
+    // If a page was opened some other way than from its parent (e.g. after a reload), "back" could
+    // leave the app, so the parent takes this page's place instead.
+    const openedFromParent = new Set();
+
+    document.addEventListener('click', event => {
+      const link = event.target.closest('a[href^="#"]');
+      const page = link && link.hash.slice(1);
+      if (page && PARENTS[page] === currentPage()) openedFromParent.add(page);
+    });
+
+    function goBack() {
+      const page = currentPage();
+      if (openedFromParent.delete(page)) history.back();
+      else location.replace(`#${PARENTS[page]}`);
+    }
+
+    $('back').onclick = $('reorder-done').onclick = goBack;
+    $('back-to-signin').onclick = event => { event.preventDefault(); goBack(); };
+
     // The page is kept in the address (#receipts), so the phone's back button works
     function showPage() {
       const page = currentPage();
+      if ((signedIn() ? SIGNED_OUT_PAGES : SIGNED_IN_PAGES).includes(page)) return goTo(signedIn() ? 'account' : 'signin');
+      const parent = PARENTS[page];
       const tab = page === 'list' && data ? ui.tab : null;
       $('page-title').textContent = tab === 'basket' ? 'Basket' : PAGES[page];
       $('page-title').classList.toggle('long', page === 'reorder');
-      $('open-menu').hidden = page === 'reorder';
-      $('back').hidden = page !== 'reorder';
+      $('page-title').hidden = SIGNED_OUT_PAGES.includes(page); // they show their own, bigger title
+      $('title-bar').classList.toggle('arrow-only', SIGNED_OUT_PAGES.includes(page));
+      $('open-menu').hidden = !!parent;
+      $('back').hidden = !parent;
+      if (parent) $('back').setAttribute('aria-label', `Back to ${PAGES[parent]}`);
       $('page-list').hidden = $('search-bar').hidden = tab !== 'list';
       $('page-basket').hidden = tab !== 'basket';
       $('tabs').hidden = !tab;
       $('page-settings').hidden = page !== 'settings';
       $('page-reorder').hidden = page !== 'reorder' || !data;
+      for (const name of [...SIGNED_OUT_PAGES, ...SIGNED_IN_PAGES]) $(`page-${name}`).hidden = page !== name;
+      showAccount();
       $('page-soon').hidden = !SOON[page];
       if (SOON[page]) {
         $('soon-icon').setAttribute('href', `#i-${page}`);
@@ -1898,7 +2153,7 @@
         if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
       });
-      const menuPage = page === 'reorder' ? 'settings' : page;
+      const menuPage = parent ? 'settings' : page;
       document.querySelectorAll('#menu a').forEach(link => {
         if (link.hash === `#${menuPage}`) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
@@ -1945,6 +2200,571 @@
       dialog.addEventListener('click', event => { if (startedOutside && isOutside(event)) dialog.close(); });
     }
 
+    /* ---------- Sync: this phone and the cloud ---------- */
+
+    // Only when signed in. The screens always read from this phone, so the list works the same without
+    // internet. This part keeps the phone and the cloud equal in the background. When the same item was
+    // changed on two phones, the newest updated_at wins (the database follows the same rule).
+
+    const SYNC_KEY = 'groceryTracker:sync';
+    const SIGN_IN_KEY = 'groceryTracker:auth'; // written by the Supabase library, which also renews it
+    const SEND_AFTER_MS = 1000;
+    const RETRY_MS = [5000, 30000, 120000];
+    const REQUEST_MS = 20000;
+    const OVERLAP_MS = 10000;
+    const SEND_AT_ONCE = 200;
+    const FETCH_AT_ONCE = 1000;
+
+    // null while nobody is signed in, or { householdId, changed: [ids of items not sent yet],
+    // categoryOrderChanged, lastPulledAt, lastSyncedAt, email, householdName, members, signedOut }
+    let sync = null;
+    let cloud = null; // the Supabase client: made when first needed, so signed out nothing contacts it
+    let channel = null; // the live updates
+    let running = null; // the sync that is busy right now
+    let syncTimer = null;
+    let failures = 0;
+    let unreachable = false;
+
+    const signedIn = () => !!(data && sync && !sync.signedOut);
+    const unsent = () => sync.changed.length > 0 || sync.categoryOrderChanged;
+
+    function readSync() {
+      try {
+        sync = JSON.parse(localStorage.getItem(SYNC_KEY));
+      } catch { sync = null; }
+      if (sync && sync.householdId !== data.household_id) sync = null; // belongs to another list
+    }
+
+    function saveSync() {
+      try {
+        localStorage.setItem(SYNC_KEY, JSON.stringify(sync));
+      } catch (err) {
+        console.error(err); // save() tells the user: a full storage stops that one too
+      }
+    }
+
+    // Every change made on this phone is noted here, so it's sent even if the app closes first
+    function markChanged(ids, { order = false } = {}) {
+      if (!sync) return;
+      sync.changed = [...new Set([...sync.changed, ...ids])];
+      if (order) sync.categoryOrderChanged = true;
+      saveSync();
+      syncSoon(SEND_AFTER_MS);
+      showSyncStatus();
+    }
+
+    function syncStatus() {
+      if (!signedIn()) return ['idle', 'Saved on this phone'];
+      const offline = ['offline', 'Offline · will sync when back online'];
+      if (!navigator.onLine) return offline;
+      if (running) return ['busy', 'Syncing…'];
+      if (unreachable) return offline;
+      if (unsent() || !sync.lastSyncedAt) return ['busy', 'Syncing…'];
+      const minutes = Math.floor((Date.now() - Date.parse(sync.lastSyncedAt)) / 60000);
+      return ['ok', minutes < 1 ? 'Synced just now' : `Synced ${minutes} min ago`];
+    }
+
+    function showSyncStatus() {
+      const [state, text] = syncStatus();
+      document.querySelectorAll('.sync-status').forEach(line => {
+        line.dataset.state = state;
+        line.textContent = text;
+      });
+    }
+
+    /* ---- Talking to Supabase ---- */
+
+    function connect() {
+      if (cloud) return;
+      if (!window.supabase) throw Object.assign(new Error('vendor/supabase.js is missing'), { offline: true });
+      cloud = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: SIGN_IN_KEY },
+        global: { fetch: fetchWithLimit }
+      });
+      // A pause first: the library doesn't want to be called from inside this event
+      cloud.auth.onAuthStateChange(() => { setTimeout(checkSignIn, 0); });
+    }
+
+    // With a weak signal, a request can hang for minutes. Give up in time, and try again later.
+    function fetchWithLimit(url, options) {
+      const limit = new AbortController();
+      setTimeout(() => limit.abort(), REQUEST_MS);
+      return fetch(url, { ...options, signal: limit.signal });
+    }
+
+    // Supabase hands back errors instead of throwing them. Status 0 means that the request didn't arrive.
+    async function answer(request) {
+      const { data: result, error, status } = await request;
+      if (error) throw Object.assign(new Error(error.message), { offline: !status || status >= 500 });
+      return result;
+    }
+
+    async function fetchItems(householdId, since = null) {
+      const found = [];
+      let page;
+      do {
+        let request = cloud.from('items').select('*').eq('household_id', householdId);
+        if (since) request = request.gt('server_updated_at', since);
+        page = await answer(request.order('server_updated_at').order('id')
+          .range(found.length, found.length + FETCH_AT_ONCE - 1));
+        found.push(...page);
+      } while (page.length === FETCH_AT_ONCE);
+      return found;
+    }
+
+    const fetchHousehold = householdId => answer(cloud.from('households')
+      .select('name, category_order, category_order_updated_at, household_members(user_id)')
+      .eq('id', householdId).maybeSingle());
+
+    const lastReceived = items => items.length ? items[items.length - 1].server_updated_at : null;
+
+    // Same shape and same date format as the items made on this phone
+    function fromCloud({ id, household_id, category_id, name, qty, is_done, note, photo_path, updated_at, deleted_at }) {
+      const date = text => text && new Date(text).toISOString();
+      return {
+        id, household_id, category_id, name, qty, is_done, note, photo_path,
+        updated_at: date(updated_at), deleted_at: date(deleted_at)
+      };
+    }
+
+    /* ---- Sending and fetching ---- */
+
+    function syncSoon(wait) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(syncNow, wait);
+    }
+
+    function syncNow() {
+      clearTimeout(syncTimer);
+      if (running) syncSoon(SEND_AFTER_MS); // something may have changed after this one started
+      else if (signedIn() && cloud && navigator.onLine) {
+        running = syncOnce().finally(() => { running = null; showSyncStatus(); });
+      }
+      showSyncStatus();
+      return running;
+    }
+
+    async function syncOnce() {
+      const mine = sync; // signing out (or in) while we wait for an answer replaces this
+      try {
+        await sendChanges(mine);
+        await fetchChanges(mine);
+        if (sync !== mine) return;
+        failures = 0;
+        unreachable = false;
+        mine.lastSyncedAt = new Date().toISOString();
+        saveSync();
+      } catch (err) {
+        if (sync !== mine) return;
+        console.warn('Sync failed, trying again later:', err.message);
+        unreachable = !!err.offline;
+        syncSoon(RETRY_MS[Math.min(failures++, RETRY_MS.length - 1)]);
+      }
+    }
+
+    async function sendChanges(mine) {
+      const ids = [...mine.changed];
+      for (let i = 0; i < ids.length && sync === mine; i += SEND_AT_ONCE) {
+        const items = ids.slice(i, i + SEND_AT_ONCE).map(itemById).filter(Boolean);
+        const sent = new Map(items.map(item => [item.id, item.updated_at]));
+        if (items.length) await answer(cloud.rpc('sync_items', { p_items: items }));
+        if (sync !== mine) return;
+        // An item that was changed again in the meantime stays on the list
+        mine.changed = mine.changed.filter(id => itemById(id) && itemById(id).updated_at !== sent.get(id));
+        saveSync();
+      }
+      if (sync !== mine || !mine.categoryOrderChanged) return;
+      const date = data.category_order_updated_at;
+      await answer(cloud.rpc('set_category_order', {
+        p_household: mine.householdId, p_order: data.category_order, p_updated_at: date
+      }));
+      if (sync !== mine || data.category_order_updated_at !== date) return;
+      mine.categoryOrderChanged = false;
+      saveSync();
+    }
+
+    async function fetchChanges(mine) {
+      if (sync !== mine) return;
+      // Look a little further back: a slow send can arrive with a slightly older date than we've already seen.
+      // Seeing an item twice does no harm.
+      const since = mine.lastPulledAt && new Date(Date.parse(mine.lastPulledAt) - OVERLAP_MS).toISOString();
+      const [items, household] = await Promise.all([fetchItems(mine.householdId, since), fetchHousehold(mine.householdId)]);
+      if (sync !== mine) return;
+      takeItems(items);
+      if (household) takeHousehold(household);
+      mine.lastPulledAt = lastReceived(items) || mine.lastPulledAt; // last, so a crash only means fetching again
+      saveSync();
+    }
+
+    // Takes over what is new here, or newer than what this phone has
+    function takeItems(fetched) {
+      const newer = fetched.map(fromCloud).filter(item => {
+        const mine = itemById(item.id);
+        return !mine || isNewer(item.updated_at, mine.updated_at);
+      });
+      if (!newer.length) return;
+      for (const item of newer) {
+        const mine = itemById(item.id);
+        if (mine) Object.assign(mine, item);
+        else data.items.push(item);
+        fromOthers.add(item.id);
+      }
+      save();
+      settleSoon();
+    }
+
+    function takeHousehold({ name, category_order, category_order_updated_at, household_members }) {
+      sync.householdName = name;
+      if (household_members) sync.members = household_members.length; // live updates don't include them
+      if (isNewer(category_order_updated_at, data.category_order_updated_at)) {
+        data.category_order = completeOrder(category_order);
+        data.category_order_updated_at = new Date(category_order_updated_at).toISOString();
+        save();
+        fromOthers.add('category order');
+        settleSoon();
+      }
+      saveSync();
+      showAccount();
+    }
+
+    /* ---- Live updates ---- */
+
+    async function listen() {
+      if (channel) return;
+      const mine = sync;
+      const take = takeRow => ({ new: row }) => {
+        if (sync !== mine || !row || !row.id) return;
+        takeRow(row);
+        if (!unsent()) sync.lastSyncedAt = new Date().toISOString();
+        saveSync();
+        showSyncStatus();
+      };
+      const table = name => ({ event: '*', schema: 'public', table: name });
+      // A new name each time: the library would hand back an old channel that is still closing
+      const made = channel = cloud.channel(`household-${Date.now()}`)
+        .on('postgres_changes', { ...table('items'), filter: `household_id=eq.${mine.householdId}` }, take(row => takeItems([row])))
+        .on('postgres_changes', { ...table('households'), filter: `id=eq.${mine.householdId}` }, take(takeHousehold));
+      await cloud.realtime.setAuth(); // without this, it can open before it knows who is signed in, and stay silent
+      if (channel !== made) return;
+      made.subscribe(status => {
+        if (channel !== made) return;
+        // Also after every reconnect: fetch what we missed in between
+        if (status === 'SUBSCRIBED') syncSoon(0);
+        if (status === 'CLOSED') channel = null; // startSync() opens a new one
+      });
+    }
+
+    // When the app opens, comes back to the screen, or gets its connection back
+    function startSync() {
+      if (!signedIn()) return null;
+      try {
+        connect();
+        listen().catch(err => console.warn('No live updates:', err.message));
+      } catch (err) {
+        console.error(err);
+        unreachable = true;
+      }
+      return syncNow();
+    }
+
+    function stopSync() {
+      clearTimeout(syncTimer);
+      failures = 0;
+      unreachable = false;
+      channel = null;
+      if (cloud) cloud.removeAllChannels();
+    }
+
+    // The library throws the sign-in away when it no longer works, e.g. after a password change.
+    // The list stays here, and what isn't sent yet is kept for the next sign-in.
+    function checkSignIn() {
+      if (!signedIn() || localStorage.getItem(SIGN_IN_KEY)) return;
+      sync.signedOut = true;
+      saveSync();
+      stopSync();
+      if (SIGNED_IN_PAGES.includes(currentPage())) showPage();
+      showAccount();
+      showToast('You were signed out. Sign in again to keep syncing.');
+    }
+
+    function followOtherTab() {
+      const before = signedIn();
+      const mine = sync;
+      readSync();
+      if (mine && sync) sync = Object.assign(mine, sync); // a sync that is busy keeps working with it
+      if (before && !signedIn()) stopSync();
+      if (!before) startSync();
+      if (before !== signedIn()) showPage();
+      else showAccount();
+    }
+
+    window.addEventListener('online', startSync);
+    window.addEventListener('offline', showSyncStatus);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') startSync();
+      else if (signedIn() && unsent()) syncNow(); // the phone may be put away before the second is over
+    });
+    setInterval(showSyncStatus, 30000); // "Synced 3 min ago"
+
+    window.addEventListener('DOMContentLoaded', () => { // by now, vendor/supabase.js has been read
+      if (signedIn()) startSync();
+      else localStorage.removeItem(SIGN_IN_KEY); // from a sign-in that was never finished
+    });
+
+    /* ---------- Account: sign in, create account, sign out ---------- */
+
+    function showAccount() {
+      showSyncStatus();
+      const isIn = signedIn();
+      $('open-account').setAttribute('href', isIn ? '#account' : '#signin');
+      $('account-hint').textContent = isIn ? sync.email : 'Sign in to back up and sync your list';
+      if (!isIn) return;
+      const letter = [...sync.email][0].toUpperCase();
+      $('account-letter').textContent = $('member-letter').textContent = letter;
+      $('account-email').textContent = $('member-email').textContent = sync.email;
+      $('account-household').textContent = $('household-name').textContent = sync.householdName;
+      $('account-members').textContent = `${sync.members} ${sync.members === 1 ? 'member' : 'members'}`;
+    }
+
+    const NO_CONNECTION = "Can't reach the server. Check your connection.";
+    const EMAIL_TAKEN = 'This email already has an account. Sign in instead.';
+    const ACCOUNT_ERRORS = { // Supabase's error codes: our text, and the field it is about
+      invalid_credentials: ['Wrong email or password.', 'password'],
+      user_already_exists: [EMAIL_TAKEN, 'email'],
+      email_exists: [EMAIL_TAKEN, 'email'],
+      email_address_invalid: ['Please check your email address.', 'email'],
+      validation_failed: ['Please check your email address.', 'email'],
+      weak_password: ['Please choose a stronger password.', 'password'],
+      over_request_rate_limit: ['Too many tries. Please wait a few minutes.']
+    };
+
+    function accountError(err) {
+      if (ACCOUNT_ERRORS[err.code]) return ACCOUNT_ERRORS[err.code];
+      if (err.offline || err.name === 'AuthRetryableFetchError' || !navigator.onLine) return [NO_CONNECTION];
+      console.error(err);
+      return ['Something went wrong. Please try again.'];
+    }
+
+    function setUpForm(name, busyText, check, send) {
+      const form = $(`${name}-form`);
+      const fields = { email: $(`${name}-email`), password: $(`${name}-password`) };
+      const button = form.querySelector('.button');
+      const buttonText = button.textContent;
+
+      function showError(text = '', about = null) {
+        $(`${name}-error`).textContent = text;
+        $(`${name}-error`).hidden = !text;
+        if (name === 'signup') $('signup-hint').hidden = !!text;
+        for (const key in fields) fields[key].setAttribute('aria-invalid', key === about);
+      }
+
+      form.oninput = () => showError();
+      form.onsubmit = async event => {
+        event.preventDefault();
+        if (button.disabled) return;
+        const email = fields.email.value.trim();
+        const password = fields.password.value;
+        const problem = check(email, password);
+        if (problem) return showError(...problem);
+
+        showError();
+        button.disabled = true;
+        button.textContent = busyText;
+        try {
+          if (!SUPABASE_KEY.startsWith('sb_publishable_')) throw new Error('The publishable key is missing in config.js');
+          connect();
+          const { data: result, error } = await send({ email, password });
+          if (error) throw error;
+          if (!result.session) throw new Error('No session: is "Confirm email" switched on in Supabase?');
+          if (await joinHousehold(result.user)) form.reset();
+          else forgetSignIn();
+        } catch (err) {
+          if (!signedIn()) forgetSignIn(); // half signed in is worse than not signed in
+          showError(...accountError(err));
+        } finally {
+          button.disabled = false;
+          button.textContent = buttonText;
+        }
+      };
+    }
+
+    setUpForm('signin', 'Signing in…',
+      (email, password) => email && password ? null : ['Please type your email and password.'],
+      details => cloud.auth.signInWithPassword(details));
+
+    setUpForm('signup', 'Creating account…',
+      (email, password) => !email ? ['Please type your email.', 'email']
+        : password.length < 8 ? ['Use at least 8 characters', 'password'] : null,
+      details => cloud.auth.signUp(details));
+
+    // 'local': only this phone. Without it, Supabase signs out every phone of this account.
+    function forgetSignIn() {
+      if (cloud) cloud.auth.signOut({ scope: 'local' }).catch(err => console.warn(err));
+    }
+
+    /* ---- First sign-in: which list to keep ---- */
+
+    // Exactly the starter list, so there is nothing of the user's own in it to lose
+    function isUntouched() {
+      const line = (category_id, name) => `${category_id} ${name}`;
+      const starter = Object.entries(STARTER_ITEMS).flatMap(([id, names]) => names.map(name => line(id, name)));
+      const mine = data.items.map(item => line(item.category_id, item.name));
+      return mine.sort().join('\n') === starter.sort().join('\n')
+        && data.items.every(item => !item.qty && !item.is_done && !item.note && !item.deleted_at)
+        && data.category_order.join() === DEFAULT_ORDER.join();
+    }
+
+    // Resolves to 'account', 'phone', or '' for Cancel
+    function askWhichList(inAccount, onPhone) {
+      const text = count => `${count} ${count === 1 ? 'item' : 'items'} in the Basket and List`;
+      $('keep-account-count').textContent = text(inAccount);
+      $('keep-phone-count').textContent = text(onPhone);
+      $('keep-account').classList.toggle('main', inAccount >= onPhone);
+      $('keep-phone').classList.toggle('main', onPhone > inAccount);
+      return new Promise(resolve => {
+        $('keep').returnValue = '';
+        $('keep').onclose = () => resolve($('keep').returnValue);
+        $('keep').showModal();
+        ignoreDoubleTap();
+      });
+    }
+
+    $('keep-account').onclick = () => $('keep').close('account');
+    $('keep-phone').onclick = () => $('keep').close('phone');
+
+    // From here on, this phone's list is the list of that household
+    function linkTo(householdId, user, { changed = [], categoryOrderChanged = false, lastPulledAt = null }) {
+      data.household_id = householdId;
+      data.items.forEach(item => { item.household_id = householdId; });
+      sync = {
+        householdId, changed, categoryOrderChanged, lastPulledAt, lastSyncedAt: null,
+        email: user.email, householdName: 'Our home', members: 1, signedOut: false
+      };
+      save(); // before saveSync(), because another open tab checks that the two belong together
+      saveSync();
+    }
+
+    // Returns false if the user chose Cancel
+    async function joinHousehold(user) {
+      const [membership] = await answer(cloud.from('household_members').select('household_id')
+        .eq('user_id', user.id).order('joined_at').limit(1));
+      if (!membership) return createHousehold(user);
+
+      const id = membership.household_id;
+      const [items, household] = await Promise.all([fetchItems(id), fetchHousehold(id)]);
+      if (!household) throw new Error('The household is missing');
+      const inAccount = items.filter(item => !item.deleted_at);
+      const lastPulledAt = lastReceived(items);
+
+      if (data.household_id === id) {
+        // It is the same list already. So nothing is replaced: what wasn't sent yet is sent, the newest wins.
+        linkTo(id, user, {
+          changed: sync ? sync.changed : data.items.map(item => item.id),
+          categoryOrderChanged: sync ? sync.categoryOrderChanged : !!data.category_order_updated_at,
+          lastPulledAt
+        });
+        takeItems(items);
+        return finishSignIn(household, 'account');
+      }
+
+      const keep = isUntouched() ? 'untouched' : await askWhichList(inAccount.length, liveItems().length);
+      if (!keep) return false;
+
+      if (keep === 'phone') {
+        useNewIdsIfSentBefore();
+        const mine = data.items.map(item => item.id);
+        // The account's items are deleted by an ordinary sync, so that can't stop halfway either
+        const deleted = inAccount.map(item => {
+          const now = dateAfter(item.updated_at);
+          return { ...fromCloud(item), updated_at: now, deleted_at: now };
+        });
+        data.items.push(...deleted);
+        data.category_order_updated_at = dateAfter(household.category_order_updated_at);
+        linkTo(id, user, { changed: [...deleted.map(item => item.id), ...mine], categoryOrderChanged: true, lastPulledAt });
+      } else {
+        data = {
+          household_id: id,
+          category_order: completeOrder(household.category_order),
+          category_order_updated_at: new Date(household.category_order_updated_at).toISOString(),
+          items: items.map(fromCloud)
+        };
+        linkTo(id, user, { lastPulledAt });
+      }
+      return finishSignIn(household, keep === 'untouched' ? 'account' : 'list');
+    }
+
+    async function createHousehold(user) {
+      const id = sync ? newId() : data.household_id;
+      await answer(cloud.rpc('create_household', { p_id: id, p_name: 'Our home', p_category_order: data.category_order }));
+      useNewIdsIfSentBefore();
+      linkTo(id, user, { changed: data.items.map(item => item.id) });
+      return finishSignIn(null, 'account', 'Your list is backed up');
+    }
+
+    // This list was synced with another account, so the cloud already has these ids, in a household that
+    // this account can't change. Under new ids they can be uploaded again.
+    function useNewIdsIfSentBefore() {
+      if (sync) data.items.forEach(item => { item.id = newId(); });
+    }
+
+    function finishSignIn(household, page, message = '') {
+      if (household) takeHousehold(household);
+      forgetScreen();
+      if (page === 'list') {
+        ui.tab = 'list';
+        saveUi();
+      }
+      if (openedFromParent.delete('signin') && currentPage() === 'signin') openedFromParent.add('account');
+      if (page === 'list' || SIGNED_OUT_PAGES.includes(currentPage())) goTo(page);
+      else showPage(); // they already went somewhere else while we were busy
+      const firstSync = startSync();
+      if (message && firstSync) firstSync.then(() => { if (signedIn() && sync.lastSyncedAt) showToast(message); });
+      return true;
+    }
+
+    // After the whole list was replaced: nothing on the screen may still point to the old one
+    function forgetScreen() {
+      $('picker').onclose = $('ask').onclose = null;
+      document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+      hideToast();
+      $('search').value = '';
+      Object.values(rows).forEach(inPlace => inPlace.clear());
+      TABS.forEach(tab => { tabScroll[tab] = 0; });
+      layout();
+    }
+
+    /* ---- Sign out ---- */
+
+    $('sign-out').onclick = () => ask({
+      title: 'Sign out?',
+      text: 'Your list is removed from this phone. It stays in your account and you will see it once you sign in again.',
+      action: 'Sign out',
+      danger: true,
+      yes: signOut
+    });
+
+    async function signOut() {
+      $('sign-out').disabled = true;
+      // One last sync. It must get through, because after this the only copy is the one in the cloud.
+      await running;
+      await syncNow();
+      $('sign-out').disabled = false;
+      if (!signedIn()) return;
+      if (!navigator.onLine || unreachable) return showToast('Connect to the internet to sign out safely');
+      if (unsent()) return showToast("Your last changes aren't sent yet. Please try again.");
+
+      stopSync();
+      sync = null;
+      localStorage.removeItem(SYNC_KEY);
+      localStorage.removeItem(STORAGE_KEY);
+      data = newHousehold();
+      save();
+      forgetSignIn();
+      forgetScreen();
+      if (openedFromParent.delete('account')) openedFromParent.add('signin');
+      goTo('signin');
+    }
+
     /* ---------- Start ---------- */
 
     function start() {
@@ -1952,6 +2772,7 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         data = saved ? readData(saved) : newHousehold();
         if (!saved) save();
+        readSync();
         layout();
       } catch (err) {
         // Stop here rather than overwrite a list that might still be rescued
@@ -1964,6 +2785,7 @@
 
     // Keeps two open tabs in step, so one doesn't overwrite the other's changes
     window.addEventListener('storage', event => {
+      if (event.key === SYNC_KEY) return followOtherTab();
       if (event.key !== STORAGE_KEY || !event.newValue) return;
       data = readData(event.newValue);
       showOrder();
@@ -1988,8 +2810,9 @@
 
     function reloadForUpdate() {
       if (!canReload) return;
-      // Don't throw away something half typed, an open sheet or a search
-      if (document.querySelector('dialog[open]') || searchText() || document.activeElement.matches('.field, .count, #search')) {
+      // Don't throw away something half typed, an open sheet, a search or a sign-in
+      if (document.querySelector('dialog[open]') || searchText() || SIGNED_OUT_PAGES.includes(currentPage())
+        || document.activeElement.matches('.field, .count, #search')) {
         setTimeout(reloadForUpdate, 1000);
         return;
       }
