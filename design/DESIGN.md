@@ -35,6 +35,8 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | Item sheet, offline message (step 7) | `M-PhotoOffline.dc.html` |
 | Item sheet, photo not downloaded yet (step 7) | `M-PhotoNotYet.dc.html` |
 | Photo viewer (step 7) | `M-Photo.dc.html` |
+| Add photo: camera or gallery (v14) | `M-PhotoSource.dc.html` |
+| Replace photo: camera or gallery (v14) | `M-PhotoSourceReplace.dc.html` |
 | Remove photo confirm (step 7) | `M-PhotoRemove.dc.html` |
 
 Sample texts in mockups ("panos@example.com", "Maria", member dates, item counts) are
@@ -82,7 +84,8 @@ Every tap target ≥ 44×44px. Inputs 16px font (stops phone zoom).
   Basket (not the sum of counts), `--ink` background, white text; hidden at 0.
 - **Category card:** white card; header row 56px = icon tile + name + chevron (up when open, down when
   closed); item rows separated by 1px dashed `--line`.
-- **Item row:** name (+ photo marker icon if `photo_path` is set), note below in 13px `--muted`.
+- **Item row:** name (+ photo marker icon if `photo_path` is set, moved 1.5px down so it lines up with the
+  middle of the lowercase letters), note below in 13px `--muted`.
   Right side: count 0 → light + (36px `--tint` tile, `--ink` +); count > 0 → saffron stepper
   `− n +` (radius 12px, height 40px).
 - **Basket row:** square tick box 26px radius 8px (empty: 2.5px `#E3CBA8` border; ticked: saffron with
@@ -94,7 +97,8 @@ Every tap target ≥ 44×44px. Inputs 16px font (stops phone zoom).
   Cancel (outlined) and the action (Delete and Remove = `--danger` white text; Reset = `--accent`).
   A sub-line under the title is optional (Remove photo has none).
 - **Toast:** `--ink` bar radius 16px above the bottom bar (bottom: 96px), white text, optional action
-  in `--accent` (Undo). Auto-hides after ~4s.
+  in `--accent` (Undo). Auto-hides after ~4s. Without Undo, the icon (if any) and text are centred;
+  with Undo, text on the left and Undo on the right.
 - **Coming soon pill:** 12px/700 `--muted-2` on `--soon`, radius 999px. Anything marked Coming soon is
   visibly disabled and does nothing when tapped. Never a dead button that looks active.
 
@@ -121,3 +125,8 @@ Every tap target ≥ 44×44px. Inputs 16px font (stops phone zoom).
 
 UI icons (menu, search, close, back, chevrons, check, basket, list, gear, receipt, chart, camera,
 photo marker, trash): copy the inline SVGs from the mockup files.
+
+## Numbers
+
+Counts in small text (e.g. "1 member") use `font-variant-numeric: tabular-nums`: the font draws "1" narrow,
+which makes the space after it look missing.
