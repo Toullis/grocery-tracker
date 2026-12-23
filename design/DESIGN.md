@@ -9,8 +9,7 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | List tab | `M-List.dc.html` |
 | Basket tab | `M-Basket.dc.html` |
 | Search + quick add | `M-Search.dc.html` |
-| Item sheet (with photo, step 7) | `M-Edit.dc.html` |
-| Item sheet (now: photo Coming soon) | `M-EditEmpty.dc.html` |
+| Item sheet, with photo (step 7) | `M-Edit.dc.html` |
 | Category picker sheet | `M-Picker.dc.html` |
 | Finish shopping sheet | `M-Finish.dc.html` |
 | Side menu | `M-Menu.dc.html` |
@@ -30,7 +29,13 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | Which list to keep (step 6) | `M-KeepWhich.dc.html` |
 | Sync status line, 4 states (step 6) | `M-Sync.dc.html` |
 | Household (step 6; Rename, invite and join Coming soon until step 8) | `M-Household.dc.html` |
-| LATER, do not build yet | `M-Photo.dc.html` (step 7) |
+| Item sheet, add photo (step 7) | `M-PhotoAdd.dc.html` |
+| Item sheet, signed out: sign in to add photos (step 7) | `M-PhotoSignedOut.dc.html` |
+| Item sheet, uploading (step 7) | `M-PhotoUploading.dc.html` |
+| Item sheet, offline message (step 7) | `M-PhotoOffline.dc.html` |
+| Item sheet, photo not downloaded yet (step 7) | `M-PhotoNotYet.dc.html` |
+| Photo viewer (step 7) | `M-Photo.dc.html` |
+| Remove photo confirm (step 7) | `M-PhotoRemove.dc.html` |
 
 Sample texts in mockups ("panos@example.com", "Maria", member dates, item counts) are
 examples only: show the real data.
@@ -86,7 +91,8 @@ Every tap target ≥ 44×44px. Inputs 16px font (stops phone zoom).
   others white with 1.5px `--line` border.
 - **Bottom sheet:** white, radius 26px top, grabber 40×5 `#E9D9C3`, title + close ×, over `--scrim`.
 - **Dialog** (confirms): centred white card radius 24px, title 21px/800, two equal buttons:
-  Cancel (outlined) and the action (Delete = `--danger` white text; Reset = `--accent`).
+  Cancel (outlined) and the action (Delete and Remove = `--danger` white text; Reset = `--accent`).
+  A sub-line under the title is optional (Remove photo has none).
 - **Toast:** `--ink` bar radius 16px above the bottom bar (bottom: 96px), white text, optional action
   in `--accent` (Undo). Auto-hides after ~4s.
 - **Coming soon pill:** 12px/700 `--muted-2` on `--soon`, radius 999px. Anything marked Coming soon is

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Item sheet: uploading photo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#3A2E25}a:hover{color:#000000}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFF6EA; color: #3A2E25; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+
+<div aria-hidden="true" style="padding: 18px 20px">
+<div style="font-size: 26px; font-weight: 800; margin-left: 50px">Grocery list</div>
+<div style="margin-top: 22px; height: 50px; border-radius: 16px; background: #FFFFFF"></div>
+<div style="margin-top: 70px; height: 260px; border-radius: 20px; background: #FFFFFF"></div>
+</div>
+<div style="position: absolute; inset: 0; background: rgba(58,46,37,.45)"></div>
+
+<div role="dialog" aria-label="Edit Bananas" style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 10px 20px 28px; box-shadow: 0 -8px 30px rgba(58,46,37,.2)">
+<div style="width: 40px; height: 5px; border-radius: 999px; background: #E9D9C3; margin: 0 auto 10px"></div>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-size: 22px; font-weight: 800">Edit item</h2>
+<a href="M-List.dc.html" aria-label="Close" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #7A6555"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+</div>
+
+<label for="e-name" style="display: block; margin-top: 10px; font-size: 14px; font-weight: 700; color: #7A6555">Name</label>
+<input id="e-name" value="Bananas" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 50px; border-radius: 14px; border: 1.5px solid #F0E0CA; background: #FFF6EA; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 600; color: #3A2E25">
+
+<label for="e-note" style="display: block; margin-top: 16px; font-size: 14px; font-weight: 700; color: #7A6555">Note</label>
+<input id="e-note" value="" maxlength="50" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 50px; border-radius: 14px; border: 1.5px solid #F0E0CA; background: #FFF6EA; padding: 0 14px; font: inherit; font-size: 16px; color: #3A2E25">
+
+<span style="display: block; margin-top: 16px; font-size: 14px; font-weight: 700; color: #7A6555">Photo</span>
+<div style="margin-top: 6px; display: flex; align-items: center; gap: 12px" role="status">
+<span style="width: 64px; height: 64px; border-radius: 14px; background: #FDEBC8; display: flex; align-items: center; justify-content: center; flex: none">
+<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#F3E2C9" stroke-width="3"/><path d="M12 3a9 9 0 0 1 9 9" fill="none" stroke="#F2A93B" stroke-width="3" stroke-linecap="round"/></svg>
+</span>
+<span style="font-size: 15px; font-weight: 700; color: #3A2E25">Uploading photo…</span>
+</div>
+
+<span style="display: block; margin-top: 16px; font-size: 14px; font-weight: 700; color: #7A6555">Category</span>
+<a href="M-Picker.dc.html" style="margin-top: 6px; height: 54px; border-radius: 14px; border: 1.5px solid #F0E0CA; display: flex; align-items: center; gap: 12px; padding: 0 12px; text-decoration: none; color: #3A2E25">
+<span style="width: 34px; height: 34px; border-radius: 11px; background: #FDEBC8; color: #9A5B00; display: flex; align-items: center; justify-content: center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-1.5-1.2-4.5-1.5-6 .5S4.5 14 7 18c1.3 2 3 2.5 5 1.5 2 1 3.7.5 5-1.5 2.5-4 2.5-8.5 1-10.5S13.5 5.8 12 7Z"/><path d="M12 7c0-2 1-3.5 3-4"/></svg></span>
+<span style="flex: 1; font-size: 16px; font-weight: 600">Fruit &amp; vegetables</span>
+<span style="font-size: 14px; font-weight: 700">Change</span>
+</a>
+
+<span style="display: block; margin-top: 16px; font-size: 14px; font-weight: 700; color: #7A6555">In basket</span>
+<div style="margin-top: 6px; display: flex">
+<div style="display: flex; align-items: center; background: #F2A93B; border-radius: 12px; height: 44px">
+<button aria-label="One less" style="width: 44px; height: 44px; border: none; background: transparent; color: #3A2E25; font-size: 20px; font-weight: 700">−</button>
+<span style="min-width: 20px; text-align: center; font-weight: 800; font-size: 17px">1</span>
+<button aria-label="One more" style="width: 44px; height: 44px; border: none; background: transparent; color: #3A2E25; font-size: 20px; font-weight: 700">+</button>
+</div>
+</div>
+
+<a href="M-List.dc.html" style="margin-top: 22px; height: 56px; border-radius: 16px; background: #F2A93B; color: #3A2E25; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; text-decoration: none">Save</a>
+<button style="margin-top: 8px; width: 100%; height: 48px; border: none; background: transparent; color: #B42318; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+Delete item
+</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
