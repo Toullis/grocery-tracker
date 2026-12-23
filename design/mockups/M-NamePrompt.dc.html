@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What's your name</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#3A2E25}a:hover{color:#000000}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFF6EA; color: #3A2E25; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+<div style="height: 58px"></div>
+<div style="padding: 4px 24px 0">
+<span style="width: 56px; height: 56px; border-radius: 17px; background: #F2A93B; color: #3A2E25; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14l-1.5 10a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg></span>
+<h1 style="margin: 18px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -0.5px">Let us know who you are!</h1>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; align-items: start"><div><label for="n-first" style="display: block; font-size: 14px; font-weight: 700; color: #7A6555; margin-top: 0px">First name</label>
+<input id="n-first" type="text" maxlength="20" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 52px; border-radius: 14px; background: #FFFFFF; font: inherit; font-size: 16px; color: #3A2E25; border: 1.5px solid #F0E0CA; padding: 0 14px">
+</div><div><label for="n-last" style="display: block; font-size: 14px; font-weight: 700; color: #7A6555; margin-top: 0px">Last name</label>
+<input id="n-last" type="text" maxlength="20" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 52px; border-radius: 14px; background: #FFFFFF; font: inherit; font-size: 16px; color: #3A2E25; border: 1.5px solid #F0E0CA; padding: 0 14px">
+</div></div>
+<button type="button" disabled style="width: 100%; border: 0; margin-top: 26px; height: 56px; border-radius: 16px; background: #F2A93B; color: #3A2E25; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none; opacity: .45">Continue</button>
+<p style="margin: 10px 0 0; text-align: center; font-size: 13px; color: #5E4D40">Please fill the above fields to continue using the app</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

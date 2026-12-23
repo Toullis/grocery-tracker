@@ -37,6 +37,20 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | Photo viewer (step 7) | `M-Photo.dc.html` |
 | Add photo: camera or gallery (v14) | `M-PhotoSource.dc.html` |
 | Replace photo: camera or gallery (v14) | `M-PhotoSourceReplace.dc.html` |
+| Create account (v15, replaces `M-Signup`) | `M-Signup2.dc.html` |
+| Create account, password shown (v15) | `M-SignupShow.dc.html` |
+| Create account, errors (v15) | `M-SignupError.dc.html` |
+| About you (v15) | `M-AboutYou.dc.html` |
+| About you, answered (v15) | `M-AboutYouFilled.dc.html` |
+| Sign in, password shown (v15; the eye is also on `M-Login` and `M-LoginError`) | `M-LoginEye.dc.html` |
+| Existing account: your name (v15) | `M-NamePrompt.dc.html` |
+| Side menu, signed in (v15, replaces `M-Menu`) | `M-MenuName.dc.html` |
+| Side menu, signed out (v15) | `M-MenuSignedOut.dc.html` |
+| Profile (v15) | `M-Profile.dc.html` |
+| Profile, name missing (v15) | `M-ProfileError.dc.html` |
+| Profile, offline (v15) | `M-ProfileOffline.dc.html` |
+| Profile saved (v15) | `M-ProfileSaved.dc.html` |
+| Account with your name (v15, replaces `M-Account`) | `M-Account2.dc.html` |
 | Remove photo confirm (step 7) | `M-PhotoRemove.dc.html` |
 
 Sample texts in mockups ("panos@example.com", "Maria", member dates, item counts) are
@@ -130,3 +144,15 @@ photo marker, trash): copy the inline SVGs from the mockup files.
 
 Counts in small text (e.g. "1 member") use `font-variant-numeric: tabular-nums`: the font draws "1" narrow,
 which makes the space after it look missing.
+
+## Account profile parts (v15)
+
+- **Choice chips** (About you, Profile): 40px tall, radius 999px, 15px/700, white with a 1.5px `--line` border.
+  Chosen: `--ink` background, white text. One choice per question; tapping the chosen chip again clears it.
+  "People in your household" chips are at least 48px wide, text centred.
+- **First / Last name:** side by side, two equal columns, 12px gap, max 20 characters each.
+- **Password eye:** a 44px button inside the right end of each password field (field padding-right 52px),
+  `--muted` colour. Eye icon = show password; crossed eye = hide it. Copy both SVGs from `M-Signup2` / `M-SignupShow`.
+- **Field error:** 2px `--danger` border, message under the field in 14px/700 `--danger`.
+- **Side menu:** a line under the app name and a line under the name row. The name row is 60px, radius 16px,
+  `--bg` background, 40px saffron circle with the first letter, first name only (17px/800), chevron.
