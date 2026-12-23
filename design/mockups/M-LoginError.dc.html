@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in: wrong password</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#3A2E25}a:hover{color:#000000}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFF6EA; color: #3A2E25; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+<div style="padding: 14px 12px 0">
+<a href="M-Settings.dc.html" aria-label="Back to Settings" style="width: 44px; height: 44px; color: #3A2E25; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></a>
+</div>
+<div style="padding: 4px 24px 0">
+<span style="width: 56px; height: 56px; border-radius: 17px; background: #F2A93B; color: #3A2E25; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14l-1.5 10a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg></span>
+<h1 style="margin: 18px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -0.5px">Sign in</h1>
+<p style="margin: 6px 0 0; font-size: 16px; color: #5E4D40">Keep your list safe, use it on any phone and share it with your household.</p>
+
+<label for="l-email" style="display: block; margin-top: 16px; font-size: 14px; font-weight: 700; color: #7A6555; margin-top: 22px">Email</label>
+<input id="l-email" type="email" value="panos@example.com" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 52px; border-radius: 14px; border: 1.5px solid #F0E0CA; background: #FFFFFF; padding: 0 14px; font: inherit; font-size: 16px; color: #3A2E25">
+<label for="l-pass" style="display: block; margin-top: 16px; font-size: 14px; font-weight: 700; color: #7A6555">Password</label>
+<input id="l-pass" type="password" aria-invalid="true" aria-describedby="l-err" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 52px; border-radius: 14px; border: 2px solid #B42318; background: #FFFFFF; padding: 0 14px; font: inherit; font-size: 16px; color: #3A2E25">
+<p id="l-err" style="margin: 6px 0 0; font-size: 14px; font-weight: 700; color: #B42318">Wrong email or password.</p>
+<div style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; height: 44px; opacity: .6"><span style="color: #3A2E25; font-size: 14px; font-weight: 700">Forgot password?</span><span style="font-size: 12px; font-weight: 700; color: #5E4D40; background: #F6EBDC; border-radius: 999px; padding: 3px 9px">Coming soon</span></div>
+
+<a href="M-Account.dc.html" style="margin-top: 4px; height: 56px; border-radius: 16px; background: #F2A93B; color: #3A2E25; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">Sign in</a>
+<div style="display: flex; align-items: center; gap: 12px; margin: 16px 0; color: #7A6555; font-size: 14px; font-weight: 600"><span style="flex: 1; height: 1px; background: #F0E0CA"></span>or<span style="flex: 1; height: 1px; background: #F0E0CA"></span></div>
+<button disabled style="width: 100%; height: 56px; border-radius: 16px; border: 1.5px solid #E8D6BE; background: #FFFFFF; color: #3A2E25; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; opacity: .6"><span style="width: 26px; height: 26px; border-radius: 999px; border: 1.5px solid #E8D6BE; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800">G</span>Continue with Google <span style="font-size: 12px; font-weight: 700; color: #5E4D40; background: #F6EBDC; border-radius: 999px; padding: 3px 9px">Coming soon</span></button>
+<p style="margin: 18px 0 0; text-align: center; font-size: 15px">New here? <a href="M-Signup.dc.html" style="display: inline-flex; align-items: center; height: 44px; color: #3A2E25; font-size: 15px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; padding: 0 4px">Create an account</a></p>
+<a href="M-List.dc.html" style="display: flex; align-items: center; justify-content: center; height: 44px; font-size: 15px; font-weight: 600; color: #5E4D40">Not now, keep using it on this phone</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

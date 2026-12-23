@@ -1,4 +1,4 @@
-# Grocery Tracker — design spec (v10)
+# Grocery Tracker — design spec
 
 The agreed look for the whole app. The files in `design/mockups/` are the approved screens
 (open them in a text editor: every colour, size and icon is written inline). They use a mockup
@@ -9,7 +9,7 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | List tab | `M-List.dc.html` |
 | Basket tab | `M-Basket.dc.html` |
 | Search + quick add | `M-Search.dc.html` |
-| Item sheet (with photo, later) | `M-Edit.dc.html` |
+| Item sheet (with photo, step 7) | `M-Edit.dc.html` |
 | Item sheet (now: photo Coming soon) | `M-EditEmpty.dc.html` |
 | Category picker sheet | `M-Picker.dc.html` |
 | Finish shopping sheet | `M-Finish.dc.html` |
@@ -22,7 +22,18 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | Name already in the list | `M-NameError.dc.html` |
 | Receipts / Analytics coming soon | `M-Soon.dc.html` |
 | App updated message | `M-Updated.dc.html` |
-| LATER, do not build yet | `M-Photo.dc.html`, `M-Login.dc.html`, `M-Household.dc.html` |
+| Sign in (step 6) | `M-Login.dc.html` |
+| Sign in, wrong password (step 6) | `M-LoginError.dc.html` |
+| Create account (step 6) | `M-Signup.dc.html` |
+| Account, signed in (step 6) | `M-Account.dc.html` |
+| Sign out confirm (step 6) | `M-SignOut.dc.html` |
+| Which list to keep (step 6) | `M-KeepWhich.dc.html` |
+| Sync status line, 4 states (step 6) | `M-Sync.dc.html` |
+| Household (step 6; Rename, invite and join Coming soon until step 8) | `M-Household.dc.html` |
+| LATER, do not build yet | `M-Photo.dc.html` (step 7) |
+
+Sample texts in mockups ("panos@example.com", "Maria", member dates, item counts) are
+examples only: show the real data.
 
 ## Tokens
 
@@ -39,7 +50,11 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | `--line` | `#F0E0CA` | borders, dashed row dividers |
 | `--track` | `#F3E2C9` | progress bar track |
 | `--soon` | `#F6EBDC` | "Coming soon" pill background |
-| `--danger` | `#B42318` | delete, errors |
+| `--danger` | `#B42318` | delete, errors, sign out |
+| `--ok` | dot `#6A8F35`, text `#4E6B26` | "Synced" status |
+| `--busy` | dot `#F2A93B`, text `#7A5200` | "Syncing…" status |
+| `--offline` | dot `#C2410C`, text `#9A330A` | "Offline" status |
+| `--idle` | dot `#B9A895`, text `#5E4D40` | "Saved on this phone" status |
 | `--scrim` | `rgba(58,46,37,.45)` | behind sheets and dialogs |
 
 Text on `--accent` is always `--ink` (never white). Light theme only.
