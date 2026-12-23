@@ -1114,7 +1114,7 @@
         </div>
         <h2>About you <small>(Optional)</small></h2>
         <div id="profile-questions"></div>
-        <button class="button main large" id="save-profile">Save</button>
+        <button class="button main large" id="save-profile" disabled>Save</button>
       </form>
     </div>
 
@@ -1368,7 +1368,7 @@
   <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v15';
+    const APP_VERSION = 'v16';
 
     const $ = id => document.getElementById(id);
 
@@ -3315,6 +3315,7 @@
 
     let profile = null; // { user_id, and the columns above }
     let profileLoaded = false; // true once Supabase has told us, because the copy can be old
+    let savingProfile = false;
     let profileAsk = 0; // only the newest request counts, so an old answer can't undo a save
 
     const nameMissing = () => signedIn() && profileLoaded && !(profile?.first_name && profile.last_name);
@@ -3332,6 +3333,7 @@
         localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
       } catch (err) { console.warn(err); }
       showAccount();
+      showSaveProfile();
     }
 
     function forgetProfile() {
@@ -3367,12 +3369,13 @@
     // Resolves to true if it's saved, and the page may be left
     async function saveProfile(values, button) {
       if (!navigator.onLine) {
-        showToast('Connect to the internet to save your profile', null, false);
+        showToast('Connect to the internet to update your profile', null, false);
         return false;
       }
       const mine = sync;
       const page = currentPage();
       profileAsk++;
+      savingProfile = true;
       button.disabled = true;
       try {
         const userId = await signedInUser();
@@ -3385,12 +3388,14 @@
         if (sync === mine) showToast("Couldn't save your profile. Try again.", null, false);
         return false;
       } finally {
+        savingProfile = false;
         button.disabled = false;
+        showSaveProfile(); // on Profile, the button has its own rule
       }
     }
 
     // The four questions, on About you and on Profile. Tapping the chosen answer again clears it.
-    function makeQuestions(box) {
+    function makeQuestions(box, changed = () => {}) {
       const chosen = {};
       const buttons = [];
       const show = () => buttons.forEach(({ button, column, code }) => button.setAttribute('aria-pressed', chosen[column] === code));
@@ -3406,6 +3411,7 @@
             chosen[column] = chosen[column] === code ? null : code;
             profileTouched = true;
             show();
+            changed();
           };
           buttons.push({ button, column, code });
           group.append(button);
@@ -3421,7 +3427,7 @@
       };
     }
 
-    const questionsOn = { aboutyou: makeQuestions($('aboutyou-questions')), profile: makeQuestions($('profile-questions')) };
+    const questionsOn = { aboutyou: makeQuestions($('aboutyou-questions')), profile: makeQuestions($('profile-questions'), showSaveProfile) };
     let filledPage = null;
     let profileTouched = false; // something was typed or chosen: don't overwrite it
 
@@ -3439,6 +3445,15 @@
     }
 
     const typedName = page => ({ first: $(`${page}-first`).value.trim(), last: $(`${page}-last`).value.trim() });
+
+    // On Profile, Save can only be used while something on the page differs from what is saved
+    function showSaveProfile() {
+      const { first, last } = typedName('profile');
+      const { chosen } = questionsOn.profile;
+      const changed = first !== (profile?.first_name || '') || last !== (profile?.last_name || '')
+        || Object.keys(QUESTIONS).some(column => chosen[column] !== (profile?.[column] ?? null));
+      $('save-profile').disabled = savingProfile || !changed;
+    }
 
     function openList() {
       ui.tab = 'list';
@@ -3470,6 +3485,7 @@
     $('profile-form').oninput = () => {
       profileTouched = true;
       showProblems('profile', ['first', 'last']);
+      showSaveProfile();
     };
 
     $('profile-form').onsubmit = async event => {
@@ -3478,7 +3494,12 @@
       const name = typedName('profile');
       const problems = nameProblems(name);
       showProblems('profile', ['first', 'last'], problems);
-      if (problems.length) return;
+      if (problems.length) {
+        showToast('Please fill required fields', null, false);
+        // Not focused: that would open the keyboard
+        $(`profile-${problems[0][1]}`).scrollIntoView({ behavior: scrollStyle(), block: 'center' });
+        return;
+      }
       const values = { first_name: name.first, last_name: name.last, ...questionsOn.profile.chosen };
       if (!await saveProfile(values, $('save-profile'))) return;
       openList();
@@ -3676,6 +3697,7 @@
       if (event.key === SYNC_KEY) return followOtherTab();
       if (event.key === PROFILE_KEY) {
         readProfile();
+        showSaveProfile();
         return showAccount();
       }
       if (event.key !== STORAGE_KEY || !event.newValue) return;

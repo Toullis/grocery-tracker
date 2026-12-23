@@ -250,6 +250,9 @@ An answer that was asked for before a save is ignored, and a page where somethin
 (`nameMissing`) → `showPage` sends every page there, until both names are saved. Then About you opens.
 **About you** (`#aboutyou`): after Create account and after Your name. Continue saves the four answers, Skip saves nothing.
 **Profile** (`#profile`): the names and the four questions; Save opens the List tab with "Profile saved".
+- Save is faded until a name (trimmed) or an answer differs from what is saved, and again after changing it back (`showSaveProfile`).
+- An empty name on Save: the field turns red with its text under it, the toast "Please fill required fields" shows, and the page
+  scrolls to the first empty one. It isn't focused, so the keyboard stays closed.
 
 ## Item photos
 
@@ -348,7 +351,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v15 → `'v15'` and `'grocery-v15'`). The side menu shows the version at the bottom.
+   (v16 → `'v16'` and `'grocery-v16'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.
