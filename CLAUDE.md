@@ -16,7 +16,7 @@ Side menu sections, built one at a time (finish one before starting the next):
 ## Current phase
 
 **Step 6: sign-in and sync (since v12). Step 7: item photos (since v13). Account profile (since v15).
-Step 8: households (since v17).** Signing in is optional. Signed out, all data lives in the browser
+Step 8: households (since v17). Send feedback (since v18).** Signing in is optional. Signed out, all data lives in the browser
 (localStorage) and the app makes no Supabase calls at all. Signed in, the same local data is also kept in
 Supabase and on the household's other phones. The screens always read from the local data, never from the network.
 Not built yet: "Forgot password?", Google sign-in.
@@ -31,7 +31,8 @@ Not built yet: "Forgot password?", Google sign-in.
   - Project URL: https://vkkvnduazcxcnuxytqya.supabase.co
   - Publishable key (`sb_publishable_…`): safe in the app; kept in `config.js`.
   - Email confirmation is off, so creating an account signs in straight away.
-  - Storage: private buckets `item-photos` (in use, see "Item photos") and `receipts` (not used yet).
+  - Storage: private buckets `item-photos` (see "Item photos"), `feedback-photos` (see "Send feedback") and `receipts` (not used yet).
+  - Edge Function `feedback-email`, called by a Database Webhook (see "Send feedback").
 - **Workflow:** Panos asks Claude Code → Claude Code edits and commits locally on the `dev` branch →
   Panos tests on `localhost:8000` → Panos pushes `dev` with GitHub Desktop → Netlify branch deploy
   at https://dev--toullis-grocery-tracker.netlify.app (free) → when a step is finished, Panos merges
@@ -52,6 +53,7 @@ Not built yet: "Forgot password?", Google sign-in.
 - `fonts/` — Plus Jakarta Sans (latin, woff2) and its licence.
 - `design/` — the agreed design: `DESIGN.md` and `mockups/`. Reference only, not part of the app.
 - `supabase/` — SQL and Edge Function code, kept for the record (run in the Supabase dashboard).
+  Panos runs the SQL and deploys the functions; Claude Code doesn't.
 - The sync code stays in `index.html` on purpose: the page always comes fresh from the internet and other files from the
   saved copy, so a separate file could be an older version than the page.
 
@@ -153,7 +155,7 @@ New households start with the starter set of items (all at count 0).
 
 ## Other screens
 
-- **Side menu**: Grocery list, Receipts, Analytics, Settings, and the version at the bottom. The sync status
+- **Side menu**: Grocery list, Receipts, Analytics, Settings, Send feedback, and the version at the bottom. The sync status
   is under the app's name. Between two lines: signed in, the person's first name (→ Profile; hidden until a first name is
   known); signed out, "Sign in".
 - **Receipts, Analytics**: a "Coming soon" page each.
@@ -168,6 +170,7 @@ New households start with the starter set of items (all at count 0).
 - **Account** (`#account`): full name, email (alone and in bold until the name is known), sync status, household (name and number of members), Sign out.
   The number of members uses `tabular-nums`: the font's normal "1" is narrow, so "1 member" looked like it had no space.
 - **Household** (`#household`): see "Household".
+- **Send feedback** (`#feedback`): see "Send feedback".
 - Signed out, `#account` and `#household` open Sign in; signed in, `#signin` and `#signup` open Account.
   The three profile pages also need a sign-in. While an invite link is waiting, Sign in shows a yellow note.
 - **Sync status** (`showSyncStatus`, side menu and Account): "Saved on this phone" · "Syncing…" · "Synced just now" /
@@ -309,7 +312,7 @@ see it, so `takeItems` copies `photo_path` from **every** fetched row, also when
 "Uploading photo…" · the photo (tap → viewer) · not on this phone yet: a spinner, or offline "Photo will load when you're back online".
 **Viewer**: opens on top of the sheet, so typed text stays. Replace, and Remove (asks first).
 
-**Camera or gallery** (`askPhotoSource`): Add photo and Replace first open a small sheet, on top of the item sheet or the viewer:
+**Camera or gallery** (`askPhotoSource(title, take)`; `take` gets the chosen file; feedback photos use it too): Add photo and Replace first open a small sheet, on top of the item sheet or the viewer:
 "Take a photo" (`cameraInput`, with `capture`) · "Choose from gallery" (`photoInput`, without) · Cancel. The app asks itself, because
 many phones offer only one of the two. Cancel, the dim area and Back close only this sheet. Offline it doesn't open: only the message.
 
@@ -324,6 +327,35 @@ sign-out and the update reload wait for it.
 
 **In the background** (`updatePhotos`: after every sync and live update, so also on opening and when back online): downloads
 missing photos, 2 at a time; removes copies no item uses; and clears the photo of items deleted more than 1 minute ago.
+
+## Send feedback
+
+Only when signed in; signed out, the page only offers Sign in. Text (max 1000 characters) and up to 3 photos, made smaller on the
+phone like item photos. What was typed stays when the page is left, until Send, sign-out or a reload.
+
+**In Supabase** (`supabase/005_feedback.sql`)
+- Table `feedback`: `id` (made on the phone), `user_id` (filled in by the database), `description`, `attachments` (paths), `details`.
+  The app can **only insert**, never read, so never add `.select()`. The same id twice gives error 23505 = already sent.
+- Private bucket `feedback-photos`, upload only: `{user_id}/{feedback_id}/{1-3}.jpg`. "Already exists" = already sent.
+- `supabase/functions/feedback-email/index.ts`: a webhook calls it for every new row, and it emails the feedback with its photos to
+  Panos. It runs on the server with its own secrets. The app has nothing to do with it.
+
+**The outbox**: Send first puts the feedback on this phone, then goes to the List and sends it (`sendOutbox`).
+- `groceryTracker:feedback`: `[{ id, userId, description, photos (how many), details }]`. Photos: Cache Storage
+  `feedback-outbox-grocery-tracker`, key `/__feedback/{id}/{n}.jpg`. The name must **not** start with `grocery-`: `sw.js` deletes
+  every old `grocery-*` cache on each release.
+- Tried again after every sync (so also on opening and when back online). A feedback leaves the outbox only when Supabase has it.
+  Only the feedback of the signed-in account is sent.
+- Messages: "Thanks for your feedback!" right after Send; offline or failed: it will be sent later; sent later: "Your feedback was
+  sent" (waits while an Undo is showing).
+- Sign-out tries the outbox once more, then clears it, also if that try failed.
+
+**Details** (`feedbackDetails`, sent along as text; the email shows them): `name, email, version, account, user_id, household, app,
+screen, device, language, connection, list, errors, sent`. The function reads these keys, so don't rename them. About the list only
+numbers, never names or notes. `screen` is where the person was when they opened the menu.
+
+**Error log**: `groceryTracker:errors`, the last 10 errors nobody caught, newest first: `09:38 Basket: TypeError: …` (max 160
+characters). It stays on the phone, and is only sent as part of a feedback.
 
 ## Categories (fixed; use these ids — they will be database ids later)
 
@@ -372,7 +404,7 @@ missing photos, 2 at a time; removes copies no item uses; and clears the photo o
 - **Supabase** requests are never saved by the service worker.
 - A new service worker takes over straight away and deletes the old caches. The page then reloads
   once and shows the toast "Updated to vNN". It waits while a sheet, dialog or search is open, a field is in use,
-  the Sign in, Create account, Your name, About you or Profile page is open, a photo is uploading, or the phone is moving to another household.
+  the Sign in, Create account, Your name, About you, Profile or Send feedback page is open, feedback is started or being sent, a photo is uploading, or the phone is moving to another household.
 - It can't loop: a page that was loaded by such a reload never reloads itself again
   (`groceryTracker:updated` in sessionStorage). The first visit doesn't reload either.
 - This only works if `APP_VERSION` and `CACHE` are bumped together on every release.
@@ -389,7 +421,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v17 → `'v17'` and `'grocery-v17'`). The side menu shows the version at the bottom.
+   (v18 → `'v18'` and `'grocery-v18'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.

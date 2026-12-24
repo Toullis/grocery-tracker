@@ -1,5 +1,5 @@
 // Change this on every release, together with APP_VERSION in index.html, or phones keep the old files
-const CACHE = 'grocery-v17';
+const CACHE = 'grocery-v18';
 
 // With a weak signal, waiting forever for the newest page is worse than showing the saved one
 const PAGE_WAIT_MS = 3000;

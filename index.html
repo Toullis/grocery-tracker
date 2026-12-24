@@ -71,7 +71,7 @@
     a { color: inherit; text-decoration: none; }
 
     /* 16px text in fields also stops iPhones zooming in on them */
-    button, input { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+    button, input, textarea { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
     button, label, a { touch-action: manipulation; } /* no zoom on fast taps */
     button { cursor: pointer; }
     button:disabled { cursor: default; }
@@ -559,6 +559,27 @@
     #sign-out { min-height: 56px; margin-top: auto; border-color: var(--edge); border-radius: 16px; background: var(--card); color: var(--danger); font-weight: 800; }
     #page-account .card + #sign-out { margin-top: auto; }
 
+    /* Send feedback */
+    #feedback-form { padding: 0 20px; }
+    #feedback-form .label { margin: 24px 0 8px; }
+    #feedback-form .label:first-child { margin: 16px 0 6px; }
+    #feedback-text { display: block; height: 180px; padding: 12px 14px; background: var(--card); line-height: 1.45; resize: none; }
+    #feedback-text::placeholder { color: var(--muted); opacity: 1; }
+    #feedback-photos { display: flex; gap: 10px; }
+    #feedback-photos > * { position: relative; flex: none; width: 88px; height: 88px; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; }
+    #feedback-photos img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    #feedback-photos div button { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; color: #FFFFFF; }
+    #feedback-photos div button::before { content: ""; position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 999px; background: rgba(58, 46, 37, .8); }
+    #feedback-photos div .icon { position: absolute; top: 10px; right: 10px; width: 16px; height: 16px; }
+    #add-feedback-photo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 2px dashed var(--dash); background: var(--card); color: var(--icon); font-size: 13px; font-weight: 700; }
+    #add-feedback-photo[hidden] { display: none; }
+    #add-feedback-photo span { font-size: 26px; line-height: 1; }
+    #send-feedback { margin-top: 20px; }
+    #feedback-signed-out { padding-top: 120px; }
+    #feedback-signed-out .tile { width: 72px; height: 72px; border-radius: 22px; }
+    #feedback-signed-out .tile .icon { width: 34px; height: 34px; stroke-width: 2; }
+    #feedback-signed-out h2 { margin-top: 20px; }
+    #feedback-signed-out .button { width: 240px; min-height: 54px; margin-top: 26px; }
     #join-note { margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: var(--tint); font-size: 15px; font-weight: 700; }
 
     .household-name, .member { display: flex; align-items: center; gap: 12px; min-height: 60px; }
@@ -932,6 +953,7 @@
     <symbol id="i-receipts" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 8h6M9 12h6"/></symbol>
     <symbol id="i-analytics" viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-7"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4Z"/></symbol>
     <symbol id="i-order" viewBox="0 0 24 24"><path d="M8 4v16M8 4 5 7M8 4l3 3M16 20V4M16 20l-3-3M16 20l3-3"/></symbol>
     <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15 15a5 5 0 0 1 6 5"/></symbol>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4Z"/><path d="M10 20v-6h4v6"/></symbol>
@@ -1148,6 +1170,23 @@
       </form>
     </div>
 
+    <div id="page-feedback" hidden>
+      <form id="feedback-form" novalidate>
+        <label class="label" for="feedback-text">What would you like to tell us?</label>
+        <textarea class="field" id="feedback-text" maxlength="1000" placeholder="A problem, an idea, anything…"></textarea>
+        <p class="label">Photos (optional)</p>
+        <div id="feedback-photos">
+          <button type="button" id="add-feedback-photo" aria-label="Add photo"><span>+</span>Add</button>
+        </div>
+        <button class="button main large" id="send-feedback" disabled>Send</button>
+      </form>
+      <div class="message" id="feedback-signed-out" hidden>
+        <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg></span>
+        <h2>Sign in to send feedback</h2>
+        <a class="button main" href="#signin">Sign in</a>
+      </div>
+    </div>
+
     <div id="page-account" hidden>
       <div class="card who">
         <span class="avatar" id="account-letter" aria-hidden="true"></span>
@@ -1241,6 +1280,7 @@
       <a href="#analytics"><svg class="icon" aria-hidden="true"><use href="#i-analytics"/></svg><span>Analytics</span><span class="pill">Coming soon</span></a>
       <hr>
       <a href="#settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></a>
+      <a href="#feedback"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg><span>Send feedback</span></a>
     </nav>
     <small id="version"></small>
   </dialog>
@@ -1430,9 +1470,34 @@
   <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v17';
+    const APP_VERSION = 'v18';
 
     const $ = id => document.getElementById(id);
+
+    /* ---------- The last errors, sent along with feedback ---------- */
+
+    // First of all, so that it also sees errors while the app opens
+    const ERRORS_KEY = 'groceryTracker:errors';
+    const clock = date => date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+    function savedErrors() {
+      try {
+        return JSON.parse(localStorage.getItem(ERRORS_KEY)) || [];
+      } catch { return []; }
+    }
+
+    function noteError(err) {
+      try {
+        let page = 'Start';
+        try { page = pageName(); } catch { /* the app isn't that far yet */ }
+        const text = err instanceof Error ? String(err) : String(err?.message || err);
+        const line = `${clock(new Date())} ${page}: ${text}`.slice(0, 160);
+        localStorage.setItem(ERRORS_KEY, JSON.stringify([line, ...savedErrors()].slice(0, 10)));
+      } catch { /* an error in here would call this again */ }
+    }
+
+    window.addEventListener('error', event => noteError(event.error || event.message));
+    window.addEventListener('unhandledrejection', event => noteError(event.reason));
 
     /* ---------- Fixed data ---------- */
 
@@ -2397,11 +2462,12 @@
       list: 'Grocery list', receipts: 'Receipts', analytics: 'Analytics',
       settings: 'Settings', reorder: 'Reorder categories',
       signin: 'Sign in', signup: 'Create account', account: 'Account', household: 'Household',
-      yourname: 'Your name', aboutyou: 'About you', profile: 'Profile'
+      yourname: 'Your name', aboutyou: 'About you', profile: 'Profile',
+      feedback: 'Send feedback'
     };
 
     // These have a back arrow instead of the menu button. It goes to the page named here.
-    const PARENTS = { reorder: 'settings', signin: 'settings', signup: 'signin', account: 'settings', household: 'account', profile: 'list' };
+    const PARENTS = { reorder: 'settings', signin: 'settings', signup: 'signin', account: 'settings', household: 'account', profile: 'list', feedback: 'list' };
     const SIGNED_OUT_PAGES = ['signin', 'signup'];
     const SIGNED_IN_PAGES = ['account', 'household', 'yourname', 'aboutyou', 'profile'];
     const NO_BAR_PAGES = ['yourname', 'aboutyou']; // no menu and no back arrow
@@ -2415,6 +2481,8 @@
       const hash = location.hash.slice(1);
       return Object.keys(PAGES).includes(hash) ? hash : 'list';
     }
+
+    const pageName = () => currentPage() === 'list' && ui.tab === 'basket' ? 'Basket' : PAGES[currentPage()];
 
     function goTo(page) {
       if (page === currentPage()) showPage();
@@ -2468,6 +2536,8 @@
       if (page === 'household') refreshHousehold();
       else showJoinError();
       fillProfilePage(page);
+      $('page-feedback').hidden = page !== 'feedback';
+      if (page === 'feedback' && signedIn() && !sync.membersInfo) refreshHousehold(); // the details say who is the owner
       $('page-soon').hidden = !SOON[page];
       if (SOON[page]) {
         $('soon-icon').setAttribute('href', `#i-${page}`);
@@ -2481,7 +2551,7 @@
         if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
       });
-      const menuPage = parent && page !== 'profile' ? 'settings' : page;
+      const menuPage = parent && parent !== 'list' ? 'settings' : page;
       document.querySelectorAll('#menu a').forEach(link => {
         if (link.hash === `#${menuPage}`) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
@@ -2510,7 +2580,10 @@
 
     // An invite link first becomes #household, and that change comes here again
     window.addEventListener('hashchange', () => { if (!takeInviteLink()) showPage(); });
-    $('open-menu').onclick = () => $('menu').showModal();
+    $('open-menu').onclick = () => {
+      feedbackFrom = screenName();
+      $('menu').showModal();
+    };
     $('version').textContent = `Version ${APP_VERSION}`;
     $('settings-version').textContent = APP_VERSION;
     $('menu').addEventListener('click', event => { if (event.target.closest('a')) $('menu').close(); });
@@ -2627,7 +2700,7 @@
     // Supabase hands back errors instead of throwing them. Status 0 means that the request didn't arrive.
     async function answer(request) {
       const { data: result, error, status } = await request;
-      if (error) throw Object.assign(new Error(error.message), { offline: !status || status >= 500 });
+      if (error) throw Object.assign(new Error(error.message), { offline: !status || status >= 500, code: error.code });
       return result;
     }
 
@@ -2670,7 +2743,7 @@
       clearTimeout(syncTimer);
       if (running) syncSoon(SEND_AFTER_MS); // something may have changed after this one started
       else if (signedIn() && cloud && navigator.onLine) {
-        running = syncOnce().finally(() => { running = null; showSyncStatus(); photosSoon(); });
+        running = syncOnce().finally(() => { running = null; showSyncStatus(); photosSoon(); if (!unreachable) sendOutbox(); });
       }
       showSyncStatus();
       return running;
@@ -2898,6 +2971,8 @@
     const DOWNLOADS_AT_ONCE = 2;
     const KEEP_DELETED_MS = 60000; // by then, any Undo is over
 
+    const UNREADABLE_PHOTO = "Couldn't read this photo. Try another one.";
+
     const uploads = new Map(); // item id → { path, done }, while its new photo is on its way
     const photoSetAt = new Map(); // item id → when this phone last changed its photo
 
@@ -3109,7 +3184,7 @@
         await syncNow();
         if (sync !== mine || mine.changed.includes(id)) throw new Error("The item isn't in the cloud yet");
         const photo = await shrinkPhoto(file).catch(err => {
-          problem = "Couldn't read this photo. Try another one.";
+          problem = UNREADABLE_PHOTO;
           throw err;
         });
         sent = true;
@@ -3202,7 +3277,10 @@
     const cameraInput = photoInput.cloneNode();
     cameraInput.setAttribute('capture', 'environment'); // straight to the back camera
 
-    function askPhotoSource(title) {
+    let takePhoto = null; // what to do with the chosen file
+
+    function askPhotoSource(title, take) {
+      takePhoto = take;
       $('source-title').textContent = title;
       $('photo-source').showModal();
       ignoreDoubleTap();
@@ -3214,20 +3292,27 @@
     $('photo-source').addEventListener('close', () => ignoreDoubleTap());
 
     function choosePhoto(input) {
-      const id = editingId;
+      const take = takePhoto;
       input.value = ''; // or choosing the same photo again would do nothing
       input.onchange = () => {
         const [file] = input.files;
-        if (!file || !signedIn() || uploads.has(id)) return;
-        $('viewer').close();
-        startUpload(id, file);
+        if (file && signedIn()) take(file);
       };
       input.click();
     }
 
+    function askItemPhoto(title) {
+      const id = editingId;
+      askPhotoSource(title, file => {
+        if (uploads.has(id)) return;
+        $('viewer').close();
+        startUpload(id, file);
+      });
+    }
+
     $('add-photo').onclick = () => {
       if (!navigator.onLine) return showToast('Connect to the internet to add a photo', null, false);
-      askPhotoSource('Add photo');
+      askItemPhoto('Add photo');
     };
 
     $('open-photo').onclick = async () => {
@@ -3244,7 +3329,7 @@
 
     $('replace-photo').onclick = () => {
       if (!navigator.onLine) return showToast('Connect to the internet to replace the photo', null, false);
-      askPhotoSource('Replace photo');
+      askItemPhoto('Replace photo');
     };
 
     const NO_PHOTO_REMOVE = 'Connect to the internet to remove the photo';
@@ -3271,6 +3356,8 @@
       showSyncStatus();
       showPhoto(); // it depends on being signed in
       const isIn = signedIn();
+      $('feedback-form').hidden = !isIn;
+      $('feedback-signed-out').hidden = isIn;
       $('open-account').setAttribute('href', isIn ? '#account' : '#signin');
       $('account-hint').textContent = isIn ? sync.email : 'Sign in to back up and sync your list';
       const firstName = isIn && profile?.first_name || '';
@@ -3579,7 +3666,7 @@
     function openList() {
       ui.tab = 'list';
       saveUi();
-      if (currentPage() === 'profile') goBack();
+      if (PARENTS[currentPage()] === 'list') goBack();
       else goTo('list');
       ignoreDoubleTap();
     }
@@ -3786,6 +3873,10 @@
     async function signOut() {
       $('sign-out').disabled = true;
       await sendEverything(); // it must get through, because after this the only copy is the one in the cloud
+      if (readOutbox().length && !unreachable) {
+        await (sendingFeedback || sendOutbox());
+        if (signedIn() && unsent()) await sendEverything(); // changed while we were waiting
+      }
       $('sign-out').disabled = false;
       if (!signedIn()) return;
       if (!navigator.onLine || unreachable) return showToast('Connect to the internet to sign out safely');
@@ -3797,6 +3888,7 @@
       localStorage.removeItem(STORAGE_KEY);
       forgetPhotos();
       forgetProfile();
+      forgetFeedback();
       data = newHousehold();
       save();
       forgetSignIn();
@@ -3812,7 +3904,7 @@
 
     const JOIN_KEY = 'groceryTracker:join'; // the code of an invite link that was opened, until it's used
     const MAX_MEMBERS = 6;
-    const NO_HOUSEHOLD_CHANGE = 'Connect to the internet to change the household';
+    const NO_HOUSEHOLD_CHANGE = 'Connect to the internet to make any changes to the household';
     const HOUSEHOLD_FAILED = "Couldn't change the household. Try again.";
     const WRONG_CODE = "This code doesn't work. Check it or ask for a new one.";
     const HOUSEHOLD_FULL = 'This household is full.';
@@ -4350,6 +4442,229 @@
       if (!removed) showToast(`You left ${oldName}`);
     }
 
+    /* ---------- Send feedback ---------- */
+
+    // Every feedback first goes into an outbox on this phone, and leaves it once Supabase has it. So nothing gets
+    // lost without internet. The app can only add feedback, never read it back. The server emails each one.
+
+    const OUTBOX_KEY = 'groceryTracker:feedback'; // [{ id, userId, description, photos: how many, details }]
+    const OUTBOX_CACHE = 'feedback-outbox-grocery-tracker'; // must not start with "grocery-": sw.js deletes those on a release
+    const FEEDBACK_BUCKET = 'feedback-photos';
+    const MAX_FEEDBACK_PHOTOS = 3;
+
+    let feedbackPhotos = []; // [{ photo, url }], already made smaller
+    let photosComing = 0; // chosen, but still being made smaller
+    let feedbackFrom = ''; // the screen the person was on before the menu
+    let sendingFeedback = null;
+
+    function screenName() {
+      const open = [...document.querySelectorAll('dialog[open]')].pop();
+      if (!open) return pageName();
+      const name = open.getAttribute('aria-label') || $(open.getAttribute('aria-labelledby'))?.textContent;
+      return `${pageName()} (${name} open)`;
+    }
+
+    /* ---- The page ---- */
+
+    const feedbackStarted = () => !!($('feedback-text').value.trim() || feedbackPhotos.length || photosComing);
+
+    function showSendFeedback() {
+      $('send-feedback').disabled = !$('feedback-text').value.trim() || photosComing > 0;
+      $('add-feedback-photo').hidden = feedbackPhotos.length + photosComing >= MAX_FEEDBACK_PHOTOS;
+    }
+
+    function showFeedbackPhotos() {
+      $('feedback-photos').replaceChildren(...feedbackPhotos.map((chosen, index) => {
+        const box = element('div');
+        const image = element('img');
+        image.src = chosen.url;
+        image.alt = `Photo ${index + 1}`;
+        const remove = element('button');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', `Remove photo ${index + 1}`);
+        remove.append(icon('close'));
+        remove.onclick = () => {
+          URL.revokeObjectURL(chosen.url);
+          feedbackPhotos = feedbackPhotos.filter(other => other !== chosen);
+          showFeedbackPhotos();
+          ignoreDoubleTap(); // the next photo is now under the finger
+        };
+        box.append(image, remove);
+        return box;
+      }), $('add-feedback-photo'));
+      showSendFeedback();
+    }
+
+    function clearFeedback() {
+      feedbackPhotos.forEach(({ url }) => URL.revokeObjectURL(url));
+      feedbackPhotos = [];
+      $('feedback-form').reset();
+      showFeedbackPhotos();
+    }
+
+    async function addFeedbackPhoto(file) {
+      const mine = sync;
+      photosComing++;
+      showSendFeedback();
+      try {
+        const photo = await shrinkPhoto(file);
+        if (sync === mine) feedbackPhotos.push({ photo, url: URL.createObjectURL(photo) });
+      } catch (err) {
+        console.warn('Photo not added:', err.message);
+        showToast(UNREADABLE_PHOTO, null, false);
+      } finally {
+        photosComing--;
+        showFeedbackPhotos();
+      }
+    }
+
+    $('feedback-text').oninput = showSendFeedback;
+    $('add-feedback-photo').onclick = () => askPhotoSource('Add photo', addFeedbackPhoto);
+
+    // Helps to find a problem. Only numbers about the list, never names or notes.
+    function feedbackDetails(userId) {
+      const now = new Date();
+      const day = date => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      const name = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ');
+      const synced = sync.lastSyncedAt && new Date(sync.lastSyncedAt);
+      const syncedAt = !synced ? 'never' : (day(synced) === day(now) ? '' : `${day(synced)}, `) + clock(synced);
+      const waiting = sync.changed.length + (sync.categoryOrderChanged ? 1 : 0);
+      const items = liveItems();
+      const count = (number, word) => `${number} ${word}${number === 1 ? '' : 's'}`;
+      const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+      return {
+        name,
+        email: sync.email,
+        version: APP_VERSION,
+        account: [name, sync.email].filter(Boolean).join(' · '),
+        user_id: userId,
+        household: [sync.householdName, count(sync.members, 'member'), sync.membersInfo?.find(isMe)?.role].filter(Boolean).join(' · '),
+        app: `${APP_VERSION} · ${installed ? 'installed app' : 'browser tab'}`,
+        screen: feedbackFrom || PAGES.feedback, // after a reload we don't know any more
+        device: `${navigator.userAgent} · ${innerWidth}×${innerHeight}`,
+        language: `${navigator.language} · ${Intl.DateTimeFormat().resolvedOptions().timeZone}`,
+        connection: `${navigator.onLine ? 'Online' : 'Offline'} · synced ${syncedAt} · ${count(waiting, 'change')} waiting`,
+        list: `${count(items.length, 'item')} · ${basketItems().length} in the Basket · ${items.filter(item => item.photo_path).length} with photos`,
+        errors: savedErrors(),
+        sent: `${day(now)}, ${clock(now)}`
+      };
+    }
+
+    let savingFeedback = false;
+
+    $('feedback-form').onsubmit = async event => {
+      event.preventDefault();
+      if ($('send-feedback').disabled || savingFeedback || !signedIn()) return;
+      const mine = sync;
+      const description = $('feedback-text').value.trim();
+      const photos = feedbackPhotos.map(({ photo }) => photo);
+      const id = newId();
+      savingFeedback = true;
+      try {
+        const userId = await feedbackUser();
+        if (photos.length) {
+          const cache = await caches.open(OUTBOX_CACHE);
+          for (const [index, photo] of photos.entries()) await cache.put(outboxPhoto(id, index + 1), new Response(photo));
+        }
+        if (sync !== mine) return;
+        saveOutbox([...readOutbox(), { id, userId, description, photos: photos.length, details: feedbackDetails(userId) }]);
+      } catch (err) {
+        console.warn("Couldn't keep the feedback:", err.message);
+        dropOutboxPhotos(id, photos.length);
+        return showToast("Couldn't save your feedback. Try again.", null, false); // what they typed is still there
+      } finally { savingFeedback = false; }
+      clearFeedback();
+      openList();
+      const sent = navigator.onLine && await sendOutbox(id);
+      if (sync !== mine) return;
+      if (sent) showToast('Thanks for your feedback!');
+      else if (navigator.onLine) showToast("Couldn't send your feedback now. It will be sent later.", null, false);
+      else showToast('You’re offline. Your feedback will be sent when you’re back online.', null, false);
+    };
+
+    /* ---- The outbox ---- */
+
+    const outboxPhoto = (id, number) => `/__feedback/${id}/${number}.jpg`;
+
+    // Sign-ins from before v17 may not have the id in sync yet
+    const feedbackUser = async () => sync.userId || profile?.user_id || signedInUser();
+
+    // Always read again before changing it, because another open tab uses it too
+    function readOutbox() {
+      try {
+        return JSON.parse(localStorage.getItem(OUTBOX_KEY)) || [];
+      } catch { return []; }
+    }
+
+    function saveOutbox(list) {
+      if (list.length) localStorage.setItem(OUTBOX_KEY, JSON.stringify(list));
+      else localStorage.removeItem(OUTBOX_KEY);
+    }
+
+    async function dropOutboxPhotos(id, count) {
+      try {
+        const cache = count && await caches.open(OUTBOX_CACHE);
+        for (let number = 1; number <= count; number++) await cache.delete(outboxPhoto(id, number));
+      } catch (err) { console.warn(err); }
+    }
+
+    function forgetFeedback() {
+      localStorage.removeItem(OUTBOX_KEY);
+      if (window.caches) caches.delete(OUTBOX_CACHE).catch(err => console.warn(err));
+      clearFeedback();
+      feedbackFrom = '';
+    }
+
+    // With an id (right after Send): only that one, and resolves to true if it was sent.
+    // Without: everything that is waiting, in the background.
+    async function sendOutbox(id = null) {
+      while (id && sendingFeedback) await sendingFeedback;
+      if (sendingFeedback || !signedIn() || !cloud || !navigator.onLine) return false;
+      sendingFeedback = sendWaiting(id).finally(() => { sendingFeedback = null; });
+      return sendingFeedback;
+    }
+
+    async function sendWaiting(id) {
+      const mine = sync;
+      const waiting = readOutbox().filter(feedback => !id || feedback.id === id);
+      let sent = false;
+      for (const feedback of waiting) {
+        try {
+          if (feedback.userId !== await feedbackUser()) continue; // from another account on this phone
+          await sendOne(feedback, mine);
+          sent = true;
+          if (!id && sync === mine) sayFeedbackSent();
+        } catch (err) { console.warn('Feedback not sent, trying again later:', err.message); }
+        if (sync !== mine || !navigator.onLine) break;
+      }
+      return sent;
+    }
+
+    // The answer may have got lost the last time. The same id and file names show what did arrive.
+    async function sendOne({ id, userId, description, photos, details }, mine) {
+      const attachments = [];
+      const cache = photos && await caches.open(OUTBOX_CACHE);
+      for (let number = 1; number <= photos; number++) {
+        const saved = await cache.match(outboxPhoto(id, number));
+        if (!saved) continue; // the phone threw it away: the text still matters
+        const path = `${userId}/${id}/${number}.jpg`;
+        await answer(cloud.storage.from(FEEDBACK_BUCKET).upload(path, await saved.blob(), { contentType: 'image/jpeg', upsert: false }))
+          .catch(err => { if (!/exists/i.test(err.message)) throw err; });
+        if (sync !== mine) throw new Error('Signed out meanwhile');
+        attachments.push(path);
+      }
+      await answer(cloud.from('feedback').insert({ id, description, attachments, details }))
+        .catch(err => { if (err.code !== '23505') throw err; });
+      saveOutbox(readOutbox().filter(feedback => feedback.id !== id));
+      await dropOutboxPhotos(id, photos);
+    }
+
+    // This can come at any moment, so it must not take away an Undo
+    function sayFeedbackSent() {
+      if (!$('toast').hidden && !$('undo').hidden) setTimeout(sayFeedbackSent, 1000);
+      else if (signedIn()) showToast('Your feedback was sent');
+    }
+
     /* ---------- Start ---------- */
 
     function start() {
@@ -4402,10 +4717,10 @@
 
     function reloadForUpdate() {
       if (!canReload) return;
-      // Don't throw away something half typed, an open sheet, a search, a sign-in, a profile or an upload
+      // Don't throw away something half typed, an open sheet, a search, a sign-in, a profile, feedback or an upload
       if (document.querySelector('dialog[open]') || searchText()
-        || [...SIGNED_OUT_PAGES, ...NO_BAR_PAGES, 'profile'].includes(currentPage())
-        || uploads.size || switching || document.activeElement.matches('.field, .count, #search')) {
+        || [...SIGNED_OUT_PAGES, ...NO_BAR_PAGES, 'profile', 'feedback'].includes(currentPage())
+        || feedbackStarted() || sendingFeedback || uploads.size || switching || document.activeElement.matches('.field, .count, #search')) {
         setTimeout(reloadForUpdate, 1000);
         return;
       }
