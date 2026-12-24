@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit household (owner only)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3A2E25}a:hover{color:#000000}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 1060px; position: relative; overflow: hidden; background: #FFF6EA; color: #3A2E25; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+<div style="display: flex; align-items: center; gap: 8px; padding: 14px 16px 4px">
+<a href="M-Account2.dc.html" aria-label="Back to Account" style="width: 44px; height: 44px; color: #3A2E25; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></a>
+<h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.5px">Household</h1>
+</div>
+<h2 style="margin: 22px 20px 8px; font-size: 15px; font-weight: 700; color: #7A6555">Your household</h2>
+<div style="margin: 0 16px; background: #FFFFFF; border-radius: 20px; box-shadow: 0 2px 10px rgba(120,80,30,.07); padding: 6px 14px">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 60px"><span style="flex: 1; font-size: 17px; font-weight: 800">Our home</span><a href="M-EditHousehold.dc.html" style="height: 44px; display: flex; align-items: center; padding: 0 4px; font-size: 15px; font-weight: 800; color: #3A2E25; text-decoration: underline; text-decoration-color: #F2A93B; text-decoration-thickness: 2px; text-underline-offset: 5px">Edit</a></div>
+<div style="display: flex; align-items: center; gap: 12px; min-height: 58px; border-top: 1px dashed #F0E0CA"><span style="width: 36px; height: 36px; border-radius: 999px; background: #F2A93B; display: flex; align-items: center; justify-content: center; font-weight: 800; flex: none">P</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 600">Panos</span><span style="display: block; font-size: 13px; color: #7A6555">You · Owner</span></span></div>
+<div style="display: flex; align-items: center; gap: 12px; min-height: 58px; border-top: 1px dashed #F0E0CA"><span style="width: 36px; height: 36px; border-radius: 999px; background: #FDEBC8; display: flex; align-items: center; justify-content: center; font-weight: 800; flex: none">M</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 600">Maria</span><span style="display: block; font-size: 13px; color: #7A6555">Joined 12 Jan</span></span><a href="M-RemoveMember.dc.html" style="height: 36px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #F0E0CA; color: #B42318; font-size: 14px; font-weight: 700; display: flex; align-items: center; text-decoration: none">Remove</a></div>
+<div style="display: flex; align-items: center; gap: 12px; min-height: 58px; border-top: 1px dashed #F0E0CA"><span style="width: 36px; height: 36px; border-radius: 999px; background: #FDEBC8; display: flex; align-items: center; justify-content: center; font-weight: 800; flex: none">N</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 600">Nikos</span><span style="display: block; font-size: 13px; color: #7A6555">Joined 3 Feb</span></span><a href="M-RemoveMember.dc.html" style="height: 36px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #F0E0CA; color: #B42318; font-size: 14px; font-weight: 700; display: flex; align-items: center; text-decoration: none">Remove</a></div>
+<p style="margin: 0; padding: 10px 0 8px; border-top: 1px dashed #F0E0CA; font-size: 13px; font-weight: 700; color: #7A6555">3 of 6 members</p>
+</div>
+<p style="margin: 6px 20px 0; font-size: 12px; color: #7A6555">Sample members, for the mockup only</p>
+<h2 style="margin: 22px 20px 8px; font-size: 15px; font-weight: 700; color: #7A6555">Invite someone</h2>
+<div style="margin: 0 16px; background: #FFFFFF; border-radius: 20px; box-shadow: 0 2px 10px rgba(120,80,30,.07); padding: 16px">
+<p style="margin: 0; font-size: 15px; color: #5E4D40">Anyone with this code can join and sees the same list.</p>
+<div style="margin-top: 12px; height: 64px; border-radius: 16px; background: #FDEBC8; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; letter-spacing: 4px">4KQ 7PX</div>
+<div style="margin-top: 12px; display: flex; gap: 10px"><a href="#" style="flex: 1; height: 50px; border-radius: 14px; border: none; background: #F2A93B; color: #3A2E25; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">Share code</a><a href="M-CodeCopied.dc.html" style="flex: 1; height: 50px; border-radius: 14px; border: 1.5px solid #F0E0CA; background: #FFFFFF; color: #3A2E25; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">Copy</a></div>
+<a href="M-NewCode.dc.html" style="margin-top: 6px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: #5E4D40">Make a new code</a>
+</div>
+<h2 style="margin: 22px 20px 8px; font-size: 15px; font-weight: 700; color: #7A6555">Join another household</h2>
+<div style="margin: 0 16px; background: #FFFFFF; border-radius: 20px; box-shadow: 0 2px 10px rgba(120,80,30,.07); padding: 14px">
+<div style="display: flex; gap: 10px">
+<label for="h-code" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Invite code</label><input id="h-code" placeholder="Enter invite code" maxlength="7" style="flex: 1; min-width: 0; height: 50px; border-radius: 14px; border: 1.5px solid #F0E0CA; background: #FFF6EA; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 700; letter-spacing: 2px; color: #3A2E25; box-sizing: border-box">
+<a href="M-JoinConfirm.dc.html" style="height: 50px; padding: 0 20px; border-radius: 14px; background: #3A2E25; color: #FFFFFF; font-size: 16px; font-weight: 800; display: flex; align-items: center; text-decoration: none">Join</a>
+</div>
+</div>
+<div style="margin: 22px 16px 0"><a href="M-OwnerFirst.dc.html" style="height: 50px; border-radius: 14px; border: 1.5px solid #F0E0CA; background: #FFFFFF; color: #3A2E25; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #B42318; font-weight: 800">Leave household</a></div>
+<div style="position: absolute; inset: 0; background: rgba(58,46,37,.45); z-index: 6"></div>
+<div role="dialog" aria-label="Edit household" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 10px 20px 26px; box-shadow: 0 -8px 30px rgba(58,46,37,.2)">
+<div style="width: 40px; height: 5px; border-radius: 999px; background: #E9D9C3; margin: 0 auto 14px"></div>
+<h2 style="margin: 0; font-size: 22px; font-weight: 800">Edit household</h2>
+<div style="margin-top: 16px; display: flex; align-items: baseline; justify-content: space-between"><label for="h-name" style="font-size: 14px; font-weight: 700; color: #7A6555">Household name</label><span style="font-size: 13px; font-weight: 700; color: #7A6555; font-variant-numeric: tabular-nums">8/30</span></div>
+<input id="h-name" value="Our home" maxlength="30" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 52px; border-radius: 14px; border: 1.5px solid #F0E0CA; background: #FFF6EA; padding: 0 14px; font: inherit; font-size: 16px; color: #3A2E25">
+<p style="margin: 18px 0 0; font-size: 14px; font-weight: 700; color: #7A6555">Owner</p>
+<div role="radio" aria-checked="true" style="margin-top: 10px; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 16px; border: 2px solid #3A2E25"><span style="width: 22px; height: 22px; border-radius: 999px; border: 2px solid #3A2E25; display: flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box"><span style="width: 12px; height: 12px; border-radius: 999px; background: #3A2E25"></span></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 700">Panos</span><span style="display: block; font-size: 13px; color: #7A6555">You</span></span></div>
+<div role="radio" aria-checked="false" style="margin-top: 10px; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 16px; border: 1.5px solid #F0E0CA"><span style="width: 22px; height: 22px; border-radius: 999px; border: 2px solid #E8D6BE; flex: none; box-sizing: border-box"></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 700">Maria</span><span style="display: block; font-size: 13px; color: #7A6555">Joined 12 Jan</span></span></div>
+<div role="radio" aria-checked="false" style="margin-top: 10px; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 16px; border: 1.5px solid #F0E0CA"><span style="width: 22px; height: 22px; border-radius: 999px; border: 2px solid #E8D6BE; flex: none; box-sizing: border-box"></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 700">Nikos</span><span style="display: block; font-size: 13px; color: #7A6555">Joined 3 Feb</span></span></div>
+<div style="margin-top: 18px; display: flex; gap: 10px"><a href="M-HouseholdOwner.dc.html" style="flex: 1; height: 50px; border-radius: 14px; border: 1.5px solid #F0E0CA; background: #FFFFFF; color: #3A2E25; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">Cancel</a><button disabled style="flex: 1; height: 50px; border-radius: 14px; border: none; background: #F2A93B; color: #3A2E25; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none; opacity: .45; cursor: default">Save</button></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

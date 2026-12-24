@@ -51,6 +51,23 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | Profile, offline (v16 wording) | `M-ProfileOffline.dc.html` |
 | Profile saved (v15) | `M-ProfileSaved.dc.html` |
 | Account with your name (v15, replaces `M-Account`) | `M-Account2.dc.html` |
+| Household, owner view (v17, replaces `M-Household`) | `M-HouseholdOwner.dc.html` |
+| Household, member view (v17) | `M-HouseholdMember.dc.html` |
+| Edit household: name + owner (v17, owner only) | `M-EditHousehold.dc.html` |
+| Edit household: new owner picked (v17) | `M-EditHouseholdChanged.dc.html` |
+| Change owner: confirm (v17) | `M-ChangeOwner.dc.html` |
+| Copy code: "Code copied" (v17) | `M-CodeCopied.dc.html` |
+| Make a new code: confirm (v17) | `M-NewCode.dc.html` |
+| Join: warning (v17) | `M-JoinConfirm.dc.html` |
+| Join: wrong code (v17) | `M-JoinWrongCode.dc.html` |
+| Join: household full (v17) | `M-JoinFull.dc.html` |
+| Owner leaves or joins: change owner first (v17) | `M-OwnerFirst.dc.html` |
+| Invite link opened while signed out (v17) | `M-JoinSignedOut.dc.html` |
+| After joining (v17) | `M-Joined.dc.html` |
+| Remove member: confirm (v17, owner only) | `M-RemoveMember.dc.html` |
+| Removed: choose a list (v17, on the removed person's phone) | `M-Removed.dc.html` |
+| Leave: choose a list (v17) | `M-LeaveConfirm.dc.html` |
+| After leaving (v17) | `M-Left.dc.html` |
 | Remove photo confirm (step 7) | `M-PhotoRemove.dc.html` |
 
 Sample texts in mockups ("panos@example.com", "Maria", member dates, item counts) are
@@ -159,3 +176,19 @@ which makes the space after it look missing.
 - **Profile Save (v16):** faded (opacity .45) and not tappable until a name or an answer differs from what is
   saved. Empty name on Save: the red field and its message, plus the centred message "Please fill required fields",
   and the screen scrolls to the first empty field.
+
+## Household parts (v17)
+
+- **Member row:** 36px avatar circle (yours saffron, others `--tint`), first name 16px/600, sub-line 13px `--muted`
+  ("You · Owner", "Owner", "Joined 12 Jan"). Owner view: a small outlined "Remove" (`--danger` text) on other members.
+  Rows are split by a 1px dashed `--line`. Under the rows: "3 of 6 members" 13px/700 `--muted`.
+- **Edit** (owner only) sits where "Rename" was: 15px/800 ink, saffron underline.
+- **Invite code box:** 64px tall, radius 16px, `--tint` background, 30px/800, letter-spacing 4px, shown "4KQ 7PX".
+- **Join box:** code field (letter-spacing 2px, `--bg` background) + a dark Join button (ink background, white text).
+- **Leave household:** full-width outlined button, `--danger` text.
+- **Edit household sheet:** "Household name" label with a live counter at the right ("8/30", 13px/700, tabular
+  numbers); "Owner" with one radio row per member. Save faded until something changes.
+- **Radio rows** (Edit household, Leave, Removed): 16px radius, 1.5px `--line` border; chosen = 2px ink border and a
+  filled ink dot. Name 16px/700, sub-line 13px `--muted`.
+- **Leave / Removed window:** centred dialog. Title, "Choose which list you would like to continue with.", two radio
+  rows ("<household name>" · "Keep a copy of this list" chosen by default; "New list" · "Start with the starter list").
