@@ -332,6 +332,8 @@ missing photos, 2 at a time; removes copies no item uses; and clears the photo o
 
 Only when signed in; signed out, the page only offers Sign in. Text (max 1000 characters) and up to 3 photos, made smaller on the
 phone like item photos. What was typed stays when the page is left, until Send, sign-out or a reload.
+Since v18.1, Sign in opened from this page leads back to it (`feedbackWaits`, in memory only), also after Create account, the name
+screen and About you; from there, back always goes to the List. A waiting invite link still wins.
 
 **In Supabase** (`supabase/005_feedback.sql`)
 - Table `feedback`: `id` (made on the phone), `user_id` (filled in by the database), `description`, `attachments` (paths), `details`.
@@ -421,7 +423,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v18 → `'v18'` and `'grocery-v18'`). The side menu shows the version at the bottom.
+   (v18.1 → `'v18.1'` and `'grocery-v18.1'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.

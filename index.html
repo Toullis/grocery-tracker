@@ -1183,7 +1183,7 @@
       <div class="message" id="feedback-signed-out" hidden>
         <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg></span>
         <h2>Sign in to send feedback</h2>
-        <a class="button main" href="#signin">Sign in</a>
+        <a class="button main" href="#signin" id="feedback-signin">Sign in</a>
       </div>
     </div>
 
@@ -1470,7 +1470,7 @@
   <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v18';
+    const APP_VERSION = 'v18.1';
 
     const $ = id => document.getElementById(id);
 
@@ -2497,23 +2497,73 @@
       const link = event.target.closest('a[href^="#"]');
       const page = link && link.hash.slice(1);
       if (page && PARENTS[page] === currentPage()) openedFromParent.add(page);
+      if (page === 'feedback') listUnderFeedback = currentPage() === 'list';
     });
 
     function goBack() {
       const page = currentPage();
-      if (openedFromParent.delete(page)) history.back();
+      if (page === 'signin' && feedbackWaits) returnToFeedback();
+      else if (openedFromParent.delete(page)) history.back();
       else location.replace(`#${PARENTS[page]}`);
     }
 
     $('back').onclick = $('reorder-done').onclick = goBack;
     $('back-to-signin').onclick = event => { event.preventDefault(); goBack(); };
 
+    /* Sign in opened from Send feedback leads back to Send feedback. feedbackWaits says where that page is in the history:
+       'below' = under the sign-in pages, 'here' = this page took its place (the name screen does that). */
+    let feedbackWaits = null;
+    let steppingBack = false;      // on the way back, past the sign-in pages
+    let listUnderFeedback = false; // is the List what the phone's back button opens from Send feedback?
+
+    $('feedback-signin').onclick = () => { feedbackWaits = 'below'; };
+
+    function returnToFeedback() {
+      if (feedbackWaits === 'here') return goTo('feedback');
+      steppingBack = true;
+      history.back();
+    }
+
+    // Comes before "hashchange", which then shows the page
+    window.addEventListener('popstate', () => {
+      if (!steppingBack) return;
+      if ([...SIGNED_OUT_PAGES, ...NO_BAR_PAGES].includes(currentPage())) history.back();
+      else steppingBack = false;
+    });
+
+    function forgetFeedbackWaits() {
+      if (feedbackWaits === 'here') openedFromParent.delete('feedback');
+      feedbackWaits = null;
+    }
+
+    // From here, both ways back go to the List
+    function backAtFeedback() {
+      ui.tab = 'list';
+      saveUi();
+      if (!listUnderFeedback) {
+        history.replaceState(null, '', '#list');
+        history.pushState(null, '', '#feedback');
+        listUnderFeedback = true;
+      }
+      openedFromParent.add('feedback');
+      // Signed in, the name screen can still come first. It's forgotten on the next page.
+      feedbackWaits = signedIn() ? 'here' : null;
+    }
+
     // The page is kept in the address (#receipts), so the phone's back button works
     function showPage() {
+      if (steppingBack) return;
       const page = currentPage();
+      if (feedbackWaits && page === 'feedback') feedbackWaits = 'here';
+      if (feedbackWaits && signedIn() && SIGNED_OUT_PAGES.includes(page)) return returnToFeedback();
       if ((signedIn() ? SIGNED_OUT_PAGES : SIGNED_IN_PAGES).includes(page)) return goTo(signedIn() ? 'account' : 'signin');
       // An account without a name can only open the page that asks for it, and nobody else needs that page
-      if (nameMissing() !== (page === 'yourname')) return goTo(nameMissing() ? 'yourname' : 'list');
+      if (nameMissing() !== (page === 'yourname')) {
+        if (feedbackWaits === 'here' && page !== 'feedback') listUnderFeedback = false; // the name screen takes the List's place
+        return goTo(nameMissing() ? 'yourname' : 'list');
+      }
+      if (feedbackWaits && page === 'feedback') backAtFeedback();
+      else if (![...SIGNED_OUT_PAGES, ...NO_BAR_PAGES].includes(page)) forgetFeedbackWaits();
       const parent = PARENTS[page];
       const tab = page === 'list' && data ? ui.tab : null;
       $('page-title').textContent = tab === 'basket' ? 'Basket' : PAGES[page];
@@ -2523,7 +2573,7 @@
       $('title-bar').hidden = NO_BAR_PAGES.includes(page);
       $('open-menu').hidden = !!parent;
       $('back').hidden = !parent;
-      if (parent) $('back').setAttribute('aria-label', `Back to ${PAGES[parent]}`);
+      if (parent) $('back').setAttribute('aria-label', `Back to ${PAGES[page === 'signin' && feedbackWaits ? 'feedback' : parent]}`);
       $('page-list').hidden = $('search-bar').hidden = tab !== 'list';
       $('page-basket').hidden = tab !== 'basket';
       $('tabs').hidden = !tab;
@@ -2924,6 +2974,7 @@
       sync.signedOut = true;
       saveSync();
       stopSync();
+      forgetFeedbackWaits();
       closeLeave();
       if (SIGNED_IN_PAGES.includes(currentPage())) showPage();
       showAccount();
@@ -3684,11 +3735,17 @@
       ignoreDoubleTap();
     };
 
+    function leaveAboutYou() {
+      if (!feedbackWaits) return openList();
+      returnToFeedback();
+      ignoreDoubleTap();
+    }
+
     $('save-about').onclick = async () => {
-      if (await saveProfile({ ...questionsOn.aboutyou.chosen }, $('save-about'))) openList();
+      if (await saveProfile({ ...questionsOn.aboutyou.chosen }, $('save-about'))) leaveAboutYou();
     };
 
-    $('skip-about').onclick = openList;
+    $('skip-about').onclick = leaveAboutYou;
 
     $('profile-form').oninput = () => {
       profileTouched = true;
@@ -3832,8 +3889,10 @@
         ui.tab = 'list';
         saveUi();
       }
-      if (openedFromParent.delete('signin') && currentPage() === 'signin') openedFromParent.add('account');
-      if (page === 'list' || SIGNED_OUT_PAGES.includes(currentPage())) goTo(page);
+      const toFeedback = feedbackWaits && page !== 'aboutyou' && SIGNED_OUT_PAGES.includes(currentPage());
+      if (openedFromParent.delete('signin') && currentPage() === 'signin' && !toFeedback) openedFromParent.add('account');
+      if (toFeedback) returnToFeedback();
+      else if (page === 'list' || SIGNED_OUT_PAGES.includes(currentPage())) goTo(page);
       else showPage(); // they already went somewhere else while we were busy
       const firstSync = startSync();
       if (message && firstSync) firstSync.then(() => { if (signedIn() && sync.lastSyncedAt) showToast(message); });
@@ -3883,6 +3942,7 @@
       if (unsent()) return showToast("Your last changes aren't sent yet. Please try again.");
 
       stopSync();
+      forgetFeedbackWaits();
       sync = null;
       localStorage.removeItem(SYNC_KEY);
       localStorage.removeItem(STORAGE_KEY);
@@ -4318,7 +4378,7 @@
     // Goes on with an invite link, once signed in and past the pages for a new account
     function joinFromLink() {
       const code = waitingCode();
-      if (!code || !signedIn() || !cloud || !navigator.onLine || joining || switching) return;
+      if (!code || !signedIn() || !cloud || !navigator.onLine || joining || switching || steppingBack) return;
       if (!(profile?.first_name && profile.last_name) || NO_BAR_PAGES.includes(currentPage())) return;
       if (document.querySelector('dialog[open]')) return;
       if (currentPage() !== 'household') return goTo('household'); // and that comes here again
