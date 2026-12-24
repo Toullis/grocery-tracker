@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Send feedback: filled in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3A2E25}a:hover{color:#000000}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFF6EA; color: #3A2E25; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+<div style="display: flex; align-items: center; gap: 8px; padding: 14px 16px 4px">
+<a href="M-MenuFeedback.dc.html" aria-label="Back" style="width: 44px; height: 44px; color: #3A2E25; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></a>
+<h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.5px">Send feedback</h1>
+</div>
+<div style="padding: 6px 20px 0">
+<label for="fb-text" style="display: block; margin-top: 10px; font-size: 14px; font-weight: 700; color: #7A6555">What would you like to tell us?</label>
+<textarea id="fb-text" maxlength="1000" placeholder="A problem, an idea, anything…" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 180px; border-radius: 14px; border: 1.5px solid #F0E0CA; background: #FFFFFF; padding: 12px 14px; font: inherit; font-size: 16px; line-height: 1.45; color: #3A2E25; resize: none">When I tick an item in the Basket, the progress bar jumps back for a second. It would also be nice to see how much I spent per shop.</textarea>
+<p style="margin: 20px 0 0; font-size: 14px; font-weight: 700; color: #7A6555">Photos (optional)</p>
+<div style="margin-top: 8px; display: flex; gap: 10px"><div style="position: relative; width: 88px; height: 88px; border-radius: 14px; overflow: hidden; border: 1.5px solid #F0E0CA; flex: none"><svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><rect width="88" height="88" fill="#FDEBC8"/><rect x="10" y="10" width="44" height="8" rx="4" fill="#3A2E25" opacity=".75"/><rect x="10" y="26" width="68" height="14" rx="5" fill="#FFFFFF"/><rect x="10" y="46" width="68" height="14" rx="5" fill="#FFFFFF"/><rect x="56" y="49" width="18" height="8" rx="4" fill="#F2A93B"/><rect x="10" y="66" width="68" height="14" rx="5" fill="#FFFFFF"/></svg><button aria-label="Remove attachment" style="position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 999px; border: none; background: rgba(58,46,37,.8); color: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div style="position: relative; width: 88px; height: 88px; border-radius: 14px; overflow: hidden; border: 1.5px solid #F0E0CA; flex: none"><svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><rect width="88" height="88" fill="#F3E2C9"/><rect x="10" y="10" width="44" height="8" rx="4" fill="#3A2E25" opacity=".75"/><rect x="10" y="26" width="68" height="14" rx="5" fill="#FFFFFF"/><rect x="10" y="46" width="68" height="14" rx="5" fill="#FFFFFF"/><rect x="56" y="49" width="18" height="8" rx="4" fill="#F2A93B"/><rect x="10" y="66" width="68" height="14" rx="5" fill="#FFFFFF"/></svg><button aria-label="Remove attachment" style="position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 999px; border: none; background: rgba(58,46,37,.8); color: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><a href="M-FeedbackAttach.dc.html" aria-label="Add attachment" style="width: 88px; height: 88px; border-radius: 14px; border: 2px dashed #E3C9A4; background: #FFFFFF; color: #9A5B00; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; flex: none; box-sizing: border-box"><span style="font-size: 26px; font-weight: 700; line-height: 1">+</span><span style="font-size: 13px; font-weight: 700">Add</span></a></div>
+<a href="M-FeedbackThanks.dc.html" style="margin-top: 20px; height: 50px; border-radius: 14px; border: none; background: #F2A93B; color: #3A2E25; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none; height: 56px; border-radius: 16px; font-size: 17px">Send</a>
+<p style="margin: 8px 0 0; text-align: center; font-size: 12px; color: #7A6555">Sample text and screenshots, for the mockup only</p>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

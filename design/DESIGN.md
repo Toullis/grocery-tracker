@@ -68,6 +68,15 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | Removed: choose a list (v17, on the removed person's phone) | `M-Removed.dc.html` |
 | Leave: choose a list (v17) | `M-LeaveConfirm.dc.html` |
 | After leaving (v17) | `M-Left.dc.html` |
+| Side menu: Send feedback (v18, under Settings) | `M-MenuFeedback.dc.html` |
+| Send feedback, empty: Send faded (v18) | `M-Feedback.dc.html` |
+| Add photo: camera or gallery (v18) | `M-FeedbackAttach.dc.html` |
+| Send feedback, filled in (v18) | `M-FeedbackFilled.dc.html` |
+| Sent: "Thanks for your feedback!" (v18) | `M-FeedbackThanks.dc.html` |
+| Sent while offline (v18) | `M-FeedbackOffline.dc.html` |
+| Back online: "Your feedback was sent" (v18) | `M-FeedbackSentLater.dc.html` |
+| Send feedback, signed out (v18) | `M-FeedbackSignedOut.dc.html` |
+| The email you receive (v18, made by the feedback-email function, not by the app) | `M-FeedbackEmail.dc.html` |
 | Remove photo confirm (step 7) | `M-PhotoRemove.dc.html` |
 
 Sample texts in mockups ("panos@example.com", "Maria", member dates, item counts) are
@@ -192,3 +201,12 @@ which makes the space after it look missing.
   filled ink dot. Name 16px/700, sub-line 13px `--muted`.
 - **Leave / Removed window:** centred dialog. Title, "Choose which list you would like to continue with.", two radio
   rows ("<household name>" · "Keep a copy of this list" chosen by default; "New list" · "Start with the starter list").
+
+## Feedback parts (v18)
+
+- **Page:** back arrow to the list, title "Send feedback". Label "What would you like to tell us?" (14px/700 `--muted`),
+  textarea 180px tall, radius 14px, white, 1.5px `--line`, placeholder "A problem, an idea, anything…", maxlength 1000.
+- **Photos (optional):** 88×88 tiles, radius 14px, with a 28px dark round × at the top right; a dashed "+ Add" tile
+  (2px dashed #E3C9A4, `--icon` colour) while fewer than 3. No caption under them.
+- **Send:** 56px main button, faded (opacity .45) until something is typed.
+- **Signed out:** 72px tint tile with the message icon, "Sign in to send feedback", a main "Sign in" button.
