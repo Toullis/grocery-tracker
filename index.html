@@ -559,25 +559,50 @@
     #sign-out { min-height: 56px; margin-top: auto; border-color: var(--edge); border-radius: 16px; background: var(--card); color: var(--danger); font-weight: 800; }
     #page-account .card + #sign-out { margin-top: auto; }
 
+    #join-note { margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: var(--tint); font-size: 15px; font-weight: 700; }
+
     .household-name, .member { display: flex; align-items: center; gap: 12px; min-height: 60px; }
     .household-name b { flex: 1; min-width: 0; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
-    .household-name > span { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; opacity: .6; }
+    #edit-household { flex: none; height: 44px; padding: 0 4px; font-size: 15px; font-weight: 800; text-decoration: underline var(--accent) 2px; text-underline-offset: 5px; }
     .member { min-height: 58px; border-top: 1px dashed var(--line); font-weight: 600; }
-    .member span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-    .member small { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .member .avatar { background: var(--tint); }
+    .member.me .avatar { background: var(--accent); }
+    .member > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .member small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .member button { position: relative; flex: none; height: 36px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 12px; color: var(--danger); font-size: 14px; font-weight: 700; }
+    .member button::after { content: ""; position: absolute; inset: -6px; } /* easier to hit than it looks */
+    #member-count { padding: 10px 0 8px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
     #page-household .card { padding-top: 6px; padding-bottom: 6px; }
-
-    /* Coming soon: visibly off, and nothing in it can be tapped */
-    #page-household .card.off { opacity: .55; }
-    .card.off .button:disabled { opacity: 1; }
     #invite.card { padding: 16px; }
     #invite p { color: var(--muted-2); font-size: 15px; }
-    #invite .code { display: grid; place-items: center; height: 64px; margin-top: 12px; border-radius: 16px; background: var(--tint); font-size: 30px; font-weight: 800; letter-spacing: 4px; }
-    #invite div:last-child { display: flex; gap: 10px; margin-top: 12px; }
-    #join.card { display: flex; gap: 10px; padding: 14px; }
-    #join .field { flex: 1; min-width: 0; }
-    #join .field::placeholder { color: var(--muted); opacity: 1; }
-    #join .button { width: auto; padding: 0 20px; border-color: transparent; background: var(--ink); color: #FFFFFF; font-weight: 800; }
+    #invite-code { display: grid; place-items: center; height: 64px; margin-top: 12px; border-radius: 16px; background: var(--tint); font-size: 30px; font-weight: 800; letter-spacing: 4px; }
+    .side-by-side { display: flex; gap: 10px; }
+    .side-by-side .button { flex: 1; }
+    #invite .side-by-side { margin-top: 12px; }
+    #new-code { width: 100%; height: 44px; margin-top: 6px; color: var(--muted-2); font-size: 15px; font-weight: 700; text-decoration: underline; }
+    #new-code:disabled { opacity: .45; }
+    #join-form.card { padding: 14px; }
+    #join-code { flex: 1; min-width: 0; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+    #join-code::placeholder { color: var(--muted); opacity: 1; text-transform: none; }
+    #join-form .button { flex: none; width: auto; padding: 0 20px; border-color: transparent; background: var(--ink); color: #FFFFFF; font-weight: 800; }
+    #join-form .error { margin-top: 8px; }
+    #leave-household { margin-top: 22px; background: var(--card); color: var(--danger); font-weight: 800; }
+
+    #edit-household-sheet .label { font-variant-numeric: tabular-nums; }
+    #edit-household-sheet .name-label { display: flex; align-items: baseline; justify-content: space-between; }
+    .name-label span { font-size: 13px; }
+    #edit-household-sheet .field { height: 52px; }
+    #edit-household-sheet p.label { margin: 18px 0 0; }
+    #edit-household-sheet .side-by-side { margin-top: 18px; }
+
+    /* One choice out of a few: Edit household, and the list to continue with */
+    .option { position: relative; display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 13.5px 15.5px; cursor: pointer; }
+    .option span { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+    .option small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .option input { -webkit-appearance: none; appearance: none; flex: none; width: 22px; height: 22px; border: 2px solid var(--edge); border-radius: 999px; cursor: inherit; }
+    .option input:checked { border-color: var(--ink); background: radial-gradient(var(--ink) 5.5px, transparent 6.5px); }
+    .option i { position: absolute; inset: 0; border: 1.5px solid var(--line); border-radius: 16px; pointer-events: none; }
+    .option input:checked ~ i { border: 2px solid var(--ink); }
 
     /* ---- Sync status: under the app's name in the menu, and on Account ---- */
 
@@ -839,7 +864,7 @@
 
     /* ---- Are you sure? ---- */
 
-    #ask, #keep {
+    #ask, #keep, #leave {
       width: calc(100% - 56px);
       max-width: 24rem;
       margin: auto;
@@ -848,9 +873,13 @@
       box-shadow: 0 12px 40px rgba(58, 46, 37, .3);
     }
 
-    #ask h2, #keep h2 { font-size: 21px; }
-    #ask p, #keep p { margin-top: 8px; color: var(--muted-2); font-size: 15px; }
+    #ask h2, #keep h2, #leave h2 { font-size: 21px; }
+    #ask p, #keep p, #leave p { margin-top: 8px; color: var(--muted-2); font-size: 15px; }
     #ask div { display: flex; gap: 10px; margin-top: 20px; }
+
+    #leave { width: calc(100% - 40px); }
+    #leave p { margin-bottom: 14px; line-height: 1.45; }
+    #leave .side-by-side { margin-top: 18px; }
 
     #keep { width: calc(100% - 48px); }
     #keep p { margin-bottom: 18px; }
@@ -1012,6 +1041,7 @@
 
     <div class="account-form" id="page-signin" hidden>
       <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-basket"/></svg></span>
+      <p id="join-note" role="status" hidden>Sign in or create an account to join the household.</p>
       <h1>Sign in</h1>
       <p>Keep your list safe, use it on any phone and share it with your household.</p>
       <form id="signin-form" novalidate>
@@ -1134,34 +1164,36 @@
       <button class="button" type="button" id="sign-out">Sign out</button>
     </div>
 
-    <!-- Rename, Invite and Join are for a later step: they only show what is coming -->
     <div id="page-household" hidden>
       <h2 class="section">Your household</h2>
       <div class="card">
         <div class="household-name">
           <b id="household-name"></b>
-          <span>Rename <span class="pill">Coming soon</span></span>
+          <button type="button" id="edit-household" aria-label="Edit household" hidden>Edit</button>
         </div>
-        <div class="member">
-          <span class="avatar" id="member-letter" aria-hidden="true"></span>
-          <span id="member-name"></span>
-          <small>You</small>
-        </div>
+        <div id="members"></div>
+        <p id="member-count"></p>
       </div>
-      <h2 class="section">Invite someone <span class="pill">Coming soon</span></h2>
-      <div class="card off" id="invite">
+      <h2 class="section">Invite someone</h2>
+      <div class="card" id="invite">
         <p>Anyone with this code can join and sees the same list.</p>
-        <div class="code" aria-hidden="true">••• •••</div>
-        <div>
-          <button class="button main" type="button" disabled>Share code</button>
-          <button class="button" type="button" disabled>Copy</button>
+        <div id="invite-code"></div>
+        <div class="side-by-side">
+          <button class="button main" type="button" id="share-code">Share code</button>
+          <button class="button" type="button" id="copy-code">Copy</button>
         </div>
+        <button type="button" id="new-code">Make a new code</button>
       </div>
-      <h2 class="section">Join another household <span class="pill">Coming soon</span></h2>
-      <div class="card off" id="join">
-        <input class="field" placeholder="Enter invite code" aria-label="Invite code" disabled>
-        <button class="button" type="button" disabled>Join</button>
-      </div>
+      <h2 class="section">Join another household</h2>
+      <form class="card" id="join-form" novalidate>
+        <div class="side-by-side">
+          <input class="field" id="join-code" placeholder="Enter invite code" maxlength="7" aria-label="Invite code" aria-describedby="join-error"
+            autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+          <button class="button" id="join">Join</button>
+        </div>
+        <p class="error" id="join-error" role="alert" hidden></p>
+      </form>
+      <button class="button" type="button" id="leave-household" hidden>Leave household</button>
     </div>
   </main>
 
@@ -1363,12 +1395,42 @@
     <button class="link-button" type="button" data-close>Cancel</button>
   </dialog>
 
+  <dialog class="sheet" id="edit-household-sheet" aria-labelledby="edit-household-title">
+    <form id="edit-household-form" novalidate>
+      <h2 id="edit-household-title" tabindex="-1" autofocus>Edit household</h2>
+      <label class="label name-label" for="new-household-name">Household name <span id="name-length" aria-hidden="true"></span></label>
+      <input class="field" id="new-household-name" maxlength="30" autocomplete="off">
+      <p class="label" id="owner-label">Owner</p>
+      <div id="owners" role="radiogroup" aria-labelledby="owner-label"></div>
+      <div class="side-by-side">
+        <button class="button" type="button" data-close>Cancel</button>
+        <button class="button main" id="save-household">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- For who leaves a household, and for who was removed from one -->
+  <dialog id="leave" role="alertdialog" aria-labelledby="leave-title" aria-describedby="leave-text">
+    <h2 id="leave-title" tabindex="-1" autofocus></h2>
+    <p id="leave-text">Choose which list you would like to continue with.</p>
+    <label class="option">
+      <input type="radio" name="next-list" id="leave-keep"><span><span id="leave-name"></span> <small>Keep a copy of this list</small></span><i></i>
+    </label>
+    <label class="option">
+      <input type="radio" name="next-list" id="leave-new"><span>New list <small>Start with the starter list</small></span><i></i>
+    </label>
+    <div class="side-by-side">
+      <button class="button" type="button" id="leave-cancel" data-close>Cancel</button>
+      <button type="button" id="leave-yes"></button>
+    </div>
+  </dialog>
+
   <script src="config.js"></script>
   <!-- Supabase's own code, only for syncing. "defer": the list never waits for it. -->
   <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v16';
+    const APP_VERSION = 'v17';
 
     const $ = id => document.getElementById(id);
 
@@ -2402,6 +2464,9 @@
       for (const name of [...SIGNED_OUT_PAGES, ...SIGNED_IN_PAGES]) $(`page-${name}`).hidden = page !== name;
       hidePasswords();
       showAccount();
+      $('join-note').hidden = !waitingCode();
+      if (page === 'household') refreshHousehold();
+      else showJoinError();
       fillProfilePage(page);
       $('page-soon').hidden = !SOON[page];
       if (SOON[page]) {
@@ -2423,6 +2488,7 @@
       });
       window.scrollTo(0, 0);
       if (data) layout(); // the header depends on what is on the screen
+      setTimeout(joinFromLink);
     }
 
     const tabScroll = {}; // where each tab was, to come back to the same place
@@ -2442,7 +2508,8 @@
     // "Grocery list" in the menu and "Back to my list" always open the List, also from the Basket
     document.querySelectorAll('a[href="#list"]').forEach(link => { link.onclick = () => openTab('list'); });
 
-    window.addEventListener('hashchange', showPage);
+    // An invite link first becomes #household, and that change comes here again
+    window.addEventListener('hashchange', () => { if (!takeInviteLink()) showPage(); });
     $('open-menu').onclick = () => $('menu').showModal();
     $('version').textContent = `Version ${APP_VERSION}`;
     $('settings-version').textContent = APP_VERSION;
@@ -2460,7 +2527,7 @@
       };
       let startedOutside = false;
       dialog.addEventListener('pointerdown', event => { startedOutside = isOutside(event); });
-      dialog.addEventListener('click', event => { if (startedOutside && isOutside(event)) dialog.close(); });
+      dialog.addEventListener('click', event => { if (startedOutside && isOutside(event) && !dialog.classList.contains('stay')) dialog.close(); });
     }
 
     /* ---------- Sync: this phone and the cloud ---------- */
@@ -2479,10 +2546,12 @@
     const FETCH_AT_ONCE = 1000;
 
     // null while nobody is signed in, or { householdId, changed: [ids of items not sent yet],
-    // categoryOrderChanged, lastPulledAt, lastSyncedAt, email, householdName, members, signedOut }
+    // categoryOrderChanged, lastPulledAt, lastSyncedAt, email, householdName, members, signedOut,
+    // and since v17: userId, membersInfo, inviteCode, newHome (see makeOwnHousehold), photoCopies (see sendPhotoCopies) }
     let sync = null;
     let cloud = null; // the Supabase client: made when first needed, so signed out nothing contacts it
     let channel = null; // the live updates
+    let closing = null; // the previous ones, while they are being closed
     let running = null; // the sync that is busy right now
     let syncTimer = null;
     let failures = 0;
@@ -2576,7 +2645,7 @@
     }
 
     const fetchHousehold = householdId => answer(cloud.from('households')
-      .select('name, category_order, category_order_updated_at, household_members(user_id)')
+      .select('name, invite_code, category_order, category_order_updated_at, household_members(user_id)')
       .eq('id', householdId).maybeSingle());
 
     const lastReceived = items => items.length ? items[items.length - 1].server_updated_at : null;
@@ -2620,6 +2689,7 @@
       } catch (err) {
         if (sync !== mine) return;
         console.warn('Sync failed, trying again later:', err.message);
+        if (!err.offline) checkMembership(mine); // the cloud refuses everything from someone who was removed
         unreachable = !!err.offline;
         syncSoon(RETRY_MS[Math.min(failures++, RETRY_MS.length - 1)]);
       }
@@ -2654,8 +2724,9 @@
       const askedAt = Date.now();
       const [items, household] = await Promise.all([fetchItems(mine.householdId, since), fetchHousehold(mine.householdId)]);
       if (sync !== mine) return;
+      if (!household) throw new Error('Not a member of this household any more');
       takeItems(items, askedAt);
-      if (household) takeHousehold(household);
+      takeHousehold(household);
       mine.lastPulledAt = lastReceived(items) || mine.lastPulledAt; // last, so a crash only means fetching again
       saveSync();
     }
@@ -2695,9 +2766,14 @@
       return found;
     }
 
-    function takeHousehold({ name, category_order, category_order_updated_at, household_members }) {
+    function takeHousehold({ name, invite_code, category_order, category_order_updated_at, household_members }) {
       sync.householdName = name;
-      if (household_members) sync.members = household_members.length; // live updates don't include them
+      if (invite_code) sync.inviteCode = invite_code;
+      if (household_members) { // live updates don't include them
+        sync.members = household_members.length;
+        const ids = list => list.map(member => member.user_id).sort().join();
+        if (sync.membersInfo && ids(sync.membersInfo) !== ids(household_members)) refreshHousehold();
+      }
       if (isNewer(category_order_updated_at, data.category_order_updated_at)) {
         data.category_order = completeOrder(category_order);
         data.category_order_updated_at = new Date(category_order_updated_at).toISOString();
@@ -2712,8 +2788,9 @@
     /* ---- Live updates ---- */
 
     async function listen() {
-      if (channel) return;
       const mine = sync;
+      await closing; // closing the old ones also closes one that is opened meanwhile
+      if (channel || sync !== mine || !signedIn()) return;
       const take = takeRow => ({ new: row }) => {
         if (sync !== mine || !row || !row.id) return;
         takeRow(row);
@@ -2726,7 +2803,12 @@
       // A new name each time: the library would hand back an old channel that is still closing
       const made = channel = cloud.channel(`household-${Date.now()}`)
         .on('postgres_changes', { ...table('items'), filter: `household_id=eq.${mine.householdId}` }, take(row => takeItems([row])))
-        .on('postgres_changes', { ...table('households'), filter: `id=eq.${mine.householdId}` }, take(takeHousehold));
+        .on('postgres_changes', { ...table('households'), filter: `id=eq.${mine.householdId}` }, take(takeHousehold))
+        .on('postgres_changes', { ...table('household_members'), filter: `household_id=eq.${mine.householdId}` }, () => {
+          if (sync !== mine) return;
+          refreshHousehold();
+          syncSoon(0); // also finds out if it was this person who was removed
+        });
       await cloud.realtime.setAuth(); // without this, it can open before it knows who is signed in, and stay silent
       if (channel !== made) return;
       made.subscribe(status => {
@@ -2748,6 +2830,8 @@
         unreachable = true;
       }
       if (!profileLoaded) loadProfile();
+      if (currentPage() === 'household') refreshHousehold();
+      setTimeout(joinFromLink);
       return syncNow();
     }
 
@@ -2757,7 +2841,7 @@
       unreachable = false;
       channel = null;
       profileLoaded = false;
-      if (cloud) cloud.removeAllChannels();
+      if (cloud) closing = cloud.removeAllChannels().catch(err => console.warn(err));
     }
 
     // The library throws the sign-in away when it no longer works, e.g. after a password change.
@@ -2767,6 +2851,7 @@
       sync.signedOut = true;
       saveSync();
       stopSync();
+      closeLeave();
       if (SIGNED_IN_PAGES.includes(currentPage())) showPage();
       showAccount();
       showToast('You were signed out. Sign in again to keep syncing.');
@@ -2776,9 +2861,11 @@
       const before = signedIn();
       const mine = sync;
       readSync();
-      if (mine && sync) sync = Object.assign(mine, sync); // a sync that is busy keeps working with it
-      if (before && !signedIn()) stopSync();
-      if (!before) startSync();
+      const moved = before && signedIn() && mine.householdId !== sync.householdId; // joined or left a household there
+      if (mine && sync && !moved) sync = Object.assign(mine, sync); // a sync that is busy keeps working with it
+      if (before && (moved || !signedIn())) stopSync();
+      if (moved) forgetScreen();
+      if (!before || moved) startSync();
       if (before !== signedIn()) showPage();
       else showAccount();
     }
@@ -2845,9 +2932,9 @@
       ]);
     }
 
-    const forgetPhotos = () => {
+    const forgetPhotos = async () => {
       clearTimeout(photosTimer);
-      if (window.caches) caches.delete(PHOTO_CACHE).catch(err => console.warn(err));
+      if (window.caches) await caches.delete(PHOTO_CACHE).catch(err => console.warn(err));
     };
 
     /* ---- In the background: fetch what is missing, tidy up what isn't used ---- */
@@ -2867,6 +2954,7 @@
       const mine = sync;
       try {
         await clearDeletedPhotos(mine);
+        await sendPhotoCopies(mine);
         await downloadPhotos(mine);
         if (sync === mine) await removeUnusedPhotos();
       } catch (err) {
@@ -2887,6 +2975,35 @@
         if (sync !== mine) return;
         setPhoto(id, null);
         await dropPhoto(path);
+      }
+    }
+
+    // After leaving a household with a copy of its list: its photos are on this phone, and are uploaded for the
+    // new items here. What doesn't get through is tried again after the next sync, also after a restart.
+    async function sendPhotoCopies(mine) {
+      for (const [id, path] of Object.entries(mine.photoCopies || {})) {
+        if (sync !== mine) return;
+        if (mine.changed.includes(id)) continue; // the item itself must be in the cloud first
+        const free = () => { const item = itemById(id); return item && !item.deleted_at && !item.photo_path && !uploads.has(id); };
+        const photo = free() ? await readPhoto(path) : null;
+        try {
+          if (photo) {
+            await answer(photoFiles().upload(path, photo, { contentType: 'image/jpeg', upsert: false })).catch(err => {
+              if (!/exists/i.test(err.message)) throw err; // it did arrive the last time
+            });
+            if (sync !== mine) return;
+            if (free()) {
+              await linkPhoto(id, path);
+              if (sync !== mine) return;
+              setPhoto(id, path);
+            } else if (itemById(id)?.photo_path !== path) dropPhoto(path); // they chose another photo in the meantime
+          }
+        } catch (err) {
+          console.warn("Couldn't copy a photo:", err.message);
+          if (err.offline) continue;
+        }
+        delete mine.photoCopies[id];
+        saveSync();
       }
     }
 
@@ -2913,7 +3030,8 @@
     async function removeUnusedPhotos() {
       const cache = await caches.open(PHOTO_CACHE);
       const saved = await cache.keys();
-      const used = new Set([...data.items.map(item => item.photo_path), ...[...uploads.values()].map(upload => upload.path)]
+      const used = new Set([...data.items.map(item => item.photo_path), ...[...uploads.values()].map(upload => upload.path),
+        ...Object.values(sync.photoCopies || {})]
         .filter(Boolean).map(photoKey));
       await Promise.all(saved.filter(({ url }) => !used.has(new URL(url).pathname)).map(request => cache.delete(request)));
     }
@@ -3160,16 +3278,16 @@
       $('menu-person').hidden = isIn && !firstName;
       $('menu-profile').hidden = !isIn;
       $('menu-signin').hidden = isIn;
-      if (!isIn) return;
+      if (!isIn) return $('members').replaceChildren(); // no names stay behind after signing out
       const letter = [...(firstName || sync.email)][0].toUpperCase();
-      for (const id of ['account-letter', 'member-letter', 'menu-letter']) $(id).textContent = letter;
-      $('member-name').textContent = firstName || sync.email;
+      for (const id of ['account-letter', 'menu-letter']) $(id).textContent = letter;
       // Until the name is known, the email takes its place
       $('account-name').textContent = firstName ? [firstName, profile.last_name].filter(Boolean).join(' ') : sync.email;
       $('account-email').textContent = sync.email;
       $('account-email').hidden = !firstName;
-      $('account-household').textContent = $('household-name').textContent = sync.householdName;
+      $('account-household').textContent = sync.householdName;
       $('account-members').textContent = `${sync.members} ${sync.members === 1 ? 'member' : 'members'}`;
+      showHousehold();
     }
 
     const NO_CONNECTION = "Can't reach the server. Check your connection.";
@@ -3343,12 +3461,14 @@
       localStorage.removeItem(PROFILE_KEY);
     }
 
-    async function signedInUser() {
+    async function currentUser() {
       connect();
       const { data: { session } } = await cloud.auth.getSession();
       if (!session) throw new Error('Not signed in');
-      return session.user.id;
+      return session.user;
     }
+
+    const signedInUser = async () => (await currentUser()).id;
 
     async function loadProfile() {
       if (!signedIn() || !navigator.onLine) return;
@@ -3361,6 +3481,7 @@
         takeProfile(userId, row);
         if (nameMissing() !== (currentPage() === 'yourname')) showPage();
         else if (!profileTouched) fillProfilePage(currentPage(), true);
+        joinFromLink(); // it waits until the name is known
       } catch (err) {
         console.warn("Couldn't load the profile, trying again later:", err.message);
       }
@@ -3537,12 +3658,12 @@
     $('keep-phone').onclick = () => $('keep').close('phone');
 
     // From here on, this phone's list is the list of that household
-    function linkTo(householdId, user, { changed = [], categoryOrderChanged = false, lastPulledAt = null }) {
+    function linkTo(householdId, user, { changed = [], categoryOrderChanged = false, lastPulledAt = null, householdName = 'Our home' }) {
       data.household_id = householdId;
       data.items.forEach(item => { item.household_id = householdId; });
       sync = {
         householdId, changed, categoryOrderChanged, lastPulledAt, lastSyncedAt: null,
-        email: user.email, householdName: 'Our home', members: 1, signedOut: false
+        email: user.email, userId: user.id, householdName, members: 1, signedOut: false
       };
       if (profile?.user_id !== user.id) forgetProfile(); // that of the account that was signed in before
       save(); // before saveSync(), because another open tab checks that the two belong together
@@ -3587,15 +3708,20 @@
         data.category_order_updated_at = dateAfter(household.category_order_updated_at);
         linkTo(id, user, { changed: [...deleted.map(item => item.id), ...mine], categoryOrderChanged: true, lastPulledAt });
       } else {
-        data = {
-          household_id: id,
-          category_order: completeOrder(household.category_order),
-          category_order_updated_at: new Date(household.category_order_updated_at).toISOString(),
-          items: items.map(fromCloud)
-        };
-        linkTo(id, user, { lastPulledAt });
+        takeList(household, items, id, user);
       }
       return finishSignIn(household, keep === 'untouched' ? page : 'list');
+    }
+
+    // The list on this phone is replaced by that of the household
+    function takeList(household, items, id, user) {
+      data = {
+        household_id: id,
+        category_order: completeOrder(household.category_order),
+        category_order_updated_at: new Date(household.category_order_updated_at).toISOString(),
+        items: items.map(fromCloud)
+      };
+      linkTo(id, user, { lastPulledAt: lastReceived(items) });
     }
 
     async function createHousehold(user, page) {
@@ -3630,6 +3756,7 @@
     // After the whole list was replaced: nothing on the screen may still point to the old one
     function forgetScreen() {
       $('picker').onclose = $('ask').onclose = null;
+      closeLeave();
       document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
       hideToast();
       $('search').value = '';
@@ -3648,12 +3775,17 @@
       yes: signOut
     });
 
-    async function signOut() {
-      $('sign-out').disabled = true;
-      // One last sync. It must get through, because after this the only copy is the one in the cloud.
+    // One last sync, before this phone's list is replaced
+    async function sendEverything() {
       await Promise.all([...uploads.values()].map(upload => upload.done));
       await running;
       await syncNow();
+      if (signedIn() && navigator.onLine && Object.keys(sync.photoCopies || {}).length) await sendPhotoCopies(sync);
+    }
+
+    async function signOut() {
+      $('sign-out').disabled = true;
+      await sendEverything(); // it must get through, because after this the only copy is the one in the cloud
       $('sign-out').disabled = false;
       if (!signedIn()) return;
       if (!navigator.onLine || unreachable) return showToast('Connect to the internet to sign out safely');
@@ -3673,6 +3805,551 @@
       goTo('signin');
     }
 
+    /* ---------- Household: members, invite code, join and leave ---------- */
+
+    // Everyone is in exactly one household. Every change goes through a function in the database
+    // (supabase/004_households.sql), which also checks who may do what.
+
+    const JOIN_KEY = 'groceryTracker:join'; // the code of an invite link that was opened, until it's used
+    const MAX_MEMBERS = 6;
+    const NO_HOUSEHOLD_CHANGE = 'Connect to the internet to change the household';
+    const HOUSEHOLD_FAILED = "Couldn't change the household. Try again.";
+    const WRONG_CODE = "This code doesn't work. Check it or ask for a new one.";
+    const HOUSEHOLD_FULL = 'This household is full.';
+
+    const cleanCode = text => text.replace(/[^a-z0-9]/gi, '').toUpperCase();
+    const shownCode = code => `${code.slice(0, 3)} ${code.slice(3)}`.trim();
+
+    /* ---- The page ---- */
+
+    const isMe = member => member.user_id === sync.userId;
+    const isOwner = () => !!sync.membersInfo?.some(member => isMe(member) && member.role === 'owner');
+    const mustHandOver = () => isOwner() && sync.membersInfo.length > 1;
+    const memberName = member => (isMe(member) && profile?.first_name) || member.first_name || 'Member';
+    const joinedOn = member => `Joined ${new Date(member.joined_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
+
+    function memberRow(member) {
+      const row = element('div', isMe(member) ? 'member me' : 'member');
+      const name = memberName(member);
+      const letter = element('span', 'avatar', [...name][0].toUpperCase());
+      letter.setAttribute('aria-hidden', 'true');
+      const about = [isMe(member) && 'You', member.role === 'owner' ? 'Owner' : member.joined_at && joinedOn(member)];
+      const text = element('span', '', name);
+      text.append(' ', element('small', '', about.filter(Boolean).join(' · ')));
+      row.append(letter, text);
+      if (isOwner() && !isMe(member)) {
+        const button = element('button', '', 'Remove');
+        button.type = 'button';
+        button.setAttribute('aria-label', `Remove ${name}`);
+        button.onclick = () => askRemove(member);
+        row.append(button);
+      }
+      return row;
+    }
+
+    // What we knew last is kept, so the page also works offline
+    function showHousehold() {
+      const { householdName, inviteCode, membersInfo } = sync;
+      $('household-name').textContent = householdName;
+      $('edit-household').hidden = !isOwner();
+      $('members').replaceChildren(...(membersInfo || [{ user_id: sync.userId }]).map(memberRow));
+      $('member-count').textContent = `${sync.members} of ${MAX_MEMBERS} members`;
+      $('invite-code').textContent = inviteCode ? shownCode(inviteCode) : '••• •••';
+      for (const id of ['share-code', 'copy-code', 'new-code']) $(id).disabled = !inviteCode;
+      $('leave-household').hidden = !membersInfo || membersInfo.length < 2;
+      if (!$('edit-household-sheet').open) return;
+      if (isOwner()) showOwners(); // someone may have joined or left
+      else $('edit-household-sheet').close();
+    }
+
+    let householdAsk = 0; // only the newest request counts
+
+    // Resolves to true if the page is up to date now
+    async function refreshHousehold() {
+      if (!signedIn() || !cloud || !navigator.onLine) return false;
+      const mine = sync;
+      const asked = ++householdAsk;
+      try {
+        const userId = await signedInUser();
+        const p_household = mine.householdId;
+        const members = await answer(cloud.rpc('household_members_info', { p_household }));
+        if (sync !== mine) return false;
+        if (!members.some(member => member.user_id === userId)) {
+          checkMembership(mine);
+          return false;
+        }
+        const code = mine.inviteCode || await answer(cloud.rpc('get_invite_code', { p_household }));
+        if (sync !== mine) return false;
+        if (asked === householdAsk || !mine.membersInfo) {
+          Object.assign(mine, { userId, membersInfo: members, members: members.length });
+          mine.inviteCode ||= code;
+          saveSync();
+          showAccount();
+        }
+        return true;
+      } catch (err) {
+        console.warn("Couldn't load the household:", err.message);
+        return false;
+      }
+    }
+
+    // Nothing can be tapped while the household changes, so no edit gets lost halfway
+    async function changeHousehold(work) {
+      if (!navigator.onLine) {
+        showToast(NO_HOUSEHOLD_CHANGE, null, false);
+        return false;
+      }
+      document.body.inert = true;
+      try {
+        connect();
+        await work();
+        return true;
+      } catch (err) {
+        console.warn("Couldn't change the household:", err.message);
+        showToast(HOUSEHOLD_FAILED, null, false);
+        return false;
+      } finally {
+        await refreshHousehold();
+        document.body.inert = false;
+      }
+    }
+
+    /* ---- The invite code ---- */
+
+    async function copyCode() {
+      try {
+        await navigator.clipboard.writeText(shownCode(sync.inviteCode));
+        showToast('Code copied');
+      } catch (err) {
+        console.warn(err);
+        showToast("Couldn't copy the code", null, false);
+      }
+    }
+
+    $('copy-code').onclick = copyCode;
+
+    $('share-code').onclick = () => {
+      if (!navigator.share) return copyCode();
+      const code = sync.inviteCode;
+      const text = `Join my grocery list on Grocery Tracker app: ${location.origin}${location.pathname}#join=${code}. `
+        + `Or enter the code ${shownCode(code)} in Household`;
+      navigator.share({ text }).catch(err => { if (err.name !== 'AbortError') copyCode(); });
+    };
+
+    $('new-code').onclick = () => {
+      if (!navigator.onLine) return showToast(NO_HOUSEHOLD_CHANGE, null, false);
+      ask({
+        title: 'Make a new code?',
+        text: 'The current code stops working. People already in the household stay.',
+        action: 'New code',
+        yes: () => changeHousehold(async () => {
+          const mine = sync;
+          mine.inviteCode = await answer(cloud.rpc('new_invite_code', { p_household: mine.householdId }));
+        })
+      });
+    };
+
+    /* ---- Owner only: name, owner, remove someone ---- */
+
+    let nextOwner = null; // the user id chosen in the sheet
+    const typedHouseholdName = () => $('new-household-name').value.trim();
+
+    function openEditHousehold() {
+      $('new-household-name').value = sync.householdName;
+      nextOwner = sync.userId;
+      showOwners();
+      $('edit-household-sheet').showModal();
+      ignoreDoubleTap();
+    }
+
+    function showOwners() {
+      if (!sync.membersInfo.some(member => member.user_id === nextOwner)) nextOwner = sync.userId;
+      $('owners').replaceChildren(...sync.membersInfo.map(member => {
+        const row = element('label', 'option');
+        const input = element('input');
+        input.type = 'radio';
+        input.name = 'owner';
+        input.checked = member.user_id === nextOwner;
+        input.onchange = () => { nextOwner = member.user_id; showSaveHousehold(); };
+        const text = element('span', '', memberName(member));
+        text.append(' ', element('small', '', isMe(member) ? 'You' : joinedOn(member)));
+        row.append(input, text, element('i'));
+        return row;
+      }));
+      showSaveHousehold();
+    }
+
+    function showSaveHousehold() {
+      $('name-length').textContent = `${$('new-household-name').value.length}/30`;
+      const name = typedHouseholdName();
+      $('save-household').disabled = !name || (name === sync.householdName && nextOwner === sync.userId);
+    }
+
+    $('edit-household').onclick = openEditHousehold;
+    $('new-household-name').oninput = showSaveHousehold;
+
+    $('edit-household-form').onsubmit = event => {
+      event.preventDefault();
+      if ($('save-household').disabled) return;
+      if (!navigator.onLine) return showToast(NO_HOUSEHOLD_CHANGE, null, false);
+      const member = sync.membersInfo.find(({ user_id }) => user_id === nextOwner);
+      if (isMe(member)) return saveHousehold(typedHouseholdName(), null);
+      const name = typedHouseholdName();
+      $('edit-household-sheet').close();
+      ask({
+        title: `Make ${memberName(member)} the owner?`,
+        text: 'You won’t be able to edit the household or remove members any more.',
+        action: 'Make owner',
+        yes: () => saveHousehold(name, member.user_id),
+        no: () => { // back to the sheet, with what was typed and chosen
+          if (!isOwner()) return;
+          showOwners();
+          $('edit-household-sheet').showModal();
+        }
+      });
+    };
+
+    // The name first: after handing over, this person can't change it any more
+    async function saveHousehold(name, owner) {
+      const saved = await changeHousehold(async () => {
+        const mine = sync;
+        const p_household = mine.householdId;
+        if (name !== mine.householdName) mine.householdName = await answer(cloud.rpc('rename_household', { p_household, p_name: name }));
+        if (owner) await answer(cloud.rpc('transfer_ownership', { p_household, p_new_owner: owner }));
+      });
+      if (saved && $('edit-household-sheet').open) $('edit-household-sheet').close();
+      showAccount();
+    }
+
+    function askRemove(member) {
+      if (!navigator.onLine) return showToast(NO_HOUSEHOLD_CHANGE, null, false);
+      ask({
+        title: `Remove ${memberName(member)}?`,
+        action: 'Remove',
+        danger: true,
+        yes: () => changeHousehold(() => answer(cloud.rpc('remove_member', { p_household: sync.householdId, p_user: member.user_id })))
+      });
+    }
+
+    function askNewOwner() {
+      ask({
+        title: 'Choose a new owner first',
+        text: `You are the owner of “${sync.householdName}”. Before leaving, choose another owner from the existing members.`,
+        action: 'Change owner',
+        yes: () => { if (isOwner()) openEditHousehold(); }
+      });
+    }
+
+    /* ---- Moving to another household ---- */
+
+    let switching = false;
+
+    async function whileSwitching(work) {
+      switching = true;
+      document.body.inert = true; // the list is about to be replaced: an edit now would be lost
+      try {
+        return await work();
+      } finally {
+        switching = false;
+        document.body.inert = false;
+      }
+    }
+
+    // The household this account is in, or undefined
+    async function myHousehold(userId, preferred) {
+      const rows = await answer(cloud.from('household_members').select('household_id').eq('user_id', userId).order('joined_at'));
+      return (rows.find(row => row.household_id === preferred) || rows[0])?.household_id;
+    }
+
+    // Like signing in with "Your account's list"
+    async function switchTo(id, user) {
+      const [items, household] = await Promise.all([fetchItems(id), fetchHousehold(id)]);
+      if (!household) throw new Error('The household is missing');
+      await forgetPhotos();
+      stopSync();
+      takeList(household, items, id, user);
+      openOtherList(household);
+    }
+
+    function openOtherList(household) {
+      for (const page of ['account', 'household']) openedFromParent.delete(page); // the List takes their place
+      $('join-form').reset();
+      finishSignIn(household, 'list');
+    }
+
+    let checkingMembership = false;
+
+    // Called when the cloud doesn't show or accept our household's list any more
+    async function checkMembership(mine) {
+      if (checkingMembership || switching || sync !== mine) return;
+      checkingMembership = true;
+      try {
+        const user = await currentUser();
+        let id = await myHousehold(user.id, mine.householdId);
+        if (!id && !mine.newHome) {
+          // Another phone of the same person may be between two households right now
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          if (switching || sync !== mine) return;
+          id = await myHousehold(user.id, mine.householdId);
+        }
+        if (switching || sync !== mine) return;
+        if (id === mine.householdId) {
+          delete mine.newHome; // so they didn't leave after all
+          saveSync();
+        } else if (mine.newHome && (!id || id === mine.newHome.id)) {
+          await whileSwitching(() => makeOwnHousehold(user)); // leaving was cut off halfway
+        } else if (id) {
+          await whileSwitching(() => switchTo(id, user)); // this person moved to it on another phone
+        } else showLeave(true);
+      } catch (err) {
+        console.warn("Couldn't check the household:", err.message);
+      } finally { checkingMembership = false; }
+    }
+
+    /* ---- Join ---- */
+
+    function showJoinError(text = '') {
+      $('join-error').textContent = text;
+      $('join-error').hidden = !text;
+      $('join-code').setAttribute('aria-invalid', !!text);
+    }
+
+    $('join-code').oninput = () => showJoinError();
+    $('join-form').onsubmit = event => {
+      event.preventDefault();
+      startJoin($('join-code').value);
+    };
+
+    let joining = false;
+
+    async function startJoin(typed) {
+      showJoinError();
+      if (!navigator.onLine) return showToast(NO_HOUSEHOLD_CHANGE, null, false);
+      if (joining || switching) return;
+      joining = $('join').disabled = true;
+      let asking = false;
+      try {
+        connect();
+        const code = cleanCode(typed);
+        const [found] = code.length === 6 ? await answer(cloud.rpc('household_preview', { p_code: code })) : [];
+        if (!signedIn()) return;
+        if (!found) return showJoinError(WRONG_CODE);
+        if (found.already_member) {
+          if (found.household_id !== sync.householdId) checkMembership(sync); // joined, but its list isn't here yet
+          return showToast("You're already in this household", null, false);
+        }
+        if (found.is_full) return showJoinError(HOUSEHOLD_FULL);
+        if (!await refreshHousehold()) throw new Error("Don't know who is in the household");
+        if (mustHandOver()) return askNewOwner();
+        asking = true;
+        ask({
+          title: `Join “${found.name}”?`,
+          text: 'Your current list and its photos will be replaced by this household’s list. This can’t be undone.',
+          action: 'Join',
+          danger: true,
+          yes: () => join(code, found),
+          no: forgetCode
+        });
+      } catch (err) {
+        joinFailed(err);
+      } finally {
+        joining = $('join').disabled = false;
+        if (!asking) forgetCode();
+      }
+    }
+
+    function joinFailed(err) {
+      console.warn("Couldn't join:", err.message);
+      if (/Code not found/.test(err.message)) showJoinError(WRONG_CODE);
+      else if (/Household full/.test(err.message)) showJoinError(HOUSEHOLD_FULL);
+      else if (/Owner must hand over/.test(err.message)) refreshHousehold().then(askNewOwner);
+      else showToast("Couldn't join. Try again.", null, false);
+    }
+
+    async function join(code, found) {
+      forgetCode();
+      if (!navigator.onLine) return showToast(NO_HOUSEHOLD_CHANGE, null, false);
+      $('join').textContent = 'Joining…';
+      try {
+        await whileSwitching(async () => {
+          const mine = sync;
+          const user = await currentUser();
+          await sendEverything();
+          if (sync !== mine || unsent()) throw new Error("The last changes aren't sent yet");
+          await joinInCloud(code, found, user);
+          await switchTo(found.household_id, user);
+        });
+        showToast(`You joined ${found.name}`);
+      } catch (err) {
+        joinFailed(err);
+        syncSoon(RETRY_MS[0]); // if it did work in the cloud, this finds out
+      } finally { $('join').textContent = 'Join'; }
+    }
+
+    // Someone who was alone takes the old household along: it's deleted. Only its members can delete its photo
+    // files, so that must happen before. If joining then fails, the files are put back from this phone.
+    async function joinInCloud(code, found, user) {
+      const alone = sync.membersInfo.length === 1;
+      const paths = alone ? data.items.map(item => item.photo_path).filter(Boolean) : [];
+      if (paths.length) await photoFiles().remove(paths);
+      try {
+        await answer(cloud.rpc('join_household', { p_code: code }));
+      } catch (err) {
+        // Only the answer may have got lost
+        const now = err.offline && await myHousehold(user.id, found.household_id).catch(() => null);
+        if (now === found.household_id) return;
+        for (const path of paths) {
+          const photo = await readPhoto(path);
+          if (photo) await photoFiles().upload(path, photo, { contentType: 'image/jpeg', upsert: false });
+        }
+        throw err;
+      }
+    }
+
+    /* ---- Invite links: …#join=4KQ7PX ---- */
+
+    const waitingCode = () => localStorage.getItem(JOIN_KEY);
+    const forgetCode = () => localStorage.removeItem(JOIN_KEY);
+
+    // Resolves to true if the address was an invite link. Signed out, the Household page becomes Sign in.
+    function takeInviteLink() {
+      const [, code] = /^#join=(.*)$/i.exec(location.hash) || [];
+      if (code === undefined) return false;
+      try {
+        localStorage.setItem(JOIN_KEY, cleanCode(code.replace(/%../g, '')));
+      } catch (err) { console.warn(err); }
+      if (signedIn() && !navigator.onLine) showToast(NO_HOUSEHOLD_CHANGE, null, false);
+      location.replace('#household');
+      return true;
+    }
+
+    // Goes on with an invite link, once signed in and past the pages for a new account
+    function joinFromLink() {
+      const code = waitingCode();
+      if (!code || !signedIn() || !cloud || !navigator.onLine || joining || switching) return;
+      if (!(profile?.first_name && profile.last_name) || NO_BAR_PAGES.includes(currentPage())) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (currentPage() !== 'household') return goTo('household'); // and that comes here again
+      $('join-code').value = shownCode(code);
+      startJoin(code);
+    }
+
+    /* ---- Leave, or removed by the owner ---- */
+
+    $('leave-household').onclick = () => {
+      if (!navigator.onLine) showToast(NO_HOUSEHOLD_CHANGE, null, false);
+      else if (mustHandOver()) askNewOwner();
+      else showLeave(false);
+    };
+
+    // Someone who was removed must choose, so then the window can't be closed ("stay")
+    function showLeave(removed) {
+      const dialog = $('leave');
+      if (dialog.open && dialog.classList.contains('stay')) return;
+      dialog.classList.toggle('stay', removed);
+      $('leave-title').textContent = removed ? `You were removed from “${sync.householdName}” household` : `Leave ${sync.householdName}?`;
+      $('leave-name').textContent = sync.householdName;
+      $('leave-keep').checked = true;
+      $('leave-cancel').hidden = removed;
+      $('leave-yes').textContent = removed ? 'Continue' : 'Leave';
+      $('leave-yes').className = `button ${removed ? 'main' : 'danger'}`;
+      if (!dialog.open) dialog.showModal();
+      ignoreDoubleTap();
+    }
+
+    function closeLeave() {
+      $('leave').classList.remove('stay');
+      $('leave').close();
+    }
+
+    const mustStay = () => $('leave').classList.contains('stay');
+    $('leave').addEventListener('cancel', event => { if (mustStay()) event.preventDefault(); });
+    // Chrome closes a window at the second "back" anyway
+    $('leave').addEventListener('close', () => { if (mustStay() && !$('leave').open) $('leave').showModal(); });
+
+    $('leave-yes').onclick = async () => {
+      if (!navigator.onLine) return showToast(NO_HOUSEHOLD_CHANGE, null, false);
+      const removed = mustStay();
+      const keep = $('leave-keep').checked;
+      const button = $('leave-yes');
+      const text = button.textContent;
+      button.disabled = true;
+      if (!removed) button.textContent = 'Leaving…';
+      try {
+        await whileSwitching(() => leave(removed, keep));
+      } catch (err) {
+        console.warn("Couldn't leave:", err.message);
+        if (/Owner must hand over/.test(err.message)) {
+          closeLeave();
+          refreshHousehold().then(askNewOwner);
+        } else showToast(HOUSEHOLD_FAILED, null, false);
+        syncSoon(RETRY_MS[0]); // if they did leave, this gives them their own household
+      } finally {
+        button.disabled = false;
+        button.textContent = text;
+      }
+    };
+
+    async function leave(removed, keep) {
+      const mine = sync;
+      const user = await currentUser();
+      if (!removed) {
+        await sendEverything();
+        if (sync !== mine || unsent()) throw new Error("The last changes aren't sent yet");
+      }
+      // Noted first: if the connection drops halfway, checkMembership finishes it. Nobody may end up without a household.
+      mine.newHome = { id: mine.newHome?.id || newId(), keep, removed };
+      saveSync();
+      if (!removed) {
+        try {
+          await answer(cloud.rpc('leave_household', { p_household: mine.householdId }));
+        } catch (err) {
+          if (err.message !== 'Not a member') { // that one means it worked the last time
+            if (!err.offline) delete mine.newHome;
+            saveSync();
+            throw err;
+          }
+        }
+      }
+      const now = await myHousehold(user.id, mine.newHome.id);
+      if (now && now !== mine.newHome.id) await switchTo(now, user); // they joined one on another phone meanwhile
+      else await makeOwnHousehold(user);
+    }
+
+    // The person's own household after leaving: with a copy of the list, or with the starter list
+    async function makeOwnHousehold(user) {
+      const mine = sync;
+      const { id, keep, removed } = mine.newHome;
+      const oldName = mine.householdName;
+      const starter = newHousehold();
+      const order = keep ? data.category_order : starter.category_order;
+      const householdName = keep ? oldName : 'Our home';
+      await answer(cloud.rpc('create_household', { p_id: id, p_name: householdName, p_category_order: order }));
+      if (sync !== mine) return;
+
+      const photoCopies = {};
+      let home = starter;
+      if (keep) {
+        const now = new Date().toISOString();
+        home = { ...data, items: [] };
+        for (const { category_id, name, qty, is_done, note, photo_path } of liveItems()) {
+          const copy = { ...newItem(id, category_id, name, qty, now), is_done, note, photo_path: null };
+          home.items.push(copy);
+          const photo = photo_path && await readPhoto(photo_path);
+          if (!photo) continue;
+          photoCopies[copy.id] = `${id}/${copy.id}/${newId()}.jpg`;
+          await keepPhoto(photoCopies[copy.id], photo);
+        }
+      } else await forgetPhotos();
+      stopSync();
+      data = home;
+      linkTo(id, user, { changed: home.items.map(item => item.id), householdName });
+      sync.photoCopies = photoCopies; // sent in the background. The old photos are tidied up there too.
+      saveSync();
+      openOtherList(null);
+      if (!removed) showToast(`You left ${oldName}`);
+    }
+
     /* ---------- Start ---------- */
 
     function start() {
@@ -3689,6 +4366,7 @@
         data = null;
         showProblem("Your saved list couldn't be opened. Nothing has been deleted.");
       }
+      takeInviteLink();
       showPage();
     }
 
@@ -3727,7 +4405,7 @@
       // Don't throw away something half typed, an open sheet, a search, a sign-in, a profile or an upload
       if (document.querySelector('dialog[open]') || searchText()
         || [...SIGNED_OUT_PAGES, ...NO_BAR_PAGES, 'profile'].includes(currentPage())
-        || uploads.size || document.activeElement.matches('.field, .count, #search')) {
+        || uploads.size || switching || document.activeElement.matches('.field, .count, #search')) {
         setTimeout(reloadForUpdate, 1000);
         return;
       }

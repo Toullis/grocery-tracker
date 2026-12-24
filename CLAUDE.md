@@ -15,10 +15,11 @@ Side menu sections, built one at a time (finish one before starting the next):
 
 ## Current phase
 
-**Step 6: sign-in and sync (since v12). Step 7: item photos (since v13). Account profile (since v15).** Signing in is optional. Signed out, all data lives in the browser
+**Step 6: sign-in and sync (since v12). Step 7: item photos (since v13). Account profile (since v15).
+Step 8: households (since v17).** Signing in is optional. Signed out, all data lives in the browser
 (localStorage) and the app makes no Supabase calls at all. Signed in, the same local data is also kept in
 Supabase and on the household's other phones. The screens always read from the local data, never from the network.
-Not built yet: rename, invite and join a household (step 8), "Forgot password?", Google sign-in.
+Not built yet: "Forgot password?", Google sign-in.
 
 ## Stack and how it deploys
 
@@ -60,8 +61,6 @@ Not built yet: rename, invite and join a household (step 8), "Forgot password?",
   They are reference only: the app doesn't load them. Copy the look, not the mockup markup.
   Where this file says something else, this file wins (e.g. since v11: the List title, the × in the note,
   no "N items" in the Basket).
-- Not built yet: the parts of `M-Household` marked "Coming soon".
-  The mockup's invite code is a sample: the app shows dots instead.
 - Light theme only. Colours come from the `:root` variables. Text on saffron is always dark.
 - Font: Plus Jakarta Sans from `fonts/`, one file for all weights. Greek letters use the phone's own font.
 - Icons: one `<symbol id="i-…">` each at the top of the page body; category icons are `i-` + the category id.
@@ -168,9 +167,9 @@ New households start with the starter set of items (all at count 0).
 - **Your name, About you, Profile** (`#yourname`, `#aboutyou`, `#profile`): see "Account profile".
 - **Account** (`#account`): full name, email (alone and in bold until the name is known), sync status, household (name and number of members), Sign out.
   The number of members uses `tabular-nums`: the font's normal "1" is narrow, so "1 member" looked like it had no space.
-- **Household** (`#household`): name and members (for now only you, by first name). The rest is "Coming soon".
+- **Household** (`#household`): see "Household".
 - Signed out, `#account` and `#household` open Sign in; signed in, `#signin` and `#signup` open Account.
-  The three profile pages also need a sign-in.
+  The three profile pages also need a sign-in. While an invite link is waiting, Sign in shows a yellow note.
 - **Sync status** (`showSyncStatus`, side menu and Account): "Saved on this phone" · "Syncing…" · "Synced just now" /
   "Synced N min ago" · "Offline · will sync when back online".
 - **Reorder categories** (`#reorder`, so the phone's back button works): the 16 categories with ↑ and ↓.
@@ -195,7 +194,8 @@ and go through `changeItems`, `addNewItem` or `saveOrder`, which also call `mark
 
 **On the phone**
 - `groceryTracker:sync` (only while signed in): `{ householdId, changed: [item ids], categoryOrderChanged, lastPulledAt,
-  lastSyncedAt, email, householdName, members, signedOut }`.
+  lastSyncedAt, email, householdName, members, signedOut }`, and since v17 `userId, membersInfo, inviteCode, newHome, photoCopies`
+  (see "Household").
 - `groceryTracker:auth`: the sign-in, written and renewed by the Supabase library.
 
 **Sending** (`sendChanges`): the items in `changed`, 200 at a time, 1 second after the last change, on opening, when the
@@ -205,7 +205,7 @@ accepted it, and stays if the item changed again meanwhile. After a failure: aga
 **Fetching** (`fetchChanges`): items with `server_updated_at` after `lastPulledAt`, in pages of 1000, and the household row.
 It starts 10 seconds earlier than `lastPulledAt`, because two phones can save at the same moment; seeing an item twice is harmless.
 
-**Live updates** (`listen`): Supabase Realtime on `items` and `households`; on every (re)connect it also fetches.
+**Live updates** (`listen`): Supabase Realtime on `items`, `households` and `household_members`; on every (re)connect it also fetches.
 Changes from others never show a message, and never move the scroll place, close a sheet or search, or overwrite
 what is being typed. Saving the item sheet only stores the fields that were edited there.
 
@@ -239,7 +239,8 @@ Name (required) and four optional answers. Only when signed in. Looking works of
   - `household_size`: 1-6 (6 is shown as "6+")
 - The codes and the words we show are in `QUESTIONS`. A new code must also be allowed in the database.
 - A trigger makes the row when an account is created, with the names that Create account sends along (`options.data`).
-- `household_first_names(p_household)` → `user_id, first_name`: for step 8, not used yet. Members never see each other's answers.
+- `household_first_names(p_household)` → `user_id, first_name`: not used; the Household page uses `household_members_info`.
+  Members only see each other's first name, never the answers.
 
 **On the phone**: `groceryTracker:profile`, a copy with the `user_id`, so the name also shows offline. Removed on sign-out, or when
 another account signs in. The profile isn't part of the sync: `loadProfile` gets it after signing in, on opening and when back online
@@ -253,6 +254,43 @@ An answer that was asked for before a save is ignored, and a page where somethin
 - Save is faded until a name (trimmed) or an answer differs from what is saved, and again after changing it back (`showSaveProfile`).
 - An empty name on Save: the field turns red with its text under it, the toast "Please fill required fields" shows, and the page
   scrolls to the first empty one. It isn't focused, so the keyboard stays closed.
+
+## Household
+
+Everyone who is signed in is in **exactly one** household, with at most 6 members. They all share one list.
+
+**In Supabase** (`supabase/004_households.sql`): every change goes through these functions, which also check who may do what.
+- `household_members_info(p_household)` → `user_id, first_name, role, joined_at`, oldest first.
+- `get_invite_code(p_household)` (makes it the first time), `new_invite_code(p_household)` (the old one stops working).
+- `household_preview(p_code)` → `household_id, name, member_count, is_full, already_member`; no row = wrong code.
+- `join_household(p_code)`: leaves the old household first; one where the person was alone is deleted.
+  Errors: 'Code not found', 'Household full', 'Owner must hand over'.
+- `leave_household(p_household)`, and for the owner only: `remove_member(p_household, p_user)`,
+  `transfer_ownership(p_household, p_new_owner)`, `rename_household(p_household, p_name)` (1-30 characters).
+
+**Owner rules**: only the owner renames, removes members and chooses another owner. An owner with other members must hand over
+before leaving or joining elsewhere ("Choose a new owner first"). Everyone can invite and make a new code.
+
+**The page** shows what was known last (`sync.membersInfo`, `sync.inviteCode`), so it works offline; `refreshHousehold` renews it on
+opening and on live changes. Changing anything needs the internet. Copy and Share also work offline.
+- The code is shown as "4KQ 7PX". Typed codes may have spaces and small letters (`cleanCode`).
+- Share text: `Join my grocery list on Grocery Tracker app: <address>#join=4KQ7PX. Or enter the code 4KQ 7PX in Household`.
+  Phones without a share menu copy the code instead.
+
+**Invite link** (`#join=CODE`): the code waits in `groceryTracker:join` until the person is signed in and past Your name and
+About you (`joinFromLink`). It is removed after Join, Cancel or an error.
+
+**Join** (`startJoin`, `join`): check the code → ask → send what isn't sent yet → if alone: delete the old photo files (only a member
+can; put back if joining fails) → `join_household` → take the new list (`switchTo`).
+
+**Leave, or removed by the owner** (`showLeave`, `leave`): choose a copy of the list or the starter list, and get an own household.
+- A copy has new item ids. Its photos come from this phone's photo store; `sync.photoCopies` lists the ones still to upload
+  (`sendPhotoCopies`), so this goes on after a restart.
+- Being removed shows as an empty household or refused changes. `checkMembership` then decides: a person who is in another household
+  by now (joined or left on another phone) simply gets that list; otherwise the window opens, which can't be closed.
+- `sync.newHome` is saved before leaving. If the connection drops halfway, `checkMembership` finishes it, so nobody stays without
+  a household.
+- While the list is being replaced, the whole page is `inert`, so no edit gets lost.
 
 ## Item photos
 
@@ -334,7 +372,7 @@ missing photos, 2 at a time; removes copies no item uses; and clears the photo o
 - **Supabase** requests are never saved by the service worker.
 - A new service worker takes over straight away and deletes the old caches. The page then reloads
   once and shows the toast "Updated to vNN". It waits while a sheet, dialog or search is open, a field is in use,
-  the Sign in, Create account, Your name, About you or Profile page is open, or a photo is uploading.
+  the Sign in, Create account, Your name, About you or Profile page is open, a photo is uploading, or the phone is moving to another household.
 - It can't loop: a page that was loaded by such a reload never reloads itself again
   (`groceryTracker:updated` in sessionStorage). The first visit doesn't reload either.
 - This only works if `APP_VERSION` and `CACHE` are bumped together on every release.
@@ -351,7 +389,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v16 → `'v16'` and `'grocery-v16'`). The side menu shows the version at the bottom.
+   (v17 → `'v17'` and `'grocery-v17'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.
