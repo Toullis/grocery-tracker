@@ -77,6 +77,14 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | Back online: "Your feedback was sent" (v18) | `M-FeedbackSentLater.dc.html` |
 | Send feedback, signed out (v18) | `M-FeedbackSignedOut.dc.html` |
 | The email you receive (v18, made by the feedback-email function, not by the app) | `M-FeedbackEmail.dc.html` |
+| Account: Delete account under Sign out (v19) | `M-AccountDelete.dc.html` |
+| Delete: confirm, alone in the household (v19) | `M-DeleteAccount.dc.html` |
+| Delete: confirm, shared household, DELETE typed (v19) | `M-DeleteAccountMember.dc.html` |
+| Delete: Deleting… (v19) | `M-DeleteAccountBusy.dc.html` |
+| Delete as owner with members: change owner first (v19) | `M-DeleteOwnerFirst.dc.html` |
+| Delete: offline (v19) | `M-DeleteOffline.dc.html` |
+| Delete: failed (v19) | `M-DeleteFailed.dc.html` |
+| After deleting: new starter list (v19) | `M-AccountDeleted.dc.html` |
 | Remove photo confirm (step 7) | `M-PhotoRemove.dc.html` |
 
 Sample texts in mockups ("panos@example.com", "Maria", member dates, item counts) are
@@ -210,3 +218,15 @@ which makes the space after it look missing.
   (2px dashed #E3C9A4, `--icon` colour) while fewer than 3. No caption under them.
 - **Send:** 56px main button, faded (opacity .45) until something is typed.
 - **Signed out:** 72px tint tile with the message icon, "Sign in to send feedback", a main "Sign in" button.
+
+## Delete account parts (v19)
+
+- **Account:** under Sign out, a "Delete account" text button: 48px tall, full width, no border or background,
+  `--danger` colour, 15px/700, 6px above it.
+- **Confirm window:** same look as the ask window (radius 24px, 21px/800 title). Title "Delete your account?",
+  then the text (15px `--muted-2`), the label "Type DELETE to confirm" (14px/700 `--muted`), a 52px field
+  (radius 14px, 1.5px `--line`, 16px/700, letter-spacing 1px, no placeholder), then Cancel (outline) and
+  "Delete account" (danger, opacity .45 until DELETE is typed, any case). No hint line under the buttons.
+- **Texts:** alone: "This permanently deletes your account, your profile, and your list with its photos. This phone
+  gets a new starter list. This can’t be undone." Shared: "This permanently deletes your account and your profile.
+  “Our home” and its list stay with the other members, and this phone gets a new starter list. This can’t be undone."
