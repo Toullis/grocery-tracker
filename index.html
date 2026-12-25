@@ -436,6 +436,7 @@
     }
 
     .toast[popover] { bottom: calc(138px + var(--bar-space)); } /* above an open sheet: clear of its Save button */
+    .toast.on-account { bottom: calc(138px + var(--bar-space)); } /* clear of Sign out and Delete account */
     .toast .icon { color: var(--accent); stroke-width: 2.4; }
     #toast-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .toast.centred { justify-content: center; padding-right: 18px; text-align: center; } /* no Undo */
@@ -558,6 +559,7 @@
     #page-account .setting { min-height: 74px; padding: 4px 0; }
     #sign-out { min-height: 56px; margin-top: auto; border-color: var(--edge); border-radius: 16px; background: var(--card); color: var(--danger); font-weight: 800; }
     #page-account .card + #sign-out { margin-top: auto; }
+    #delete-account { flex: none; width: 100%; height: 48px; margin-top: 6px; color: var(--danger); font-size: 15px; font-weight: 700; }
 
     /* Send feedback */
     #feedback-form { padding: 0 20px; }
@@ -885,7 +887,7 @@
 
     /* ---- Are you sure? ---- */
 
-    #ask, #keep, #leave {
+    #ask, #keep, #leave, #delete-window {
       width: calc(100% - 56px);
       max-width: 24rem;
       margin: auto;
@@ -894,13 +896,20 @@
       box-shadow: 0 12px 40px rgba(58, 46, 37, .3);
     }
 
-    #ask h2, #keep h2, #leave h2 { font-size: 21px; }
-    #ask p, #keep p, #leave p { margin-top: 8px; color: var(--muted-2); font-size: 15px; }
+    #ask h2, #keep h2, #leave h2, #delete-window h2 { font-size: 21px; }
+    #ask p, #keep p, #leave p, #delete-window p { margin-top: 8px; color: var(--muted-2); font-size: 15px; }
     #ask div { display: flex; gap: 10px; margin-top: 20px; }
 
     #leave { width: calc(100% - 40px); }
     #leave p { margin-bottom: 14px; line-height: 1.45; }
     #leave .side-by-side { margin-top: 18px; }
+
+    #delete-window { width: calc(100% - 48px); }
+    #delete-window p { line-height: 1.45; }
+    #delete-window .label { margin-top: 18px; }
+    #delete-window .field { height: 52px; background: var(--card); font-weight: 700; letter-spacing: 1px; }
+    #delete-window .side-by-side { margin-top: 18px; }
+    #delete-cancel:disabled { opacity: 1; } /* only the red button shows that it's busy */
 
     #keep { width: calc(100% - 48px); }
     #keep p { margin-bottom: 18px; }
@@ -1201,6 +1210,7 @@
         </a>
       </div>
       <button class="button" type="button" id="sign-out">Sign out</button>
+      <button type="button" id="delete-account">Delete account</button>
     </div>
 
     <div id="page-household" hidden>
@@ -1465,12 +1475,25 @@
     </div>
   </dialog>
 
+  <dialog id="delete-window" role="alertdialog" aria-labelledby="delete-title" aria-describedby="delete-text">
+    <form id="delete-form" novalidate>
+      <h2 id="delete-title" tabindex="-1" autofocus>Delete your account?</h2>
+      <p id="delete-text"></p>
+      <label class="label" for="delete-word">Type DELETE to confirm</label>
+      <input class="field" id="delete-word" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+      <div class="side-by-side">
+        <button class="button" type="button" id="delete-cancel" data-close>Cancel</button>
+        <button class="button danger" id="delete-yes">Delete account</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="config.js"></script>
   <!-- Supabase's own code, only for syncing. "defer": the list never waits for it. -->
   <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v18.1';
+    const APP_VERSION = 'v19';
 
     const $ = id => document.getElementById(id);
 
@@ -2582,6 +2605,7 @@
       for (const name of [...SIGNED_OUT_PAGES, ...SIGNED_IN_PAGES]) $(`page-${name}`).hidden = page !== name;
       hidePasswords();
       showAccount();
+      $('toast').classList.toggle('on-account', page === 'account');
       $('join-note').hidden = !waitingCode();
       if (page === 'household') refreshHousehold();
       else showJoinError();
@@ -3903,6 +3927,7 @@
     function forgetScreen() {
       $('picker').onclose = $('ask').onclose = null;
       closeLeave();
+      closeDelete();
       document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
       hideToast();
       $('search').value = '';
@@ -3929,18 +3954,30 @@
       if (signedIn() && navigator.onLine && Object.keys(sync.photoCopies || {}).length) await sendPhotoCopies(sync);
     }
 
-    async function signOut() {
-      $('sign-out').disabled = true;
-      await sendEverything(); // it must get through, because after this the only copy is the one in the cloud
+    // The same, and the feedback that is waiting
+    async function sendAllWaiting() {
+      await sendEverything();
       if (readOutbox().length && !unreachable) {
         await (sendingFeedback || sendOutbox());
         if (signedIn() && unsent()) await sendEverything(); // changed while we were waiting
       }
+    }
+
+    async function signOut() {
+      $('sign-out').disabled = true;
+      await sendAllWaiting(); // it must get through, because after this the only copy is the one in the cloud
       $('sign-out').disabled = false;
       if (!signedIn()) return;
       if (!navigator.onLine || unreachable) return showToast('Connect to the internet to sign out safely');
       if (unsent()) return showToast("Your last changes aren't sent yet. Please try again.");
 
+      clearPhone();
+      if (openedFromParent.delete('account')) openedFromParent.add('signin');
+      goTo('signin');
+    }
+
+    // Nothing of the account stays on this phone. It continues with a new starter list.
+    function clearPhone() {
       stopSync();
       forgetFeedbackWaits();
       sync = null;
@@ -3953,8 +3990,108 @@
       save();
       forgetSignIn();
       forgetScreen();
-      if (openedFromParent.delete('account')) openedFromParent.add('signin');
-      goTo('signin');
+    }
+
+    /* ---- Delete account ---- */
+
+    // The deleting is done on the server, by supabase/functions/delete-account
+    const deleteFailed = () => showToast('Couldn’t delete your account. Try again.', null, false);
+
+    $('delete-account').onclick = async () => {
+      if ($('sign-out').disabled) return; // busy signing out
+      if (!navigator.onLine) return showToast('Connect to the internet to delete your account', null, false);
+      if (!sync.membersInfo) {
+        $('delete-account').disabled = true;
+        await refreshHousehold();
+        $('delete-account').disabled = false;
+        if (!signedIn() || currentPage() !== 'account') return;
+        if (!sync.membersInfo) return deleteFailed();
+      }
+      if (mustHandOver()) askNewOwner('deleting your account');
+      else askDelete();
+    };
+
+    function askDelete() {
+      $('delete-text').textContent = sync.membersInfo.length <= 1
+        ? 'This permanently deletes your account, your profile, and your list with its photos. '
+          + 'This phone gets a new starter list. This can’t be undone.'
+        : `This permanently deletes your account and your profile. “${sync.householdName}” and its list stay with `
+          + 'the other members, and this phone gets a new starter list. This can’t be undone.';
+      $('delete-word').value = '';
+      showDeleteButtons(false);
+      $('delete-window').showModal();
+      ignoreDoubleTap();
+    }
+
+    // While busy ("stay") the window can't be closed
+    const deleting = () => $('delete-window').classList.contains('stay');
+
+    function showDeleteButtons(busy) {
+      $('delete-window').classList.toggle('stay', busy);
+      $('delete-cancel').disabled = busy;
+      $('delete-yes').disabled = busy || $('delete-word').value.trim().toUpperCase() !== 'DELETE';
+      $('delete-yes').textContent = busy ? 'Deleting…' : 'Delete account';
+    }
+
+    function closeDelete() {
+      showDeleteButtons(false);
+      $('delete-window').close();
+    }
+
+    $('delete-word').oninput = () => showDeleteButtons(false);
+    $('delete-window').addEventListener('cancel', event => { if (deleting()) event.preventDefault(); });
+    // Chrome closes a window at the second "back" anyway
+    $('delete-window').addEventListener('close', () => { if (deleting() && !$('delete-window').open) $('delete-window').showModal(); });
+
+    $('delete-form').onsubmit = async event => {
+      event.preventDefault();
+      if ($('delete-yes').disabled) return;
+      showDeleteButtons(true);
+      const mine = sync;
+      const result = await whileSwitching(deleteInCloud);
+      if (sync !== mine) return closeDelete(); // signed out in another tab
+      if (result === 'deleted') return accountDeleted();
+      closeDelete();
+      startSync();
+      if (result === 'failed') return deleteFailed();
+      await refreshHousehold(); // someone joined, and this phone didn't know yet
+      if (signedIn()) askNewOwner('deleting your account');
+    };
+
+    // Resolves to 'deleted', 'hand over' or 'failed'
+    async function deleteInCloud() {
+      try {
+        // For the others in the household, and the feedback for us. If it can't be sent, the account still goes.
+        await sendAllWaiting().catch(err => console.warn(err));
+        stopSync();
+        const { data: reply, error } = await cloud.functions.invoke('delete-account', { method: 'POST' });
+        if (reply?.deleted) return 'deleted';
+        if (error?.context?.status === 409) return 'hand over';
+        console.warn("Couldn't delete the account:", error?.message);
+        // Perhaps it did work, and only the answer got lost
+        return await accountGone() ? 'deleted' : 'failed';
+      } catch (err) {
+        console.warn("Couldn't delete the account:", err.message);
+        return 'failed';
+      }
+    }
+
+    // Was this account deleted? Throws if there is no answer.
+    async function accountGone() {
+      const { error } = await cloud.auth.getUser();
+      if (error && error.code !== 'user_not_found') throw error;
+      return !!error;
+    }
+
+    // Also on another phone with the same account, see checkMembership
+    function accountDeleted() {
+      clearPhone();
+      forgetCode();
+      for (const page of ['account', 'household']) openedFromParent.delete(page); // the List takes their place
+      ui.tab = 'list';
+      saveUi();
+      goTo('list');
+      showToast('Your account was deleted');
     }
 
     /* ---------- Household: members, invite code, join and leave ---------- */
@@ -4183,12 +4320,19 @@
       });
     }
 
-    function askNewOwner() {
+    function askNewOwner(before = 'leaving') {
       ask({
         title: 'Choose a new owner first',
-        text: `You are the owner of “${sync.householdName}”. Before leaving, choose another owner from the existing members.`,
+        text: `You are the owner of “${sync.householdName}”. Before ${before}, choose another owner from the existing members.`,
         action: 'Change owner',
-        yes: () => { if (isOwner()) openEditHousehold(); }
+        yes: () => {
+          if (!isOwner()) return;
+          if (currentPage() === 'account') { // from Delete account
+            openedFromParent.add('household');
+            location.hash = 'household';
+          }
+          openEditHousehold();
+        }
       });
     }
 
@@ -4244,8 +4388,10 @@
           if (switching || sync !== mine) return;
           id = await myHousehold(user.id, mine.householdId);
         }
+        const gone = !id && await accountGone(); // deleted on another phone
         if (switching || sync !== mine) return;
-        if (id === mine.householdId) {
+        if (gone) accountDeleted();
+        else if (id === mine.householdId) {
           delete mine.newHome; // so they didn't leave after all
           saveSync();
         } else if (mine.newHome && (!id || id === mine.newHome.id)) {
@@ -4314,7 +4460,7 @@
       console.warn("Couldn't join:", err.message);
       if (/Code not found/.test(err.message)) showJoinError(WRONG_CODE);
       else if (/Household full/.test(err.message)) showJoinError(HOUSEHOLD_FULL);
-      else if (/Owner must hand over/.test(err.message)) refreshHousehold().then(askNewOwner);
+      else if (/Owner must hand over/.test(err.message)) refreshHousehold().then(() => askNewOwner());
       else showToast("Couldn't join. Try again.", null, false);
     }
 
@@ -4433,7 +4579,7 @@
         console.warn("Couldn't leave:", err.message);
         if (/Owner must hand over/.test(err.message)) {
           closeLeave();
-          refreshHousehold().then(askNewOwner);
+          refreshHousehold().then(() => askNewOwner());
         } else showToast(HOUSEHOLD_FAILED, null, false);
         syncSoon(RETRY_MS[0]); // if they did leave, this gives them their own household
       } finally {

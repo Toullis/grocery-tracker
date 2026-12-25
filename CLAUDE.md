@@ -16,7 +16,7 @@ Side menu sections, built one at a time (finish one before starting the next):
 ## Current phase
 
 **Step 6: sign-in and sync (since v12). Step 7: item photos (since v13). Account profile (since v15).
-Step 8: households (since v17). Send feedback (since v18).** Signing in is optional. Signed out, all data lives in the browser
+Step 8: households (since v17). Send feedback (since v18). Delete account (since v19).** Signing in is optional. Signed out, all data lives in the browser
 (localStorage) and the app makes no Supabase calls at all. Signed in, the same local data is also kept in
 Supabase and on the household's other phones. The screens always read from the local data, never from the network.
 Not built yet: "Forgot password?", Google sign-in.
@@ -32,7 +32,8 @@ Not built yet: "Forgot password?", Google sign-in.
   - Publishable key (`sb_publishable_…`): safe in the app; kept in `config.js`.
   - Email confirmation is off, so creating an account signs in straight away.
   - Storage: private buckets `item-photos` (see "Item photos"), `feedback-photos` (see "Send feedback") and `receipts` (not used yet).
-  - Edge Function `feedback-email`, called by a Database Webhook (see "Send feedback").
+  - Edge Functions: `feedback-email`, called by a Database Webhook (see "Send feedback"), and `delete-account`, called by the app
+    (see "Delete account").
 - **Workflow:** Panos asks Claude Code → Claude Code edits and commits locally on the `dev` branch →
   Panos tests on `localhost:8000` → Panos pushes `dev` with GitHub Desktop → Netlify branch deploy
   at https://dev--toullis-grocery-tracker.netlify.app (free) → when a step is finished, Panos merges
@@ -167,7 +168,8 @@ New households start with the starter set of items (all at count 0).
     Everything is checked at once (`showProblems`). Afterwards "About you" opens; after Sign in, Account.
   - The eye in a password field shows or hides that field. Emptying the form or leaving the page hides it again.
 - **Your name, About you, Profile** (`#yourname`, `#aboutyou`, `#profile`): see "Account profile".
-- **Account** (`#account`): full name, email (alone and in bold until the name is known), sync status, household (name and number of members), Sign out.
+- **Account** (`#account`): full name, email (alone and in bold until the name is known), sync status, household (name and number of members), Sign out,
+  Delete account (see "Delete account"). Messages on this page sit higher (class `on-account`), clear of the two buttons.
   The number of members uses `tabular-nums`: the font's normal "1" is narrow, so "1 member" looked like it had no space.
 - **Household** (`#household`): see "Household".
 - **Send feedback** (`#feedback`): see "Send feedback".
@@ -272,7 +274,7 @@ Everyone who is signed in is in **exactly one** household, with at most 6 member
   `transfer_ownership(p_household, p_new_owner)`, `rename_household(p_household, p_name)` (1-30 characters).
 
 **Owner rules**: only the owner renames, removes members and chooses another owner. An owner with other members must hand over
-before leaving or joining elsewhere ("Choose a new owner first"). Everyone can invite and make a new code.
+before leaving, joining elsewhere or deleting the account ("Choose a new owner first", `askNewOwner(before)`). Everyone can invite and make a new code.
 
 **The page** shows what was known last (`sync.membersInfo`, `sync.inviteCode`), so it works offline; `refreshHousehold` renews it on
 opening and on live changes. Changing anything needs the internet. Copy and Share also work offline.
@@ -290,7 +292,8 @@ can; put back if joining fails) → `join_household` → take the new list (`swi
 - A copy has new item ids. Its photos come from this phone's photo store; `sync.photoCopies` lists the ones still to upload
   (`sendPhotoCopies`), so this goes on after a restart.
 - Being removed shows as an empty household or refused changes. `checkMembership` then decides: a person who is in another household
-  by now (joined or left on another phone) simply gets that list; otherwise the window opens, which can't be closed.
+  by now (joined or left on another phone) simply gets that list; if the account itself is gone, the phone is cleared (see
+  "Delete account"); otherwise the window opens, which can't be closed.
 - `sync.newHome` is saved before leaving. If the connection drops halfway, `checkMembership` finishes it, so nobody stays without
   a household.
 - While the list is being replaced, the whole page is `inert`, so no edit gets lost.
@@ -359,6 +362,28 @@ numbers, never names or notes. `screen` is where the person was when they opened
 **Error log**: `groceryTracker:errors`, the last 10 errors nobody caught, newest first: `09:38 Basket: TypeError: …` (max 160
 characters). It stays on the phone, and is only sent as part of a feedback.
 
+## Delete account
+
+"Delete account" under Sign out on the Account page. Needs the internet. It can't be undone.
+- **An owner with other members** first gets "Choose a new owner first"; Change owner opens Edit household on the Household page.
+- **The window** (`#delete-window`): the button works once DELETE is typed (any case). It can't be closed while busy.
+- **Alone** in the household: the account, profile, list and photos go. **Shared**: only the account and profile go; the household and
+  its list stay with the others. The text in the window says which.
+- **Feedback stays**, but without `name`, `email`, `account` and `user_id`.
+
+**On the server** (Panos runs and deploys these; Claude Code doesn't)
+- Edge Function `supabase/functions/delete-account/index.ts`: "Verify JWT" is off, because it checks the sign-in itself. Answers:
+  200 `{ deleted: true }`, 409 "Owner must hand over", 401 not signed in, 500 failed. Calling it again after a failure is safe.
+- `supabase/006_delete_account.sql`: `delete_account_data(p_user)`, which only that function may call (service role), never the app.
+
+**On the phone** (`deleteInCloud`): send what is waiting (`sendAllWaiting`, as Sign out does, but it goes on if that fails) → stop the
+sync → call the function, all inside `whileSwitching`, so it isn't taken for "you were removed".
+- Deleted (`accountDeleted`): clear this phone like Sign out (`clearPhone`), also a waiting invite code, then the List with the starter list.
+- 409 (someone joined, and this phone didn't know yet): the owner window. Any other error: everything stays, "Couldn’t delete your account. Try again."
+- After an error it first asks Supabase whether the account still exists (`accountGone`), because perhaps only the answer got lost.
+- **Another phone with the same account** is cleared too, as soon as it syncs (`checkMembership`). Only while its sign-in still works
+  (up to about an hour); after that, Supabase can't say why the sign-in ended, so it shows "You were signed out" and keeps its list.
+
 ## Categories (fixed; use these ids — they will be database ids later)
 
 | id | Name | Hint shown in the picker |
@@ -423,7 +448,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v18.1 → `'v18.1'` and `'grocery-v18.1'`). The side menu shows the version at the bottom.
+   (v19 → `'v19'` and `'grocery-v19'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.
