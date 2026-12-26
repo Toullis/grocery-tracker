@@ -1,12 +1,12 @@
 // Grocery Tracker · feedback-email
 // A Database Webhook calls this for every new row in public.feedback. It emails the feedback,
-// with its photos attached, to the app's Gmail, then notes the time in emailed_at.
+// with its photos attached, to admin@mygrocerytracker.app (which forwards to your inbox), then notes
+// the time in emailed_at. Emails are sent through Resend, from the app's own domain.
 //
 // Secrets (Supabase → Edge Functions → Secrets):
-//   GMAIL_USER          the Gmail that sends (and receives) the email
-//   GMAIL_APP_PASSWORD  its 16-letter app password
-//   WEBHOOK_SECRET      the same text as the webhook's x-webhook-secret header
-//   FEEDBACK_TO         optional: send to another address instead of GMAIL_USER
+//   RESEND_API_KEY   the Resend API key (it is the SMTP password; the SMTP user is the word "resend")
+//   WEBHOOK_SECRET   the same text as the webhook's x-webhook-secret header
+//   FEEDBACK_TO      optional: send to another address instead of admin@mygrocerytracker.app
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 // Deploy with "Verify JWT" switched OFF: the webhook proves itself with WEBHOOK_SECRET instead.
 
@@ -14,6 +14,7 @@ import nodemailer from 'npm:nodemailer@6.9.16';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const env = (name: string) => Deno.env.get(name) ?? '';
+const APP_EMAIL = 'admin@mygrocerytracker.app';
 
 // Text from the phone goes into HTML, so it must never be read as HTML
 const escape = (text: unknown) => String(text ?? '')
@@ -71,14 +72,14 @@ ${rows.map(([label, value]) => `<tr><td style="padding:3px 14px 3px 0;color:#5F6
 
   // Port 465 (SSL): Supabase blocks the other mail ports
   const mailer = nodemailer.createTransport({
-    host: 'smtp.gmail.com', port: 465, secure: true,
-    auth: { user: env('GMAIL_USER'), pass: env('GMAIL_APP_PASSWORD') }
+    host: 'smtp.resend.com', port: 465, secure: true,
+    auth: { user: 'resend', pass: env('RESEND_API_KEY') }
   });
 
   try {
     await mailer.sendMail({
-      from: `"Grocery Tracker" <${env('GMAIL_USER')}>`,
-      to: env('FEEDBACK_TO') || env('GMAIL_USER'),
+      from: `"Grocery Tracker" <${APP_EMAIL}>`,
+      to: env('FEEDBACK_TO') || APP_EMAIL,
       replyTo: details.email || undefined,
       subject, text, html, attachments
     });
