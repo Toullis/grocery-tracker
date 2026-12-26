@@ -16,10 +16,10 @@ Side menu sections, built one at a time (finish one before starting the next):
 ## Current phase
 
 **Step 6: sign-in and sync (since v12). Step 7: item photos (since v13). Account profile (since v15).
-Step 8: households (since v17). Send feedback (since v18). Delete account (since v19).** Signing in is optional. Signed out, all data lives in the browser
+Step 8: households (since v17). Send feedback (since v18). Delete account (since v19). Google sign-in (since v20).** Signing in is optional. Signed out, all data lives in the browser
 (localStorage) and the app makes no Supabase calls at all. Signed in, the same local data is also kept in
 Supabase and on the household's other phones. The screens always read from the local data, never from the network.
-Not built yet: "Forgot password?", Google sign-in.
+Not built yet: "Forgot password?".
 
 ## Stack and how it deploys
 
@@ -31,6 +31,8 @@ Not built yet: "Forgot password?", Google sign-in.
   - Project URL: https://vkkvnduazcxcnuxytqya.supabase.co
   - Publishable key (`sb_publishable_…`): safe in the app; kept in `config.js`.
   - Email confirmation is off, so creating an account signs in straight away.
+  - Google sign-in is set up in Google Cloud (the app's name and keys at Google) and in Supabase (Google switched on, and the app's
+    addresses allowed as redirect URLs). Panos does that; Claude Code doesn't change it. See "Google sign-in".
   - Storage: private buckets `item-photos` (see "Item photos"), `feedback-photos` (see "Send feedback") and `receipts` (not used yet).
   - Edge Functions: `feedback-email`, called by a Database Webhook (see "Send feedback"), and `delete-account`, called by the app
     (see "Delete account").
@@ -50,7 +52,7 @@ Not built yet: "Forgot password?", Google sign-in.
   opens offline. To update it: replace the file, change the number here, and release a new version.
 - `sw.js` — service worker (offline cache). Has a `CACHE` version string. See "App updates".
 - `manifest.json` — PWA install settings.
-- `icons/` — app icons.
+- `icons/` — app icons, and `google-g.svg`: Google's own file, unchanged. Its G sits in a grey circle; the page shows only the G.
 - `fonts/` — Plus Jakarta Sans (latin, woff2) and its licence.
 - `design/` — the agreed design: `DESIGN.md` and `mockups/`. Reference only, not part of the app.
 - `supabase/` — SQL and Edge Function code, kept for the record (run in the Supabase dashboard).
@@ -162,7 +164,7 @@ New households start with the starter set of items (all at count 0).
 - **Receipts, Analytics**: a "Coming soon" page each.
 - **Settings**: Reorder categories; Account and sharing (signed out: "Sign in to back up and sync your list" → Sign in;
   signed in: the email → Account); Version.
-- **Sign in** (`#signin`) and **Create account** (`#signup`): email and password. Errors show under the password field;
+- **Sign in** (`#signin`) and **Create account** (`#signup`): "Continue with Google" (see "Google sign-in"), or email and password. Email errors show under the password field;
   the texts are in `ACCOUNT_ERRORS`. Passwords need 8 characters (checked before anything is sent).
   - Create account also asks first name, last name and the password again; these three show their error under their own field.
     Everything is checked at once (`showProblems`). Afterwards "About you" opens; after Sign in, Account.
@@ -214,7 +216,7 @@ It starts 10 seconds earlier than `lastPulledAt`, because two phones can save at
 Changes from others never show a message, and never move the scroll place, close a sheet or search, or overwrite
 what is being typed. Saving the item sheet only stores the fields that were edited there.
 
-**First sign-in** (`joinHousehold`):
+**First sign-in** (`joinHousehold`; email and Google both come here, through `signInWith`):
 - No household yet → `create_household` with the local `household_id`, send all items, toast "Your list is backed up".
 - The household is already the phone's → merge (newest wins), so unsent changes are kept.
 - The phone is **untouched** (`isUntouched`: exactly the starter items, all counts 0, no notes, ticks or deleted items,
@@ -231,6 +233,31 @@ If Supabase ends the sign-in by itself (e.g. the password changed), the list and
 
 **Testing without the real Supabase:** use a fake server with made-up data. Claude Code never creates accounts in Supabase.
 
+## Google sign-in
+
+"Continue with Google" on Sign in and Create account, above the email form. Needs the internet. After the first step it's the same
+sign-in as with email: same `joinHousehold`, same questions, same sign-out.
+
+1. **Tap** → Google's page takes the place of the app (`signInWithOAuth`, always asks which account).
+2. **Back**: the app opens with `?code=…` or `?error=…` in its address. `takeGoogleReturn` (in `start`) removes that straight away and
+   shows the page where it started, with "Signing in…" on the button. It also puts Settings (or Send feedback) under that page again, so
+   "back" doesn't open Google. Then `finishGoogle` exchanges the code for a sign-in.
+   - It runs after the start-up step that removes an unfinished sign-in (`SIGN_IN_KEY`), or that would remove the new one.
+   - Already signed in → the code or error is ignored.
+- `flowType: 'pkce'` in `connect()`: a code only works on the phone that asked for it, because the library keeps a secret in localStorage
+  (`groceryTracker:auth-…code-verifier`). `detectSessionInUrl` stays off: the app reads the address itself.
+- `groceryTracker:google` in **sessionStorage**: `{ page: 'signin' | 'signup', feedback }`, where it started and whether Send feedback waits.
+  Removed at the next opening, also when it failed.
+- **Which page opens**: an account without a household is new → About you. Any other → Account. After "Which list do you want to
+  keep?" → the List. Send feedback and invite links go first, as with email. It doesn't matter which of the two buttons was used.
+- **Errors**, under the Google button: "Couldn’t sign in with Google. Try again.", or `NO_CONNECTION` when Supabase can't be reached.
+  Cancel on Google's page (`access_denied`): no message.
+- **Names** (`supabase/007_google_names.sql`): the trigger that makes the profile takes them from Google. No last name → it stays empty, and
+  Your name opens with the first name filled in.
+- The same email with a password and with Google is one account; Supabase links them.
+- The button follows Google's rules (white, their font and logo). Don't restyle it to our own look.
+- `sw.js` ignores what comes after `?` when it looks for the saved page, so the app also opens offline with a code in the address.
+
 ## Account profile
 
 Name (required) and four optional answers. Only when signed in. Looking works offline, saving needs the internet.
@@ -243,7 +270,7 @@ Name (required) and four optional answers. Only when signed in. Looking works of
   - `marital_status`: single, married, living_together, widowed, prefer_not
   - `household_size`: 1-6 (6 is shown as "6+")
 - The codes and the words we show are in `QUESTIONS`. A new code must also be allowed in the database.
-- A trigger makes the row when an account is created, with the names that Create account sends along (`options.data`).
+- A trigger makes the row when an account is created, with the names that Create account sends along (`options.data`) or those from Google.
 - `household_first_names(p_household)` → `user_id, first_name`: not used; the Household page uses `household_members_info`.
   Members only see each other's first name, never the answers.
 
@@ -448,7 +475,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v19 → `'v19'` and `'grocery-v19'`). The side menu shows the version at the bottom.
+   (v20 → `'v20'` and `'grocery-v20'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.

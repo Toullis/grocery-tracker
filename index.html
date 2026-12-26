@@ -493,7 +493,7 @@
     .account-form > .tile .icon { width: 30px; height: 30px; }
     .account-form h1 { margin-top: 18px; font-size: 30px; }
     .account-form h1 + p { margin-top: 6px; color: var(--muted-2); }
-    .account-form h1 + p + form, .account-form h1 + form { margin-top: 22px; }
+    .account-form h1 + form, .or + form, .account-form .google { margin-top: 22px; }
     .account-form .label:first-child, .names .label { margin-top: 0; }
     .account-form .field, .names .field { height: 52px; background: var(--card); }
     .account-form .hint { margin-top: 6px; color: var(--muted-2); font-size: 13px; }
@@ -510,12 +510,15 @@
     .password-box .icon-button { position: absolute; top: 4px; right: 4px; color: var(--muted); }
     .password-box .icon { width: 22px; height: 22px; }
 
-    .or { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .or { display: flex; align-items: center; gap: 12px; margin-top: 18px; color: var(--muted); font-size: 14px; font-weight: 600; }
     .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
-    .account-form .google { gap: 10px; border-color: var(--edge); background: var(--card); font-size: 16px; font-weight: 700; }
-    .google:disabled { opacity: .6; }
-    .google .letter { display: grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--edge); border-radius: 999px; font-size: 14px; font-weight: 800; }
+    /* Google's branding rules, so not our own font and colours */
+    .account-form .google { gap: 12px; border: 1px solid #747775; background: #FFFFFF; color: #1F1F1F; font-family: Roboto, Arial, sans-serif; font-size: 16px; font-weight: 500; }
+    .google-logo { position: relative; flex: none; width: 20px; height: 20px; }
+    /* In Google's file the G sits in the middle of a grey circle. Cut along the outline of the G (copied from the file), only the G shows. */
+    .google-logo img { position: absolute; top: -10px; left: -10px; width: 40px; height: 40px; clip-path: path("M29.3987 18.1814H19.9849V22.0445H25.3598C25.1286 23.294 24.4294 24.3596 23.3676 25.0712C22.4746 25.6716 21.3266 26.0211 19.9849 26.0211C17.3864 26.0211 15.1823 24.2666 14.3947 21.9004C14.1952 21.2989 14.0853 20.6599 14.0853 19.9983C14.0853 19.3367 14.1952 18.6966 14.3947 18.0962C15.1823 15.7311 17.3864 13.9755 19.9849 13.9755C21.4524 13.9755 22.767 14.4816 23.8039 15.4713L26.6653 12.6057C24.936 10.9908 22.6786 10 19.9849 10C16.0832 10 12.705 12.2414 11.0618 15.5076C10.383 16.8592 10 18.3834 10 19.9994C10 21.6155 10.383 23.1396 11.0618 24.4913C12.705 27.7597 16.0832 30 19.9849 30C22.6797 30 24.9485 29.1137 26.6018 27.5861C28.4887 25.8452 29.5732 23.2702 29.5732 20.2275C29.5732 19.5182 29.5131 18.835 29.3987 18.1825V18.1814Z"); }
+    .google + .error { margin-top: 8px; font-weight: 600; }
 
     .switch { margin-top: 18px; text-align: center; font-size: 15px; }
     .switch a { display: inline-flex; align-items: center; height: 44px; padding: 0 4px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
@@ -1075,6 +1078,11 @@
       <p id="join-note" role="status" hidden>Sign in or create an account to join the household.</p>
       <h1>Sign in</h1>
       <p>Keep your list safe, use it on any phone and share it with your household.</p>
+      <button class="button large google" type="button" id="signin-google">
+        <span class="google-logo"><img src="icons/google-g.svg" alt=""></span><span>Continue with Google</span>
+      </button>
+      <p class="error" id="signin-google-error" role="alert" hidden></p>
+      <p class="or">or</p>
       <form id="signin-form" novalidate>
         <label class="label" for="signin-email">Email</label>
         <input class="field" id="signin-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false">
@@ -1087,10 +1095,6 @@
         <p class="forgot">Forgot password? <span class="pill">Coming soon</span></p>
         <button class="button main large">Sign in</button>
       </form>
-      <p class="or">or</p>
-      <button class="button large google" type="button" disabled>
-        <span class="letter" aria-hidden="true">G</span>Continue with Google <span class="pill">Coming soon</span>
-      </button>
       <p class="switch">New here? <a href="#signup">Create an account</a></p>
       <a class="not-now" href="#list">Not now, keep using it on this phone</a>
     </div>
@@ -1099,6 +1103,11 @@
       <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-basket"/></svg></span>
       <h1>Create account</h1>
       <p>Back up your list and use it on any phone.</p>
+      <button class="button large google" type="button" id="signup-google">
+        <span class="google-logo"><img src="icons/google-g.svg" alt=""></span><span>Continue with Google</span>
+      </button>
+      <p class="error" id="signup-google-error" role="alert" hidden></p>
+      <p class="or">or</p>
       <form id="signup-form" novalidate>
         <div class="names">
           <div>
@@ -1493,7 +1502,7 @@
   <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v19';
+    const APP_VERSION = 'v20';
 
     const $ = id => document.getElementById(id);
 
@@ -2604,6 +2613,7 @@
       $('page-reorder').hidden = page !== 'reorder' || !data;
       for (const name of [...SIGNED_OUT_PAGES, ...SIGNED_IN_PAGES]) $(`page-${name}`).hidden = page !== name;
       hidePasswords();
+      SIGNED_OUT_PAGES.forEach(name => showGoogleError(name));
       showAccount();
       $('toast').classList.toggle('on-account', page === 'account');
       $('join-note').hidden = !waitingCode();
@@ -2757,7 +2767,7 @@
       if (cloud) return;
       if (!window.supabase) throw Object.assign(new Error('vendor/supabase.js is missing'), { offline: true });
       cloud = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: SIGN_IN_KEY },
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: 'pkce', storageKey: SIGN_IN_KEY },
         global: { fetch: fetchWithLimit }
       });
       // A pause first: the library doesn't want to be called from inside this event
@@ -3032,6 +3042,7 @@
     window.addEventListener('DOMContentLoaded', () => { // by now, vendor/supabase.js has been read
       if (signedIn()) startSync();
       else localStorage.removeItem(SIGN_IN_KEY); // from a sign-in that was never finished
+      finishGoogle(); // after that line, which would remove the new sign-in
     });
 
     /* ---------- Item photos ---------- */
@@ -3464,9 +3475,11 @@
       over_request_rate_limit: ['Too many tries. Please wait a few minutes.']
     };
 
+    const notReached = err => err.offline || err.name === 'AuthRetryableFetchError' || !navigator.onLine;
+
     function accountError(err) {
       if (ACCOUNT_ERRORS[err.code]) return ACCOUNT_ERRORS[err.code];
-      if (err.offline || err.name === 'AuthRetryableFetchError' || !navigator.onLine) return [NO_CONNECTION];
+      if (notReached(err)) return [NO_CONNECTION];
       console.error(err);
       return ['Something went wrong. Please try again.'];
     }
@@ -3493,6 +3506,24 @@
       ...(last ? [] : [['Enter your last name', 'last']])
     ];
 
+    // The same for every way of signing in. send asks Supabase; for the pages, see joinHousehold.
+    // Resolves to false if the user chose Cancel.
+    async function signInWith(send, page, newPage) {
+      try {
+        if (!SUPABASE_KEY.startsWith('sb_publishable_')) throw new Error('The publishable key is missing in config.js');
+        connect();
+        const { data: result, error } = await send();
+        if (error) throw error;
+        if (!result.session) throw new Error('No session: is "Confirm email" switched on in Supabase?');
+        const joined = await joinHousehold(result.user, page, newPage);
+        if (!joined) forgetSignIn();
+        return joined;
+      } catch (err) {
+        if (!signedIn()) forgetSignIn(); // half signed in is worse than not signed in
+        throw err;
+      }
+    }
+
     // check gives a list of problems (empty = fine). page: where to go after signing in.
     function setUpForm(name, keys, busyText, page, check, send) {
       const form = $(`${name}-form`);
@@ -3508,7 +3539,7 @@
       form.onreset = hidePasswords;
       form.onsubmit = async event => {
         event.preventDefault();
-        if (button.disabled) return;
+        if (button.disabled || googleBusy()) return;
         const values = {};
         for (const key of keys) {
           const { value } = $(`${name}-${key}`);
@@ -3521,15 +3552,8 @@
         button.disabled = true;
         button.textContent = busyText;
         try {
-          if (!SUPABASE_KEY.startsWith('sb_publishable_')) throw new Error('The publishable key is missing in config.js');
-          connect();
-          const { data: result, error } = await send(values);
-          if (error) throw error;
-          if (!result.session) throw new Error('No session: is "Confirm email" switched on in Supabase?');
-          if (await joinHousehold(result.user, page)) form.reset();
-          else forgetSignIn();
+          if (await signInWith(() => send(values), page)) form.reset();
         } catch (err) {
-          if (!signedIn()) forgetSignIn(); // half signed in is worse than not signed in
           showErrors([accountError(err)]);
         } finally {
           button.disabled = false;
@@ -3575,6 +3599,98 @@
     // 'local': only this phone. Without it, Supabase signs out every phone of this account.
     function forgetSignIn() {
       if (cloud) cloud.auth.signOut({ scope: 'local' }).catch(err => console.warn(err));
+    }
+
+    /* ---- Continue with Google ---- */
+
+    // Google's page takes the place of the app. It comes back with ?code=… in the address, which Supabase
+    // exchanges for a sign-in, or with ?error=…
+
+    const GOOGLE_KEY = 'groceryTracker:google'; // in sessionStorage: { page, feedback }, while Google's page is open
+    const GOOGLE_FAILED = 'Couldn’t sign in with Google. Try again.';
+    let googleReturn = null; // { page, code, error }, when the app was opened by Google
+
+    const googleBusy = () => $('signin-google').disabled;
+
+    function showGoogleBusy(busy) {
+      for (const page of SIGNED_OUT_PAGES) {
+        $(`${page}-google`).disabled = busy;
+        $(`${page}-google`).lastElementChild.textContent = busy ? 'Signing in…' : 'Continue with Google';
+      }
+    }
+
+    function showGoogleError(page, text = '') {
+      $(`${page}-google-error`).textContent = text;
+      $(`${page}-google-error`).hidden = !text;
+    }
+
+    function googleFailed(page, err) {
+      console.warn('Google sign-in:', err.message);
+      showGoogleError(page, notReached(err) ? NO_CONNECTION : GOOGLE_FAILED);
+    }
+
+    for (const page of SIGNED_OUT_PAGES) {
+      $(`${page}-google`).onclick = async () => {
+        if ($(`${page}-form`).querySelector('.button').disabled) return; // already signing in with the email
+        showGoogleError(page);
+        if (!navigator.onLine) return showGoogleError(page, NO_CONNECTION);
+        ignoreDoubleTap();
+        try {
+          sessionStorage.setItem(GOOGLE_KEY, JSON.stringify({ page, feedback: !!feedbackWaits }));
+        } catch (err) { console.warn(err); }
+        try {
+          connect();
+          const { error } = await cloud.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } }
+          });
+          if (error) throw error;
+        } catch (err) {
+          sessionStorage.removeItem(GOOGLE_KEY);
+          googleFailed(page, err);
+        }
+      };
+    }
+
+    // When the app opens: did Google send us here? Then show the page where it started.
+    function takeGoogleReturn() {
+      let started = null;
+      try {
+        started = JSON.parse(sessionStorage.getItem(GOOGLE_KEY));
+        sessionStorage.removeItem(GOOGLE_KEY);
+      } catch (err) { console.warn(err); }
+      const answers = new URLSearchParams(location.search);
+      if (!answers.has('code') && !answers.has('error')) return;
+
+      const page = started?.page === 'signup' ? 'signup' : 'signin';
+      const toFeedback = !!started?.feedback && !signedIn();
+      // The same pages under it as before, or "back" would open Google's page again
+      history.replaceState(null, '', `${location.pathname}#${toFeedback ? 'feedback' : 'settings'}`);
+      history.pushState(null, '', '#signin');
+      if (toFeedback) feedbackWaits = 'below';
+      else openedFromParent.add('signin');
+      if (page === 'signup') {
+        history.pushState(null, '', '#signup');
+        openedFromParent.add('signup');
+      }
+      if (signedIn()) return; // e.g. by going back to Google's page afterwards
+      googleReturn = { page, code: answers.get('code'), error: answers.get('error') };
+      showGoogleBusy(true);
+    }
+
+    async function finishGoogle() {
+      if (!googleReturn) return;
+      const { page, code, error } = googleReturn;
+      googleReturn = null;
+      try {
+        if (error === 'access_denied') return; // Cancel on Google's page
+        if (error || !code) throw new Error(error || 'no code');
+        await signInWith(() => cloud.auth.exchangeCodeForSession(code), 'account', 'aboutyou');
+      } catch (err) {
+        googleFailed(page, err);
+      } finally {
+        showGoogleBusy(false);
+      }
     }
 
     /* ---- Profile: name and the optional "About you" answers ---- */
@@ -3839,10 +3955,11 @@
     }
 
     // Returns false if the user chose Cancel. page: the one to open, unless another list was taken over.
-    async function joinHousehold(user, page) {
+    // newPage: the one for an account that has no household yet.
+    async function joinHousehold(user, page, newPage = page) {
       const [membership] = await answer(cloud.from('household_members').select('household_id')
         .eq('user_id', user.id).order('joined_at').limit(1));
-      if (!membership) return createHousehold(user, page);
+      if (!membership) return createHousehold(user, newPage);
 
       const id = membership.household_id;
       const [items, household] = await Promise.all([fetchItems(id), fetchHousehold(id)]);
@@ -4887,6 +5004,7 @@
         data = null;
         showProblem("Your saved list couldn't be opened. Nothing has been deleted.");
       }
+      takeGoogleReturn();
       takeInviteLink();
       showPage();
     }
