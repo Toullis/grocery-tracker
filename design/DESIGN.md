@@ -89,6 +89,25 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | Create account: Continue with Google at the top (v20) | `M-SignupGoogle.dc.html` |
 | Google sign-in failed (v20) | `M-GoogleError.dc.html` |
 | New Google account without a last name: name screen, first name filled (v20) | `M-GoogleNoLastName.dc.html` |
+| Confirm email: code screen after Create account (v21) | `M-Code.dc.html` |
+| Code screen: 6th digit in, it checks by itself (v21) | `M-CodeTyped.dc.html` |
+| Code screen: wrong or old code (v21) | `M-CodeWrong.dc.html` |
+| Code screen: new code sent (v21) | `M-CodeNew.dc.html` |
+| Code screen: no internet (v21) | `M-CodeOffline.dc.html` |
+| Code screen: too many tries (v21) | `M-CodeTooMany.dc.html` |
+| Code screen: Paste without a copied code (v21) | `M-CodeNoPaste.dc.html` |
+| Back from the code screen: Create account, still filled in except the passwords (v21) | `M-SignupBack.dc.html` |
+| Sign in before confirming: code screen (v21) | `M-CodeSignIn.dc.html` |
+| Sign in: Forgot password? is a link (v21) | `M-LoginForgot.dc.html` |
+| Forgot password: email (v21) | `M-Forgot.dc.html` |
+| Forgot password: code screen (v21) | `M-ForgotCode.dc.html` |
+| New password (v21) | `M-NewPassword.dc.html` |
+| New password: errors (v21) | `M-NewPasswordError.dc.html` |
+| New password: same as the current one (v21) | `M-NewPasswordSame.dc.html` |
+| After saving the new password: Sign in (v21) | `M-PasswordChanged.dc.html` |
+| The account's other phones: signed out (message as today) (v21) | `M-SignedOutElsewhere.dc.html` |
+| The email: confirm your email (sent by Supabase, not by the app) (v21) | `M-EmailConfirm.dc.html` |
+| The email: reset your password (sent by Supabase, not by the app) (v21) | `M-EmailReset.dc.html` |
 | Remove photo confirm (step 7) | `M-PhotoRemove.dc.html` |
 
 Sample texts in mockups ("panos@example.com", "Maria", member dates, item counts) are
@@ -245,3 +264,20 @@ which makes the space after it look missing.
   then the email form as before.
 - **Error:** under the button, 8px gap, 14px/600 `--danger`: "Couldn’t sign in with Google. Try again." or, offline,
   "Can’t reach the server. Check your connection." No message when the person cancels on Google's screen.
+
+## Email code and password reset parts (v21)
+
+- **Pages** code, forgot and new password look like Sign in: arrow-only bar, 56px accent tile (icon i-mail on code,
+  i-lock on forgot and new password), 30px title, then the text. New icons (24 grid, same stroke as the others):
+  i-mail `<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.5 8 6 8-6"/>`,
+  i-lock `<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>`.
+- **Code screen text:** one block, 8px under the title, 16px, line-height 1.5, `--muted-2`, text-wrap balance: the
+  sentence, and on its own line under it the email in bold `--ink` (it may break anywhere).
+- **Code field:** label "6-digit code", 24px above it. 64px tall, radius 14px, white, 1.5px `--line`, centred 28px/800
+  tabular digits with 10px letter-spacing. **Paste** button inside on the right while the field is empty: 44px tall,
+  10px from the edges, radius 12px, `--tint`, 15px/800.
+- **Continue:** the usual large main button, 20px under it. Then, centred, "Send a new code in 0:45" (15px `--muted`,
+  tabular digits), which becomes the underlined 15px/800 link "Send a new code"; and under it "Can’t find it? Check your
+  Spam folder." (13px `--muted-2`).
+- **Errors** under the field as everywhere: 14px/700 `--danger`. The red border only for a wrong or old code.
+- **Forgot password?** on Sign in: right-aligned 14px/800 underlined link, 44px tall. No "Coming soon" pill any more.
