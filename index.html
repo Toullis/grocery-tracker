@@ -1502,7 +1502,7 @@
   <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v20';
+    const APP_VERSION = 'v20.1';
 
     const $ = id => document.getElementById(id);
 
@@ -3606,7 +3606,10 @@
     // Google's page takes the place of the app. It comes back with ?code=… in the address, which Supabase
     // exchanges for a sign-in, or with ?error=…
 
-    const GOOGLE_KEY = 'groceryTracker:google'; // in sessionStorage: { page, feedback }, while Google's page is open
+    // { page, feedback, at }: where it started, and when. Not in sessionStorage: Chrome can open the answer in another
+    // window (e.g. the installed app instead of the tab), and that one can't see this window's sessionStorage.
+    const GOOGLE_KEY = 'groceryTracker:google';
+    const GOOGLE_WAIT_MS = 10 * 60000; // older than this, it's from a try that was given up
     const GOOGLE_FAILED = 'Couldn’t sign in with Google. Try again.';
     let googleReturn = null; // { page, code, error }, when the app was opened by Google
 
@@ -3636,7 +3639,7 @@
         if (!navigator.onLine) return showGoogleError(page, NO_CONNECTION);
         ignoreDoubleTap();
         try {
-          sessionStorage.setItem(GOOGLE_KEY, JSON.stringify({ page, feedback: !!feedbackWaits }));
+          localStorage.setItem(GOOGLE_KEY, JSON.stringify({ page, feedback: !!feedbackWaits, at: Date.now() }));
         } catch (err) { console.warn(err); }
         try {
           connect();
@@ -3646,7 +3649,7 @@
           });
           if (error) throw error;
         } catch (err) {
-          sessionStorage.removeItem(GOOGLE_KEY);
+          localStorage.removeItem(GOOGLE_KEY);
           googleFailed(page, err);
         }
       };
@@ -3654,13 +3657,14 @@
 
     // When the app opens: did Google send us here? Then show the page where it started.
     function takeGoogleReturn() {
-      let started = null;
-      try {
-        started = JSON.parse(sessionStorage.getItem(GOOGLE_KEY));
-        sessionStorage.removeItem(GOOGLE_KEY);
-      } catch (err) { console.warn(err); }
       const answers = new URLSearchParams(location.search);
       if (!answers.has('code') && !answers.has('error')) return;
+      let started = null;
+      try {
+        const saved = JSON.parse(localStorage.getItem(GOOGLE_KEY));
+        if (Date.now() - saved?.at < GOOGLE_WAIT_MS) started = saved;
+      } catch (err) { console.warn(err); }
+      localStorage.removeItem(GOOGLE_KEY);
 
       const page = started?.page === 'signup' ? 'signup' : 'signin';
       const toFeedback = !!started?.feedback && !signedIn();

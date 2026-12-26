@@ -246,8 +246,10 @@ sign-in as with email: same `joinHousehold`, same questions, same sign-out.
    - Already signed in → the code or error is ignored.
 - `flowType: 'pkce'` in `connect()`: a code only works on the phone that asked for it, because the library keeps a secret in localStorage
   (`groceryTracker:auth-…code-verifier`). `detectSessionInUrl` stays off: the app reads the address itself.
-- `groceryTracker:google` in **sessionStorage**: `{ page: 'signin' | 'signup', feedback }`, where it started and whether Send feedback waits.
-  Removed at the next opening, also when it failed.
+- `groceryTracker:google` in localStorage: `{ page: 'signin' | 'signup', feedback, at }`, where it started, whether Send feedback waits, and
+  when. Removed as soon as Google's answer arrives (also Cancel or an error), and ignored after 10 minutes.
+  Not in sessionStorage (v20): Chrome can open the answer in another window than the one that asked, which can't see that, so Google
+  sign-in from Send feedback ended on Account.
 - **Which page opens**: an account without a household is new → About you. Any other → Account. After "Which list do you want to
   keep?" → the List. Send feedback and invite links go first, as with email. It doesn't matter which of the two buttons was used.
 - **Errors**, under the Google button: "Couldn’t sign in with Google. Try again.", or `NO_CONNECTION` when Supabase can't be reached.
@@ -475,7 +477,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v20 → `'v20'` and `'grocery-v20'`). The side menu shows the version at the bottom.
+   (v20.1 → `'v20.1'` and `'grocery-v20.1'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.
