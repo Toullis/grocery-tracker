@@ -435,6 +435,7 @@
       box-shadow: 0 8px 24px rgba(58, 46, 37, .3);
     }
 
+    .toast.low { bottom: calc(12px + var(--bar-space)); } /* the sign-in pages: no tabs there, and links to keep clear of */
     .toast[popover] { bottom: calc(138px + var(--bar-space)); } /* above an open sheet: clear of its Save button */
     .toast.on-account { bottom: calc(138px + var(--bar-space)); } /* clear of Sign out and Delete account */
     .toast .icon { color: var(--accent); stroke-width: 2.4; }
@@ -494,12 +495,13 @@
     .account-form h1 { margin-top: 18px; font-size: 30px; }
     .account-form h1 + p { margin-top: 6px; color: var(--muted-2); }
     .account-form h1 + form, .or + form, .account-form .google { margin-top: 22px; }
-    .account-form .label:first-child, .names .label { margin-top: 0; }
+    .account-form .label:first-child, .names .label, #newpassword-email + .label { margin-top: 0; }
     .account-form .field, .names .field { height: 52px; background: var(--card); }
     .account-form .hint { margin-top: 6px; color: var(--muted-2); font-size: 13px; }
 
-    .forgot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; height: 44px; margin-bottom: 4px; font-size: 14px; font-weight: 700; opacity: .6; }
-    #signup-form .button { margin-top: 22px; }
+    .forgot { margin-bottom: 4px; text-align: right; }
+    .forgot a { display: inline-flex; align-items: center; height: 44px; padding-left: 4px; font-size: 14px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+    #signup-form .button, #forgot-form .button, #newpassword-form .button { margin-top: 22px; }
     #page-signup .switch { margin-top: 14px; }
 
     .names { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
@@ -523,6 +525,22 @@
     .switch { margin-top: 18px; text-align: center; font-size: 15px; }
     .switch a { display: inline-flex; align-items: center; height: 44px; padding: 0 4px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
     .not-now { display: flex; align-items: center; justify-content: center; height: 44px; color: var(--muted-2); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+    /* ---- Code from the email, and Forgot password ---- */
+
+    #page-code h1 + p { margin-top: 8px; line-height: 1.5; text-wrap: balance; }
+    #code-email { color: var(--ink); overflow-wrap: anywhere; }
+    #code-form { margin-top: 24px; }
+    #code-form .button { margin-top: 20px; }
+    .code-box { position: relative; }
+    #code-digits { height: 64px; padding: 0; text-align: center; text-indent: 10px; letter-spacing: 10px; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    #paste-code { position: absolute; top: 10px; right: 10px; height: 44px; padding: 0 16px; border-radius: 12px; background: var(--tint); font-size: 15px; font-weight: 800; }
+    #new-email-code { display: flex; align-items: center; justify-content: center; height: 44px; margin-top: 14px; color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+    #send-code { height: 44px; padding: 0 4px; color: var(--ink); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+    #send-code:disabled { opacity: .45; }
+    #spam-hint { margin-top: 2px; color: var(--muted-2); font-size: 13px; text-align: center; }
+    #page-forgot h1 + p { line-height: 1.45; }
+    #page-forgot form { margin-top: 22px; }
 
     /* ---- Your name, About you and Profile ---- */
 
@@ -971,6 +989,8 @@
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4Z"/><path d="M10 20v-6h4v6"/></symbol>
     <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9Z"/></symbol>
     <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.5 8 6 8-6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2"/><path d="M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
@@ -1092,7 +1112,7 @@
           <button class="icon-button" type="button" aria-label="Show password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
         </div>
         <p class="error" id="signin-error" role="alert" hidden></p>
-        <p class="forgot">Forgot password? <span class="pill">Coming soon</span></p>
+        <p class="forgot"><a href="#forgot" id="open-forgot">Forgot password?</a></p>
         <button class="button main large">Sign in</button>
       </form>
       <p class="switch">New here? <a href="#signup">Create an account</a></p>
@@ -1122,7 +1142,8 @@
           </div>
         </div>
         <label class="label" for="signup-email">Email</label>
-        <input class="field" id="signup-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false">
+        <input class="field" id="signup-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="signup-email-error">
+        <p class="error" id="signup-email-error" role="alert" hidden></p>
         <label class="label" for="signup-password">Password</label>
         <div class="password-box">
           <input class="field" id="signup-password" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" aria-describedby="signup-hint signup-error">
@@ -1139,6 +1160,58 @@
         <button class="button main large">Create account</button>
       </form>
       <p class="switch">Already have an account? <a href="#signin" id="back-to-signin">Sign in</a></p>
+    </div>
+
+    <!-- Its title and text depend on where it was opened from: see CODE_TEXTS -->
+    <div class="account-form" id="page-code" hidden>
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></span>
+      <h1 id="code-title"></h1>
+      <p><span id="code-text"></span><br><b id="code-email"></b></p>
+      <form id="code-form" novalidate>
+        <label class="label" for="code-digits">6-digit code</label>
+        <div class="code-box">
+          <input class="field" id="code-digits" inputmode="numeric" autocomplete="one-time-code" aria-describedby="code-error">
+          <button type="button" id="paste-code">Paste</button>
+        </div>
+        <p class="error" id="code-error" role="alert" hidden></p>
+        <button class="button main large" id="check-code" disabled>Continue</button>
+      </form>
+      <p id="new-email-code"><span id="code-countdown"></span><button type="button" id="send-code" hidden>Send a new code</button></p>
+      <p id="spam-hint">Can’t find it? Check your Spam folder.</p>
+    </div>
+
+    <div class="account-form" id="page-forgot" hidden>
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span>
+      <h1>Forgot password?</h1>
+      <p>Type your email and we’ll send you a code to set up a new one</p>
+      <form id="forgot-form" novalidate>
+        <label class="label" for="forgot-email">Email</label>
+        <input class="field" id="forgot-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="forgot-error">
+        <p class="error" id="forgot-error" role="alert" hidden></p>
+        <button class="button main large">Send code</button>
+      </form>
+    </div>
+
+    <div class="account-form" id="page-newpassword" hidden>
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span>
+      <h1>New password</h1>
+      <form id="newpassword-form" novalidate>
+        <input id="newpassword-email" type="email" autocomplete="username" hidden> <!-- tells the phone which saved password to change -->
+        <label class="label" for="newpassword-password">New password</label>
+        <div class="password-box">
+          <input class="field" id="newpassword-password" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" aria-describedby="newpassword-hint newpassword-error">
+          <button class="icon-button" type="button" aria-label="Show password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+        </div>
+        <p class="hint" id="newpassword-hint">At least 8 characters</p>
+        <p class="error" id="newpassword-error" role="alert" hidden></p>
+        <label class="label" for="newpassword-repeat">Repeat password</label>
+        <div class="password-box">
+          <input class="field" id="newpassword-repeat" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" aria-describedby="newpassword-repeat-error">
+          <button class="icon-button" type="button" aria-label="Show password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+        </div>
+        <p class="error" id="newpassword-repeat-error" role="alert" hidden></p>
+        <button class="button main large">Save password</button>
+      </form>
     </div>
 
     <!-- Only for an account without a name. Nothing else can be opened until it's filled in. -->
@@ -1502,7 +1575,7 @@
   <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v20.1';
+    const APP_VERSION = 'v21';
 
     const $ = id => document.getElementById(id);
 
@@ -2494,13 +2567,16 @@
       list: 'Grocery list', receipts: 'Receipts', analytics: 'Analytics',
       settings: 'Settings', reorder: 'Reorder categories',
       signin: 'Sign in', signup: 'Create account', account: 'Account', household: 'Household',
+      code: 'Email code', forgot: 'Forgot password', newpassword: 'New password',
       yourname: 'Your name', aboutyou: 'About you', profile: 'Profile',
       feedback: 'Send feedback'
     };
 
     // These have a back arrow instead of the menu button. It goes to the page named here.
-    const PARENTS = { reorder: 'settings', signin: 'settings', signup: 'signin', account: 'settings', household: 'account', profile: 'list', feedback: 'list' };
-    const SIGNED_OUT_PAGES = ['signin', 'signup'];
+    const PARENTS = { reorder: 'settings', signin: 'settings', signup: 'signin', account: 'settings', household: 'account', profile: 'list', feedback: 'list',
+      forgot: 'signin', newpassword: 'signin', code: 'signup' }; // code: see openCodePage
+    const SIGNED_OUT_PAGES = ['signin', 'signup', 'code', 'forgot', 'newpassword'];
+    const GOOGLE_PAGES = ['signin', 'signup']; // these have the Google button
     const SIGNED_IN_PAGES = ['account', 'household', 'yourname', 'aboutyou', 'profile'];
     const NO_BAR_PAGES = ['yourname', 'aboutyou']; // no menu and no back arrow
 
@@ -2546,6 +2622,7 @@
        'below' = under the sign-in pages, 'here' = this page took its place (the name screen does that). */
     let feedbackWaits = null;
     let steppingBack = false;      // on the way back, past the sign-in pages
+    let afterStep = null;          // or on the way back one step, and what to do there: see leaveCodePage
     let listUnderFeedback = false; // is the List what the phone's back button opens from Send feedback?
 
     $('feedback-signin').onclick = () => { feedbackWaits = 'below'; };
@@ -2559,6 +2636,12 @@
     // Comes before "hashchange", which then shows the page
     window.addEventListener('popstate', () => {
       if (!steppingBack) return;
+      if (afterStep) {
+        const open = afterStep;
+        afterStep = null;
+        steppingBack = false;
+        return open();
+      }
       if ([...SIGNED_OUT_PAGES, ...NO_BAR_PAGES].includes(currentPage())) history.back();
       else steppingBack = false;
     });
@@ -2582,6 +2665,8 @@
       feedbackWaits = signedIn() ? 'here' : null;
     }
 
+    let shownPage = null; // the last one that was really shown
+
     // The page is kept in the address (#receipts), so the phone's back button works
     function showPage() {
       if (steppingBack) return;
@@ -2589,6 +2674,8 @@
       if (feedbackWaits && page === 'feedback') feedbackWaits = 'here';
       if (feedbackWaits && signedIn() && SIGNED_OUT_PAGES.includes(page)) return returnToFeedback();
       if ((signedIn() ? SIGNED_OUT_PAGES : SIGNED_IN_PAGES).includes(page)) return goTo(signedIn() ? 'account' : 'signin');
+      if (page === 'code' && !emailCode) return goTo('signin');
+      if (page === 'newpassword' && !resetEmail) return goBack();
       // An account without a name can only open the page that asks for it, and nobody else needs that page
       if (nameMissing() !== (page === 'yourname')) {
         if (feedbackWaits === 'here' && page !== 'feedback') listUnderFeedback = false; // the name screen takes the List's place
@@ -2596,6 +2683,8 @@
       }
       if (feedbackWaits && page === 'feedback') backAtFeedback();
       else if (![...SIGNED_OUT_PAGES, ...NO_BAR_PAGES].includes(page)) forgetFeedbackWaits();
+      leaveCodePages(page);
+      shownPage = page;
       const parent = PARENTS[page];
       const tab = page === 'list' && data ? ui.tab : null;
       $('page-title').textContent = tab === 'basket' ? 'Basket' : PAGES[page];
@@ -2613,9 +2702,10 @@
       $('page-reorder').hidden = page !== 'reorder' || !data;
       for (const name of [...SIGNED_OUT_PAGES, ...SIGNED_IN_PAGES]) $(`page-${name}`).hidden = page !== name;
       hidePasswords();
-      SIGNED_OUT_PAGES.forEach(name => showGoogleError(name));
+      GOOGLE_PAGES.forEach(name => showGoogleError(name));
       showAccount();
       $('toast').classList.toggle('on-account', page === 'account');
+      $('toast').classList.toggle('low', SIGNED_OUT_PAGES.includes(page));
       $('join-note').hidden = !waitingCode();
       if (page === 'household') refreshHousehold();
       else showJoinError();
@@ -3472,6 +3562,9 @@
       email_address_invalid: ['Please check your email address.', 'email'],
       validation_failed: ['Please check your email address.', 'email'],
       weak_password: ['Please choose a stronger password.', 'password'],
+      otp_expired: ['This code is wrong or has expired.', 'digits'],
+      same_password: ['This is your current password. Choose a different one.', 'password'],
+      over_email_send_rate_limit: ['Too many tries. Please wait a few minutes.'],
       over_request_rate_limit: ['Too many tries. Please wait a few minutes.']
     };
 
@@ -3506,40 +3599,55 @@
       ...(last ? [] : [['Enter your last name', 'last']])
     ];
 
+    function connectToSignIn() {
+      if (!SUPABASE_KEY.startsWith('sb_publishable_')) throw new Error('The publishable key is missing in config.js');
+      connect();
+    }
+
     // The same for every way of signing in. send asks Supabase; for the pages, see joinHousehold.
     // Resolves to false if the user chose Cancel.
     async function signInWith(send, page, newPage) {
       try {
-        if (!SUPABASE_KEY.startsWith('sb_publishable_')) throw new Error('The publishable key is missing in config.js');
-        connect();
+        connectToSignIn();
         const { data: result, error } = await send();
         if (error) throw error;
-        if (!result.session) throw new Error('No session: is "Confirm email" switched on in Supabase?');
+        if (!result.session) throw new Error('No session');
         const joined = await joinHousehold(result.user, page, newPage);
         if (!joined) forgetSignIn();
         return joined;
       } catch (err) {
-        if (!signedIn()) forgetSignIn(); // half signed in is worse than not signed in
+        if (!signedIn() && !emailCode?.reply) forgetSignIn(); // half signed in is worse than not signed in
         throw err;
       }
     }
 
-    // check gives a list of problems (empty = fine). page: where to go after signing in.
-    function setUpForm(name, keys, busyText, page, check, send) {
+    // check gives a list of problems (empty = fine). send resolves to true if it's done and the form can be emptied.
+    // Returns the function that shows the right button.
+    function setUpForm(name, keys, busyText, check, send) {
       const form = $(`${name}-form`);
       const button = form.querySelector('.button');
       const buttonText = button.textContent;
+      const hint = $(`${name}-hint`);
+      let busy = false;
+
+      function showButton() {
+        button.disabled = busy || (name === 'forgot' && !$('forgot-email').value.trim());
+        button.textContent = busy ? busyText : buttonText;
+      }
 
       function showErrors(problems) {
         showProblems(name, keys, problems);
-        if (name === 'signup') $('signup-hint').hidden = !$('signup-error').hidden;
+        if (hint) hint.hidden = !$(`${name}-error`).hidden;
       }
 
-      form.oninput = () => showErrors();
+      form.oninput = () => {
+        showErrors();
+        showButton();
+      };
       form.onreset = hidePasswords;
       form.onsubmit = async event => {
         event.preventDefault();
-        if (button.disabled || googleBusy()) return;
+        if (button.disabled || googleBusy() || codeBusy || savingPassword()) return;
         const values = {};
         for (const key of keys) {
           const { value } = $(`${name}-${key}`);
@@ -3549,17 +3657,19 @@
         showErrors(problems);
         if (problems.length) return;
 
-        button.disabled = true;
-        button.textContent = busyText;
+        busy = true;
+        showButton();
         try {
-          if (await signInWith(() => send(values), page)) form.reset();
+          if (await send(values)) form.reset();
         } catch (err) {
           showErrors([accountError(err)]);
         } finally {
-          button.disabled = false;
-          button.textContent = buttonText;
+          busy = false;
+          showButton();
         }
       };
+      showButton();
+      return showButton;
     }
 
     // The eye in a password field. Shown passwords are hidden again when the form is emptied or its page is left.
@@ -3581,20 +3691,350 @@
       eye.onclick = () => showPassword(box, box.querySelector('input').type === 'password');
     });
 
-    setUpForm('signin', ['email', 'password'], 'Signing in…', 'account',
+    setUpForm('signin', ['email', 'password'], 'Signing in…',
       ({ email, password }) => email && password ? [] : [['Please type your email and password.']],
-      ({ email, password }) => cloud.auth.signInWithPassword({ email, password }));
+      async ({ email, password }) => {
+        try {
+          return await signInWith(() => cloud.auth.signInWithPassword({ email, password }), 'account');
+        } catch (err) {
+          if (err.code !== 'email_not_confirmed') throw err; // that one comes only when the password is right
+          openCodePage('signin', email, await codeSent('signin', email), { password });
+        }
+      });
 
-    setUpForm('signup', ['first', 'last', 'email', 'password', 'repeat'], 'Creating account…', 'aboutyou',
+    const passwordProblems = ({ password, repeat }) => [
+      ...(password.length < 8 ? [['Use at least 8 characters', 'password']] : []),
+      ...(repeat === password ? [] : [["Passwords don't match", 'repeat']])
+    ];
+
+    setUpForm('signup', ['first', 'last', 'email', 'password', 'repeat'], 'Creating account…',
       values => [
         ...nameProblems(values),
-        ...(!values.email ? [['Please type your email.', 'email']]
-          : values.password.length < 8 ? [['Use at least 8 characters', 'password']] : []),
-        ...(values.repeat === values.password ? [] : [["Passwords don't match", 'repeat']])
+        ...(values.email ? [] : [['Please type your email.', 'email']]),
+        ...passwordProblems(values).filter(([, about]) => values.email || about === 'repeat')
       ],
-      ({ email, password, first, last }) => cloud.auth.signUp({
-        email, password, options: { data: { first_name: first, last_name: last } } // the database makes the profile from it
-      }));
+      async ({ email, password, first, last }) => {
+        connectToSignIn();
+        const reply = await cloud.auth.signUp({
+          email, password, options: { data: { first_name: first, last_name: last } } // the database makes the profile from it
+        });
+        if (reply.data?.session) return signInWith(() => reply, 'aboutyou'); // "Confirm email" is off in Supabase
+        // How Supabase says that this email already has an account
+        if (!reply.error && !reply.data.user?.identities?.length) throw Object.assign(new Error('Email taken'), { code: 'email_exists' });
+        openCodePage('signup', email, readCodeSent(reply), { password, first, last });
+      });
+
+    /* ---- The 6-digit code from the email ---- */
+
+    // Supabase emails it after Create account, when signing in before the email was confirmed, and for Forgot password.
+
+    // { type, from, email, sentAt }: people leave the app to read the email, and the phone may close it meanwhile.
+    // Never a password or a name in here.
+    const CODE_KEY = 'groceryTracker:code';
+    const CODE_KEEP_MS = 60 * 60000; // as long as a code works
+    const CODE_WAIT_MS = 60000;      // between two emails
+    const CODE_TEXTS = { // the page it was opened from → title and text
+      signup: ['Check your email', 'We sent a 6-digit code to'],
+      signin: ['Confirm your email', 'We sent a new 6-digit code to'],
+      forgot: ['Check your email', 'If this email has an account, a code will be sent']
+    };
+
+    // What the code page is about, or null. In memory only, next to the above: password, first and last (what was typed),
+    // and reply (the code was right, and only what comes after it failed).
+    let emailCode = null;
+    let codeBusy = false; // checking a code, or sending a new one
+    let typedCode = '';
+    let codeTimer;
+
+    // Asks for an email with a code
+    async function codeSent(from, email) {
+      connectToSignIn();
+      return readCodeSent(from === 'forgot' ? await cloud.auth.resetPasswordForEmail(email)
+        : await cloud.auth.resend({ type: 'signup', email }));
+    }
+
+    // Too soon after the last email ("…only request this after 37 seconds"): then that code still works, so it isn't an error
+    function readCodeSent({ error }) {
+      const seconds = error?.code === 'over_email_send_rate_limit' && /after (\d+) second/.exec(error.message)?.[1];
+      if (error && !seconds) throw error;
+      return { sentAt: Date.now() - (seconds ? CODE_WAIT_MS - seconds * 1000 : 0), isNew: !error };
+    }
+
+    function saveCode() {
+      const { type, from, email, sentAt } = emailCode;
+      try {
+        localStorage.setItem(CODE_KEY, JSON.stringify({ type, from, email, sentAt }));
+      } catch (err) { console.warn(err); }
+    }
+
+    function openCodePage(from, email, { sentAt }, typed) {
+      if (currentPage() !== from) return; // they already went somewhere else while we were busy
+      emailCode = { type: from === 'forgot' ? 'recovery' : 'signup', from, email, sentAt, ...typed };
+      saveCode();
+      for (const id of ['signin-password', 'signup-password', 'signup-repeat']) $(id).value = '';
+      fillCodePage();
+      openedFromParent.add('code');
+      location.hash = 'code';
+      rememberOpened();
+      ignoreDoubleTap();
+    }
+
+    // The phone may close the page while the email is read. When it comes back, the history is still there,
+    // so keep with it what openedFromParent knows.
+    const rememberOpened = () => history.replaceState({ opened: [...openedFromParent] }, '');
+
+    // When the app opens: was it closed while waiting for a code?
+    function openSavedCode() {
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(CODE_KEY));
+      } catch (err) { console.warn(err); }
+      if (!saved) return;
+      if (signedIn() || !(Date.now() - saved.sentAt < CODE_KEEP_MS) || !CODE_TEXTS[saved.from]) return localStorage.removeItem(CODE_KEY);
+      emailCode = saved;
+      fillCodePage();
+      if (currentPage() === 'code') return; // the same page again, with its history
+      // The same pages under it as before
+      const { from } = saved;
+      const under = from === 'signin' ? ['signin'] : ['signin', from];
+      history.replaceState(null, '', '#settings');
+      for (const page of [...under, 'code']) {
+        history.pushState(null, '', `#${page}`);
+        openedFromParent.add(page);
+      }
+      rememberOpened();
+    }
+
+    function fillCodePage() {
+      const { from, email } = emailCode;
+      PARENTS.code = from;
+      [$('code-title').textContent, $('code-text').textContent] = CODE_TEXTS[from];
+      $('code-email').textContent = email;
+      typeCode('');
+      startCountdown();
+    }
+
+    function forgetEmailCode() {
+      emailCode = null;
+      localStorage.removeItem(CODE_KEY);
+      typeCode('');
+    }
+
+    // Whenever a page is shown: what belonged to the code page or to New password ends when that page is left
+    function leaveCodePages(page) {
+      if (emailCode && signedIn()) forgetEmailCode(); // in another tab
+      if (emailCode && shownPage === 'code' && page === emailCode.from) { // the back arrow, or the phone's back button
+        const { from, email, reply } = emailCode;
+        openedFromParent.delete('code');
+        if (!$(`${from}-email`).value) $(`${from}-email`).value = email; // the app was closed in between
+        showSendCode();
+        forgetEmailCode();
+        if (reply) forgetSignIn();
+      }
+      if (resetEmail && page !== 'newpassword') {
+        resetEmail = null;
+        $('newpassword-form').reset();
+        forgetSignIn();
+      }
+    }
+
+    // The code page is done, and the phone's back button must never show it again. So first one step back in the
+    // history, and then open() puts the next page in the place of the one below it.
+    function leaveCodePage(open) {
+      if (currentPage() !== 'code' || !openedFromParent.delete('code')) return open();
+      steppingBack = true;
+      afterStep = open;
+      history.back();
+    }
+
+    function showCodeButtons() {
+      $('code-digits').readOnly = codeBusy; // not disabled: that would close the keyboard
+      $('paste-code').hidden = !!typedCode || !navigator.clipboard?.readText;
+      $('paste-code').disabled = $('send-code').disabled = codeBusy;
+      $('check-code').disabled = codeBusy || typedCode.length < 6;
+    }
+
+    function showCodeProblem(problems) {
+      showProblems('code', ['digits'], problems);
+    }
+
+    // Only the digits, also of a pasted "483 920". With the 6th one it's checked straight away.
+    function typeCode(text) {
+      const digits = text.replace(/\D/g, '').slice(0, 6);
+      if ($('code-digits').value !== digits) $('code-digits').value = digits;
+      if (digits === typedCode && digits) return; // e.g. a 7th digit: don't check the same code again
+      typedCode = digits;
+      showCodeProblem();
+      showCodeButtons();
+      if (digits.length === 6) checkCode();
+    }
+
+    $('code-digits').oninput = () => typeCode($('code-digits').value);
+
+    $('paste-code').onclick = async () => {
+      let text;
+      try {
+        text = await navigator.clipboard.readText();
+      } catch { return $('code-digits').focus(); } // not allowed: then by hand
+      if (currentPage() !== 'code' || codeBusy) return;
+      // The whole subject of the email may have been copied, and the code may be written as "483 920"
+      const code = (text.replace(/(\d)[^\S\r\n]+(?=\d)/g, '$1').match(/\d+/g) || []).find(digits => digits.length === 6);
+      if (code) typeCode(code);
+      else showToast('Copy the code from the email first', null, false);
+    };
+
+    function startCountdown() {
+      clearInterval(codeTimer);
+      codeTimer = setInterval(showCountdown, 250);
+      showCountdown();
+    }
+
+    // From the time of the last email, so it's also right after the phone was in another app
+    function showCountdown() {
+      const left = emailCode ? Math.min(60, Math.ceil((emailCode.sentAt + CODE_WAIT_MS - Date.now()) / 1000)) : 0;
+      if (left <= 0) clearInterval(codeTimer);
+      $('code-countdown').textContent = left > 0 ? `Send a new code in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '';
+      $('send-code').hidden = left > 0;
+    }
+
+    $('send-code').onclick = async () => {
+      const mine = emailCode;
+      if (!mine || codeBusy) return;
+      if (mine.reply) return checkCode(); // the code was right: no new one is needed (and Supabase wouldn't send it)
+      codeBusy = true;
+      showCodeProblem();
+      showCodeButtons();
+      try {
+        const { sentAt, isNew } = await codeSent(mine.from, mine.email);
+        if (emailCode !== mine) return;
+        mine.sentAt = sentAt;
+        saveCode();
+        startCountdown();
+        if (!isNew) return;
+        typeCode('');
+        showToast('New code sent');
+      } catch (err) {
+        if (emailCode === mine) showCodeProblem([accountError(err)]);
+      } finally {
+        codeBusy = false;
+        showCodeButtons();
+      }
+    };
+
+    $('code-form').onsubmit = event => {
+      event.preventDefault();
+      checkCode();
+    };
+
+    async function checkCode() {
+      const mine = emailCode;
+      if (!mine || codeBusy || typedCode.length < 6) return;
+      const token = typedCode;
+      codeBusy = true;
+      showCodeProblem();
+      showCodeButtons();
+      $('check-code').textContent = 'Checking…';
+      try {
+        if (mine.type === 'recovery') {
+          connectToSignIn();
+          const { error } = await cloud.auth.verifyOtp({ email: mine.email, token, type: 'recovery' });
+          if (error) throw error;
+          if (emailCode !== mine) return forgetSignIn(); // they went back
+          openNewPassword(mine.email);
+        } else if (await signInWith(() => confirmEmail(mine, token), 'aboutyou')) {
+          for (const name of GOOGLE_PAGES) $(`${name}-form`).reset();
+        } else {
+          goBack(); // Cancel in "Which list do you want to keep?"
+        }
+      } catch (err) {
+        if (emailCode === mine) showCodeProblem([accountError(err)]);
+      } finally {
+        codeBusy = false;
+        $('check-code').textContent = 'Continue';
+        showCodeButtons();
+      }
+    }
+
+    // A code works only once. So if something after it fails, the next try goes on from there.
+    async function confirmEmail(mine, token) {
+      if (mine.reply) return mine.reply;
+      const { email, password } = mine;
+      let reply = await cloud.auth.verifyOtp({ email, token, type: 'signup' });
+      if (reply.error?.code === 'otp_expired' && password) {
+        // Perhaps it did work a moment ago, and only the answer got lost. (The browser itself repeats a lost request.)
+        // Then the email is confirmed by now, and the password works.
+        const again = await cloud.auth.signInWithPassword({ email, password });
+        if (!again.error) reply = again;
+      }
+      if (reply.error) return reply;
+      if (emailCode === mine) {
+        mine.reply = reply;
+        localStorage.removeItem(CODE_KEY); // it's used
+      }
+      await keepWhatWasTyped(mine, reply.data.user);
+      return reply;
+    }
+
+    // Create account twice, before confirming: Supabase silently keeps the password and names of the first time
+    async function keepWhatWasTyped({ from, password, first, last }, user) {
+      if (from !== 'signup' || !password) return; // the app was closed in between, or the password was already checked
+      try {
+        const { error } = await cloud.auth.updateUser({ password });
+        if (error && error.code !== 'same_password') console.warn("Couldn't save the password:", error.message);
+        await answer(cloud.from('profiles').upsert({ user_id: user.id, first_name: first, last_name: last }));
+      } catch (err) {
+        console.warn("Couldn't save the name:", err.message);
+      }
+    }
+
+    /* ---- Forgot password ---- */
+
+    // The code gives a sign-in that is only for choosing a new password. signedIn() stays false, so nothing syncs.
+    let resetEmail = null; // the account, while New password is open
+
+    const showSendCode = setUpForm('forgot', ['email'], 'Sending…',
+      ({ email }) => email ? [] : [['Please type your email.', 'email']],
+      async ({ email }) => openCodePage('forgot', email, await codeSent('forgot', email)));
+
+    $('open-forgot').onclick = () => {
+      $('forgot-email').value = $('signin-email').value.trim() || $('forgot-email').value;
+      $('forgot-form').oninput();
+    };
+
+    function openNewPassword(email) {
+      forgetEmailCode();
+      leaveCodePage(() => {
+        resetEmail = email;
+        $('newpassword-email').value = email;
+        $('forgot-form').reset();
+        // It takes the place of Forgot password, so from here "back" goes to Sign in
+        if (openedFromParent.delete('forgot')) openedFromParent.add('newpassword');
+        goTo('newpassword');
+        rememberOpened();
+        ignoreDoubleTap();
+      });
+    }
+
+    const savingPassword = () => $('newpassword-form').querySelector('.button').disabled;
+
+    setUpForm('newpassword', ['password', 'repeat'], 'Saving…', passwordProblems, async ({ password }) => {
+      const email = resetEmail;
+      const { error } = await cloud.auth.updateUser({ password });
+      if (error) {
+        if (!resetEmail) forgetSignIn();
+        throw error;
+      }
+      const { error: notSignedOut } = await cloud.auth.signOut({ scope: 'global' }); // from every phone
+      if (notSignedOut) forgetSignIn();
+      $('signin-email').value = email;
+      $('signin-password').value = '';
+      if (resetEmail) { // or they already left the page
+        resetEmail = null;
+        goBack();
+      }
+      showToast('Password changed. Sign in with your new password.');
+      return true;
+    });
 
     // 'local': only this phone. Without it, Supabase signs out every phone of this account.
     function forgetSignIn() {
@@ -3616,7 +4056,7 @@
     const googleBusy = () => $('signin-google').disabled;
 
     function showGoogleBusy(busy) {
-      for (const page of SIGNED_OUT_PAGES) {
+      for (const page of GOOGLE_PAGES) {
         $(`${page}-google`).disabled = busy;
         $(`${page}-google`).lastElementChild.textContent = busy ? 'Signing in…' : 'Continue with Google';
       }
@@ -3632,9 +4072,9 @@
       showGoogleError(page, notReached(err) ? NO_CONNECTION : GOOGLE_FAILED);
     }
 
-    for (const page of SIGNED_OUT_PAGES) {
+    for (const page of GOOGLE_PAGES) {
       $(`${page}-google`).onclick = async () => {
-        if ($(`${page}-form`).querySelector('.button').disabled) return; // already signing in with the email
+        if ($(`${page}-form`).querySelector('.button').disabled || codeBusy || savingPassword()) return; // already signing in with the email
         showGoogleError(page);
         if (!navigator.onLine) return showGoogleError(page, NO_CONNECTION);
         ignoreDoubleTap();
@@ -3655,10 +4095,10 @@
       };
     }
 
-    // When the app opens: did Google send us here? Then show the page where it started.
+    // When the app opens: did Google send us here? Then show the page where it started. Returns true if so.
     function takeGoogleReturn() {
       const answers = new URLSearchParams(location.search);
-      if (!answers.has('code') && !answers.has('error')) return;
+      if (!answers.has('code') && !answers.has('error')) return false;
       let started = null;
       try {
         const saved = JSON.parse(localStorage.getItem(GOOGLE_KEY));
@@ -3677,9 +4117,10 @@
         history.pushState(null, '', '#signup');
         openedFromParent.add('signup');
       }
-      if (signedIn()) return; // e.g. by going back to Google's page afterwards
+      if (signedIn()) return true; // e.g. by going back to Google's page afterwards
       googleReturn = { page, code: answers.get('code'), error: answers.get('error') };
       showGoogleBusy(true);
+      return true;
     }
 
     async function finishGoogle() {
@@ -4034,11 +4475,14 @@
         ui.tab = 'list';
         saveUi();
       }
-      const toFeedback = feedbackWaits && page !== 'aboutyou' && SIGNED_OUT_PAGES.includes(currentPage());
-      if (openedFromParent.delete('signin') && currentPage() === 'signin' && !toFeedback) openedFromParent.add('account');
-      if (toFeedback) returnToFeedback();
-      else if (page === 'list' || SIGNED_OUT_PAGES.includes(currentPage())) goTo(page);
-      else showPage(); // they already went somewhere else while we were busy
+      leaveCodePage(() => {
+        const toFeedback = feedbackWaits && page !== 'aboutyou' && SIGNED_OUT_PAGES.includes(currentPage());
+        if (openedFromParent.delete('signin') && currentPage() === 'signin' && !toFeedback) openedFromParent.add('account');
+        if (toFeedback) returnToFeedback();
+        else if (page === 'list' || SIGNED_OUT_PAGES.includes(currentPage())) goTo(page);
+        else showPage(); // they already went somewhere else while we were busy
+      });
+      forgetEmailCode();
       const firstSync = startSync();
       if (message && firstSync) firstSync.then(() => { if (signedIn() && sync.lastSyncedAt) showToast(message); });
       return true;
@@ -4638,6 +5082,7 @@
         localStorage.setItem(JOIN_KEY, cleanCode(code.replace(/%../g, '')));
       } catch (err) { console.warn(err); }
       if (signedIn() && !navigator.onLine) showToast(NO_HOUSEHOLD_CHANGE, null, false);
+      shownPage = null; // this isn't the back arrow, so an email code keeps waiting
       location.replace('#household');
       return true;
     }
@@ -5008,8 +5453,9 @@
         data = null;
         showProblem("Your saved list couldn't be opened. Nothing has been deleted.");
       }
-      takeGoogleReturn();
-      takeInviteLink();
+      history.state?.opened?.forEach(page => openedFromParent.add(page)); // see rememberOpened
+      const fromGoogle = takeGoogleReturn();
+      if (!takeInviteLink() && !fromGoogle) openSavedCode();
       showPage();
     }
 

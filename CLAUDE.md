@@ -16,33 +16,31 @@ Side menu sections, built one at a time (finish one before starting the next):
 ## Current phase
 
 **Step 6: sign-in and sync (since v12). Step 7: item photos (since v13). Account profile (since v15).
-Step 8: households (since v17). Send feedback (since v18). Delete account (since v19). Google sign-in (since v20).** Signing in is optional. Signed out, all data lives in the browser
+Step 8: households (since v17). Send feedback (since v18). Delete account (since v19). Google sign-in (since v20).
+Email code and Forgot password (since v21).** Signing in is optional. Signed out, all data lives in the browser
 (localStorage) and the app makes no Supabase calls at all. Signed in, the same local data is also kept in
 Supabase and on the household's other phones. The screens always read from the local data, never from the network.
-Not built yet: "Forgot password?".
 
 ## Stack and how it deploys
 
 - **Code:** plain HTML, CSS and JavaScript. No build step, no frameworks, no npm.
 - **GitHub repo:** `Toullis/grocery-tracker` (public — so never commit secrets).
-- **Hosting:** Netlify project `toullis-grocery-tracker` → https://toullis-grocery-tracker.netlify.app
-  Netlify publishes `main` automatically. Other branches get a Deploy Preview.
+- **Hosting:** Cloudflare serves the files as they are (`wrangler.jsonc`; `.assetsignore` lists what stays off the website).
+  It publishes by itself: `main` → https://mygrocerytracker.app, `dev` → https://dev-mygrocerytracker.panagiotis-neofy.workers.dev
+  - Netlify (project `toullis-grocery-tracker`) is only a backup: https://toullis-grocery-tracker.netlify.app
+- **App email:** admin@mygrocerytracker.app. Cloudflare forwards what it receives; Resend sends.
 - **Backend:** Supabase project `grocery-tracker` (Frankfurt, free plan)
   - Project URL: https://vkkvnduazcxcnuxytqya.supabase.co
   - Publishable key (`sb_publishable_…`): safe in the app; kept in `config.js`.
-  - Email confirmation is off, so creating an account signs in straight away.
+  - "Confirm email" is a switch in Supabase; the app works with it on and off. See "Email code and Forgot password".
   - Google sign-in is set up in Google Cloud (the app's name and keys at Google) and in Supabase (Google switched on, and the app's
     addresses allowed as redirect URLs). Panos does that; Claude Code doesn't change it. See "Google sign-in".
   - Storage: private buckets `item-photos` (see "Item photos"), `feedback-photos` (see "Send feedback") and `receipts` (not used yet).
   - Edge Functions: `feedback-email`, called by a Database Webhook (see "Send feedback"), and `delete-account`, called by the app
     (see "Delete account").
 - **Workflow:** Panos asks Claude Code → Claude Code edits and commits locally on the `dev` branch →
-  Panos tests on `localhost:8000` → Panos pushes `dev` with GitHub Desktop → Netlify branch deploy
-  at https://dev--toullis-grocery-tracker.netlify.app (free) → when a step is finished, Panos merges
-  `dev` into `main` (production deploy).
-- **Netlify free plan:** 300 credits a month for both of Panos's projects; each production deploy
-  costs 15 credits, branch deploys and Deploy Previews are free. So: never commit to `main`
-  directly, and production deploys only when a step is finished.
+  Panos tests on `localhost:8000` → Panos pushes `dev` with GitHub Desktop → Cloudflare updates the `dev` address → when a
+  step is finished, Panos merges `dev` into `main` (the real app). Never commit to `main` directly.
 
 ## Files
 
@@ -53,10 +51,12 @@ Not built yet: "Forgot password?".
 - `sw.js` — service worker (offline cache). Has a `CACHE` version string. See "App updates".
 - `manifest.json` — PWA install settings.
 - `icons/` — app icons, and `google-g.svg`: Google's own file, unchanged. Its G sits in a grey circle; the page shows only the G.
+  `email-logo.png` is used only by the emails, so it isn't in `sw.js`.
 - `fonts/` — Plus Jakarta Sans (latin, woff2) and its licence.
 - `design/` — the agreed design: `DESIGN.md` and `mockups/`. Reference only, not part of the app.
 - `supabase/` — SQL and Edge Function code, kept for the record (run in the Supabase dashboard).
   Panos runs the SQL and deploys the functions; Claude Code doesn't.
+  `supabase/emails/`: the texts of the emails with a code. Panos pastes them into the Supabase dashboard by hand.
 - The sync code stays in `index.html` on purpose: the page always comes fresh from the internet and other files from the
   saved copy, so a separate file could be an older version than the page.
 
@@ -164,18 +164,20 @@ New households start with the starter set of items (all at count 0).
 - **Receipts, Analytics**: a "Coming soon" page each.
 - **Settings**: Reorder categories; Account and sharing (signed out: "Sign in to back up and sync your list" → Sign in;
   signed in: the email → Account); Version.
-- **Sign in** (`#signin`) and **Create account** (`#signup`): "Continue with Google" (see "Google sign-in"), or email and password. Email errors show under the password field;
+- **Sign in** (`#signin`) and **Create account** (`#signup`): "Continue with Google" (see "Google sign-in"), or email and password. Errors show under the password field;
   the texts are in `ACCOUNT_ERRORS`. Passwords need 8 characters (checked before anything is sent).
-  - Create account also asks first name, last name and the password again; these three show their error under their own field.
+  - Create account also asks first name, last name and the password again; these three and the email show their error under
+    their own field (the email since v21).
     Everything is checked at once (`showProblems`). Afterwards "About you" opens; after Sign in, Account.
   - The eye in a password field shows or hides that field. Emptying the form or leaving the page hides it again.
+- **Email code, Forgot password, New password** (`#code`, `#forgot`, `#newpassword`): see "Email code and Forgot password".
 - **Your name, About you, Profile** (`#yourname`, `#aboutyou`, `#profile`): see "Account profile".
 - **Account** (`#account`): full name, email (alone and in bold until the name is known), sync status, household (name and number of members), Sign out,
   Delete account (see "Delete account"). Messages on this page sit higher (class `on-account`), clear of the two buttons.
   The number of members uses `tabular-nums`: the font's normal "1" is narrow, so "1 member" looked like it had no space.
 - **Household** (`#household`): see "Household".
 - **Send feedback** (`#feedback`): see "Send feedback".
-- Signed out, `#account` and `#household` open Sign in; signed in, `#signin` and `#signup` open Account.
+- Signed out, `#account` and `#household` open Sign in; signed in, all of `SIGNED_OUT_PAGES` open Account.
   The three profile pages also need a sign-in. While an invite link is waiting, Sign in shows a yellow note.
 - **Sync status** (`showSyncStatus`, side menu and Account): "Saved on this phone" · "Syncing…" · "Synced just now" /
   "Synced N min ago" · "Offline · will sync when back online".
@@ -259,6 +261,46 @@ sign-in as with email: same `joinHousehold`, same questions, same sign-out.
 - The same email with a password and with Google is one account; Supabase links them.
 - The button follows Google's rules (white, their font and logo). Don't restyle it to our own look.
 - `sw.js` ignores what comes after `?` when it looks for the saved page, so the app also opens offline with a code in the address.
+
+## Email code and Forgot password
+
+A 6-digit code by email: after Create account, at Sign in when the email isn't confirmed yet, and to set a new password.
+
+**How Supabase behaves** (checked in its source code)
+- `signUp`: a session comes back → "Confirm email" is off: sign in straight away. No session and `user.identities` empty → the email
+  already has an account. No session otherwise → a code was sent.
+- `signInWithPassword` before confirming, with the right password: `email_not_confirmed`.
+- `verifyOtp({ email, token, type: 'signup' | 'recovery' })` gives a session. A wrong and an old code both give `otp_expired`. A code
+  works once, for 1 hour.
+- New code: `auth.resend({ type: 'signup', email })`, or `resetPasswordForEmail(email)` again. The old one stops working. An unknown
+  email gives no error on a reset, so the app can't say so either.
+- One email per account per 60 seconds. Sooner: `over_email_send_rate_limit` with "…after 37 seconds": the last code still works, so
+  the code page opens as usual with the countdown at 37 (`readCodeSent`). Without a number it's the hourly limit: "Too many tries…".
+- Create account again before confirming silently keeps the first password and names.
+- `updateUser({ password })`: `same_password` or `weak_password`. It signs out the account's other devices, which then show today's
+  "You were signed out…".
+
+**Code page** (`#code`, one page for all three; texts in `CODE_TEXTS`)
+- `emailCode` says what it's about, in memory, with the typed password and names. In localStorage `groceryTracker:code` only
+  `{ type, from, email, sentAt }`: **never a password or a name**. People leave the app to read the email and the phone may close it, so
+  within 1 hour the app opens on this page again (`openSavedCode`); an invite link or Google's answer goes first. Removed after
+  success, any sign-in, the back arrow, or 1 hour.
+- Only digits count, and the 6th one checks the code by itself (`typeCode` → `checkCode`). Paste shows only while the field is empty and
+  the browser can read the clipboard.
+- After the right code (`confirmEmail`): save the typed password and names if they are still in memory (`keepWhatWasTyped`, see "keeps the
+  first" above), then the same `joinHousehold` as always, and About you.
+- A code works only once. If something after it fails, `emailCode.reply` keeps the sign-in and Continue goes on from there. If only
+  Supabase's answer got lost, the second try says `otp_expired`; then the app tries the typed password before showing the error.
+
+**New password** (`#newpassword`): the reset code gives a sign-in that is only for this page. `signedIn()` stays false, so nothing
+syncs. Leaving the page throws it away. After saving, every phone is signed out (`scope: 'global'`) and Sign in opens with the email
+filled in.
+
+**History**: when the code page is done, it first steps back once (`leaveCodePage`) and the next page takes the place of the one below, so
+the phone's back button never shows it again. `rememberOpened` keeps `openedFromParent` in `history.state`, for when the phone
+closes the page in between.
+
+On these pages and Sign in, messages sit lower (class `low`): there are no tabs.
 
 ## Account profile
 
@@ -460,7 +502,7 @@ sync → call the function, all inside `whileSwitching`, so it isn't taken for "
 - **Supabase** requests are never saved by the service worker.
 - A new service worker takes over straight away and deletes the old caches. The page then reloads
   once and shows the toast "Updated to vNN". It waits while a sheet, dialog or search is open, a field is in use,
-  the Sign in, Create account, Your name, About you, Profile or Send feedback page is open, feedback is started or being sent, a photo is uploading, or the phone is moving to another household.
+  a sign-in page (`SIGNED_OUT_PAGES`), the Your name, About you, Profile or Send feedback page is open, feedback is started or being sent, a photo is uploading, or the phone is moving to another household.
 - It can't loop: a page that was loaded by such a reload never reloads itself again
   (`groceryTracker:updated` in sessionStorage). The first visit doesn't reload either.
 - This only works if `APP_VERSION` and `CACHE` are bumped together on every release.
@@ -477,7 +519,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v20.1 → `'v20.1'` and `'grocery-v20.1'`). The side menu shows the version at the bottom.
+   (v21 → `'v21'` and `'grocery-v21'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.
@@ -497,4 +539,4 @@ Before committing, re-test the existing features as well as the new ones, and fi
 - Supabase free projects pause after 1 week with no activity. Restore in the dashboard.
 - Testing on `localhost:8000` with Python: use `python -m http.server 8000 --protocol HTTP/1.1`. Without
   the last part, Python on Windows sometimes stops halfway through a page over 64 KB, like ours.
-- Netlify publishes everything in the repo, so this file is publicly readable. It holds no secrets.
+- The GitHub repo is public (and Netlify publishes everything in it), so this file is publicly readable. It holds no secrets.
