@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" class="web">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Delete your account · Grocery Tracker</title>
+  <meta name="description" content="How to delete your Grocery Tracker account and its data.">
+  <meta name="theme-color" content="#FFF6EA">
+  <link rel="canonical" href="https://mygrocerytracker.app/delete-account/">
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
+  <link rel="stylesheet" href="../pages.css">
+</head>
+<body>
+  <header><div>
+    <a href="../" id="back" aria-label="Back to the app"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></a>
+  </div></header>
+
+  <main class="text">
+    <h1>Delete your account</h1>
+    <p>How to delete your Grocery Tracker account and its data.</p>
+
+    <h2>In the app</h2>
+    <ol>
+      <li>Open the app and sign in.</li>
+      <li>Open the menu, then <b>Settings</b> → <b>Account and sharing</b>.</li>
+      <li>Tap <b>Delete account</b>, type DELETE and confirm.</li>
+    </ol>
+    <a class="big" href="../">Open the app</a>
+    <p>If you own a household with other members, choose a new owner first. The app asks you to.</p>
+
+    <h2>Can’t open the app?</h2>
+    <p>Write to <a href="mailto:admin@mygrocerytracker.app">admin@mygrocerytracker.app</a> from the email address of your account, with the subject “Delete my account”. We’ll delete it within 30 days and tell you when it’s done.</p>
+    <a class="big plain" href="mailto:admin@mygrocerytracker.app?subject=Delete%20my%20account">Write the email</a>
+
+    <h2>What is deleted</h2>
+    <ul>
+      <li>Your login, name, email and About you answers.</li>
+      <li>Your list and its photos, if you’re alone in your household.</li>
+    </ul>
+
+    <h2>What stays</h2>
+    <ul>
+      <li>A shared list and its photos: they stay with the other members.</li>
+      <li>Feedback you sent, without your name, email or household name.</li>
+      <li>The copy of your feedback in our mailbox, for up to 12 months. Ask us to delete it sooner.</li>
+      <li>Emails we sent you: our email service keeps them for up to 30 days.</li>
+    </ul>
+  </main>
+
+  <footer><nav>
+    <a href="../about/">Grocery Tracker</a>
+    <a href="../privacy/">Privacy policy</a>
+    <a href="../delete-account/">Delete account</a>
+  </nav></footer>
+  <script>
+    // Opened from the app or another page here: really go back, so nothing on it is lost
+    document.getElementById('back').onclick = event => {
+      if (!document.referrer.startsWith(location.origin) || history.length < 2) return;
+      event.preventDefault();
+      history.back();
+    };
+  </script>
+</body>
+</html>

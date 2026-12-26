@@ -108,6 +108,20 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | The account's other phones: signed out (message as today) (v21) | `M-SignedOutElsewhere.dc.html` |
 | The email: confirm your email (sent by Supabase, not by the app) (v21) | `M-EmailConfirm.dc.html` |
 | The email: reset your password (sent by Supabase, not by the app) (v21) | `M-EmailReset.dc.html` |
+| Sign in opened from the side menu, or from "Sign in to add photos": the back arrow opens Grocery list (v22) | `M-BackSignIn.dc.html` |
+| Account after that sign-in: the back arrow opens Grocery list (v22) | `M-BackAccount.dc.html` |
+| × in Email: Sign in (v22) | `M-ClearSignIn.dc.html` |
+| × on Create account: Email always, First and Last name only while in the box (v22) | `M-ClearSignup.dc.html` |
+| × in Email: Forgot password (v22) | `M-ClearForgot.dc.html` |
+| × in the 6-digit code, in the place of Paste (v22) | `M-ClearCode.dc.html` |
+| × on Your name: only while in the box (v22) | `M-ClearYourName.dc.html` |
+| × on Profile: only while in the box (v22) | `M-ClearProfile.dc.html` |
+| × in the item's Name (v22) | `M-ClearEdit.dc.html` |
+| × in Household name (v22) | `M-ClearHousehold.dc.html` |
+| × in the invite code (v22) | `M-ClearJoin.dc.html` |
+| Settings: Privacy policy, with the version last (v22) | `M-SettingsPrivacy.dc.html` |
+| Create account: the line with the privacy policy (v22) | `M-SignupPrivacy.dc.html` |
+| Sign in: the same line (v22) | `M-LoginPrivacy.dc.html` |
 | Remove photo confirm (step 7) | `M-PhotoRemove.dc.html` |
 
 Sample texts in mockups ("panos@example.com", "Maria", member dates, item counts) are
@@ -281,3 +295,19 @@ which makes the space after it look missing.
   Spam folder." (13px `--muted-2`).
 - **Errors** under the field as everywhere: 14px/700 `--danger`. The red border only for a wrong or old code.
 - **Forgot password?** on Sign in: right-aligned 14px/800 underlined link, 44px tall. No "Coming soon" pill any more.
+
+## × in the text boxes, and the privacy policy (v22)
+
+- **×:** the same i-close icon (20px, `--muted`) and 44px tap area as in Search, inside the box at the right, vertically
+  centred. On pages it lines up with the eye of the password fields (4px from the edge), in sheets with the × of the
+  Note (6px). The text keeps 52px free on the right, so it never runs under the ×.
+- **When it shows:** as soon as there is text. First and Last name are half as wide, so there only while the person is in
+  that box; the rest of the time the name has the whole box. Older mockups don't show the × yet.
+- **6-digit code:** the × takes the place of Paste as soon as there is a digit, 10px from the edges. Not while checking.
+- **No ×** in passwords (the eye is there), Send feedback, "Type DELETE" and the quantity.
+- **Settings → About:** "Privacy policy" with an i-next arrow, a dashed line, then the version. Both rows 60px.
+- **Line on Create account and Sign in:** the last thing on the page, centred, 13px `--muted-2`: "What we store and why:"
+  and the underlined 800 link "Privacy policy" (`--ink`, 44px tall).
+- **Privacy policy in the app:** covers the whole screen, `--bg`, with the back arrow always in view at the top. The text
+  and its look come from `privacy/index.html` and `pages.css`.
+- **Web pages** `privacy/`, `delete-account/` and `about/`: finished pages, not mockups. All three share `pages.css`.
