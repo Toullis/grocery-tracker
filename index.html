@@ -11,6 +11,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="pages.css"> <!-- only for the privacy policy: everything in it starts with .web or .text -->
   <style>
     /* One file holds every weight. It has no Greek letters: those use the phone's own font. */
     @font-face {
@@ -470,7 +471,9 @@
     .setting > .icon { color: var(--muted); stroke-width: 2.2; }
     #account-members { font-variant-numeric: tabular-nums; } /* the normal "1" is narrow: the space after it looks missing */
     .version { display: flex; align-items: center; justify-content: space-between; min-height: 60px; font-weight: 600; }
+    .version + .version { border-top: 1px dashed var(--line); }
     .version b { color: var(--muted); font-weight: 700; }
+    .version .icon { color: var(--muted); stroke-width: 2.2; }
 
     .intro { margin: 4px 4px 12px; color: var(--muted); font-size: 14px; }
     #page-reorder .card { padding-right: 6px; }
@@ -525,6 +528,8 @@
     .switch { margin-top: 18px; text-align: center; font-size: 15px; }
     .switch a { display: inline-flex; align-items: center; height: 44px; padding: 0 4px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
     .not-now { display: flex; align-items: center; justify-content: center; height: 44px; color: var(--muted-2); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+    .policy { margin-top: 10px; color: var(--muted-2); font-size: 13px; line-height: 1.5; text-align: center; }
+    .policy a { display: inline-flex; align-items: center; height: 44px; padding: 0 4px; color: var(--ink); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
 
     /* ---- Code from the email, and Forgot password ---- */
 
@@ -535,6 +540,7 @@
     .code-box { position: relative; }
     #code-digits { height: 64px; padding: 0; text-align: center; text-indent: 10px; letter-spacing: 10px; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
     #paste-code { position: absolute; top: 10px; right: 10px; height: 44px; padding: 0 16px; border-radius: 12px; background: var(--tint); font-size: 15px; font-weight: 800; }
+    #clear-code { position: absolute; top: 10px; right: 10px; color: var(--muted); }
     #new-email-code { display: flex; align-items: center; justify-content: center; height: 44px; margin-top: 14px; color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
     #send-code { height: 44px; padding: 0 4px; color: var(--ink); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
     #send-code:disabled { opacity: .45; }
@@ -626,7 +632,8 @@
     #new-code { width: 100%; height: 44px; margin-top: 6px; color: var(--muted-2); font-size: 15px; font-weight: 700; text-decoration: underline; }
     #new-code:disabled { opacity: .45; }
     #join-form.card { padding: 14px; }
-    #join-code { flex: 1; min-width: 0; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+    #join-form .clear-box { flex: 1; min-width: 0; }
+    #join-code { font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
     #join-code::placeholder { color: var(--muted); opacity: 1; text-transform: none; }
     #join-form .button { flex: none; width: auto; padding: 0 20px; border-color: transparent; background: var(--ink); color: #FFFFFF; font-weight: 800; }
     #join-form .error { margin-top: 8px; }
@@ -738,6 +745,17 @@
     .note-box { position: relative; }
     .note-box .field { padding-right: 52px; } /* text never runs under the × */
     .note-box .icon-button { position: absolute; top: 3px; right: 6px; }
+
+    /* A box with an ×. The × shows as soon as there is text: placeholder=" " tells the CSS when the box is empty. */
+    .clear-box { position: relative; }
+    .clear-box .field { padding-right: 52px; }
+    .clear-box .icon-button { position: absolute; top: 0; bottom: 0; right: 4px; margin: auto 0; color: var(--muted); }
+    .sheet .clear-box .icon-button { right: 6px; } /* in line with the × of the note */
+    .clear-box .field:placeholder-shown + .icon-button { display: none; }
+    /* First and Last name are half as wide: only while typing there, or the × would cut off long names */
+    .names .clear-box:not(:focus-within) .field { padding-right: 14px; }
+    .names .clear-box:not(:focus-within) .icon-button { display: none; }
+
     .error { margin-top: 6px; color: var(--danger); font-size: 14px; font-weight: 700; }
 
     /* The Photo part of the item sheet shows one of these at a time */
@@ -811,6 +829,19 @@
     .viewer-buttons .button { flex: 1; min-height: 52px; border-color: #6B5A4C; border-radius: 16px; font-size: 16px; }
     #remove-photo { color: #FFB4A8; }
     #viewer[open] ~ #ask::backdrop { background: rgba(0, 0, 0, .5); }
+
+    /* ---- Privacy policy: over the whole screen. Its text is styled in pages.css, its bar like the page header. ---- */
+
+    #privacy {
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      max-height: none;
+      margin: 0;
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--bg);
+      overscroll-behavior: contain;
+    }
 
     #change-category {
       display: flex;
@@ -1082,6 +1113,7 @@
       </div>
       <h2 class="section">About</h2>
       <div class="card">
+        <a class="version" href="privacy/">Privacy policy <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
         <p class="version">Version <b id="settings-version"></b></p>
       </div>
     </div>
@@ -1105,7 +1137,10 @@
       <p class="or">or</p>
       <form id="signin-form" novalidate>
         <label class="label" for="signin-email">Email</label>
-        <input class="field" id="signin-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false">
+        <div class="clear-box">
+          <input class="field" id="signin-email" placeholder=" " type="email" autocomplete="username" autocapitalize="none" spellcheck="false">
+          <button class="icon-button" type="button" aria-label="Clear email"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
         <label class="label" for="signin-password">Password</label>
         <div class="password-box">
           <input class="field" id="signin-password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="signin-error">
@@ -1117,6 +1152,7 @@
       </form>
       <p class="switch">New here? <a href="#signup">Create an account</a></p>
       <a class="not-now" href="#list">Not now, keep using it on this phone</a>
+      <p class="policy">What we store and why: <a href="privacy/">Privacy policy</a></p>
     </div>
 
     <div class="account-form" id="page-signup" hidden>
@@ -1132,17 +1168,26 @@
         <div class="names">
           <div>
             <label class="label" for="signup-first">First name</label>
-            <input class="field" id="signup-first" maxlength="20" autocomplete="given-name" autocapitalize="words" spellcheck="false" aria-describedby="signup-first-error">
+            <div class="clear-box">
+              <input class="field" id="signup-first" placeholder=" " maxlength="20" autocomplete="given-name" autocapitalize="words" spellcheck="false" aria-describedby="signup-first-error">
+              <button class="icon-button" type="button" aria-label="Clear first name"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+            </div>
             <p class="error" id="signup-first-error" role="alert" hidden></p>
           </div>
           <div>
             <label class="label" for="signup-last">Last name</label>
-            <input class="field" id="signup-last" maxlength="20" autocomplete="family-name" autocapitalize="words" spellcheck="false" aria-describedby="signup-last-error">
+            <div class="clear-box">
+              <input class="field" id="signup-last" placeholder=" " maxlength="20" autocomplete="family-name" autocapitalize="words" spellcheck="false" aria-describedby="signup-last-error">
+              <button class="icon-button" type="button" aria-label="Clear last name"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+            </div>
             <p class="error" id="signup-last-error" role="alert" hidden></p>
           </div>
         </div>
         <label class="label" for="signup-email">Email</label>
-        <input class="field" id="signup-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="signup-email-error">
+        <div class="clear-box">
+          <input class="field" id="signup-email" placeholder=" " type="email" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="signup-email-error">
+          <button class="icon-button" type="button" aria-label="Clear email"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
         <p class="error" id="signup-email-error" role="alert" hidden></p>
         <label class="label" for="signup-password">Password</label>
         <div class="password-box">
@@ -1160,6 +1205,7 @@
         <button class="button main large">Create account</button>
       </form>
       <p class="switch">Already have an account? <a href="#signin" id="back-to-signin">Sign in</a></p>
+      <p class="policy">What we store and why: <a href="privacy/">Privacy policy</a></p>
     </div>
 
     <!-- Its title and text depend on where it was opened from: see CODE_TEXTS -->
@@ -1172,6 +1218,7 @@
         <div class="code-box">
           <input class="field" id="code-digits" inputmode="numeric" autocomplete="one-time-code" aria-describedby="code-error">
           <button type="button" id="paste-code">Paste</button>
+          <button class="icon-button" type="button" id="clear-code" aria-label="Clear code" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
         </div>
         <p class="error" id="code-error" role="alert" hidden></p>
         <button class="button main large" id="check-code" disabled>Continue</button>
@@ -1186,7 +1233,10 @@
       <p>Type your email and we’ll send you a code to set up a new one</p>
       <form id="forgot-form" novalidate>
         <label class="label" for="forgot-email">Email</label>
-        <input class="field" id="forgot-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="forgot-error">
+        <div class="clear-box">
+          <input class="field" id="forgot-email" placeholder=" " type="email" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="forgot-error">
+          <button class="icon-button" type="button" aria-label="Clear email"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
         <p class="error" id="forgot-error" role="alert" hidden></p>
         <button class="button main large">Send code</button>
       </form>
@@ -1222,11 +1272,17 @@
         <div class="names">
           <div>
             <label class="label" for="yourname-first">First name</label>
-            <input class="field" id="yourname-first" maxlength="20" autocomplete="given-name" autocapitalize="words" spellcheck="false">
+            <div class="clear-box">
+              <input class="field" id="yourname-first" placeholder=" " maxlength="20" autocomplete="given-name" autocapitalize="words" spellcheck="false">
+              <button class="icon-button" type="button" aria-label="Clear first name"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+            </div>
           </div>
           <div>
             <label class="label" for="yourname-last">Last name</label>
-            <input class="field" id="yourname-last" maxlength="20" autocomplete="family-name" autocapitalize="words" spellcheck="false">
+            <div class="clear-box">
+              <input class="field" id="yourname-last" placeholder=" " maxlength="20" autocomplete="family-name" autocapitalize="words" spellcheck="false">
+              <button class="icon-button" type="button" aria-label="Clear last name"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+            </div>
           </div>
         </div>
         <button class="button main large" id="save-name" disabled>Continue</button>
@@ -1246,12 +1302,18 @@
         <div class="names">
           <div>
             <label class="label" for="profile-first">First name</label>
-            <input class="field" id="profile-first" maxlength="20" autocomplete="given-name" autocapitalize="words" spellcheck="false" aria-describedby="profile-first-error">
+            <div class="clear-box">
+              <input class="field" id="profile-first" placeholder=" " maxlength="20" autocomplete="given-name" autocapitalize="words" spellcheck="false" aria-describedby="profile-first-error">
+              <button class="icon-button" type="button" aria-label="Clear first name"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+            </div>
             <p class="error" id="profile-first-error" role="alert" hidden></p>
           </div>
           <div>
             <label class="label" for="profile-last">Last name</label>
-            <input class="field" id="profile-last" maxlength="20" autocomplete="family-name" autocapitalize="words" spellcheck="false" aria-describedby="profile-last-error">
+            <div class="clear-box">
+              <input class="field" id="profile-last" placeholder=" " maxlength="20" autocomplete="family-name" autocapitalize="words" spellcheck="false" aria-describedby="profile-last-error">
+              <button class="icon-button" type="button" aria-label="Clear last name"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+            </div>
             <p class="error" id="profile-last-error" role="alert" hidden></p>
           </div>
         </div>
@@ -1318,8 +1380,11 @@
       <h2 class="section">Join another household</h2>
       <form class="card" id="join-form" novalidate>
         <div class="side-by-side">
-          <input class="field" id="join-code" placeholder="Enter invite code" maxlength="7" aria-label="Invite code" aria-describedby="join-error"
-            autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+          <div class="clear-box">
+            <input class="field" id="join-code" placeholder="Enter invite code" maxlength="7" aria-label="Invite code" aria-describedby="join-error"
+              autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+            <button class="icon-button" type="button" aria-label="Clear invite code"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+          </div>
           <button class="button" id="join">Join</button>
         </div>
         <p class="error" id="join-error" role="alert" hidden></p>
@@ -1387,7 +1452,10 @@
       </div>
 
       <label class="label" for="edit-name">Name</label>
-      <input class="field" id="edit-name" maxlength="60" autocomplete="off" aria-describedby="edit-error">
+      <div class="clear-box">
+        <input class="field" id="edit-name" placeholder=" " maxlength="60" autocomplete="off" aria-describedby="edit-error">
+        <button class="icon-button" type="button" aria-label="Clear name"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
       <p class="error" id="edit-error" role="alert" hidden></p>
 
       <label class="label" for="edit-note">Note</label>
@@ -1531,7 +1599,10 @@
     <form id="edit-household-form" novalidate>
       <h2 id="edit-household-title" tabindex="-1" autofocus>Edit household</h2>
       <label class="label name-label" for="new-household-name">Household name <span id="name-length" aria-hidden="true"></span></label>
-      <input class="field" id="new-household-name" maxlength="30" autocomplete="off">
+      <div class="clear-box">
+        <input class="field" id="new-household-name" placeholder=" " maxlength="30" autocomplete="off">
+        <button class="icon-button" type="button" aria-label="Clear household name"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
       <p class="label" id="owner-label">Owner</p>
       <div id="owners" role="radiogroup" aria-labelledby="owner-label"></div>
       <div class="side-by-side">
@@ -1570,12 +1641,22 @@
     </form>
   </dialog>
 
+  <!-- Over the page, so nothing typed there is lost. The text comes from privacy/index.html. -->
+  <dialog id="privacy" aria-label="Privacy policy">
+    <header>
+      <div class="title-bar arrow-only">
+        <button class="icon-button" type="button" data-close aria-label="Close"><svg class="icon big" aria-hidden="true"><use href="#i-back"/></svg></button>
+      </div>
+    </header>
+    <div class="text" id="privacy-text"></div>
+  </dialog>
+
   <script src="config.js"></script>
   <!-- Supabase's own code, only for syncing. "defer": the list never waits for it. -->
   <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v21';
+    const APP_VERSION = 'v22';
 
     const $ = id => document.getElementById(id);
 
@@ -2237,6 +2318,17 @@
       $('edit-note').focus();
     };
 
+    // The × in the other boxes. When it shows is up to the CSS (.clear-box).
+    document.querySelectorAll('.clear-box').forEach(box => {
+      const [field, clear] = box.children;
+      clear.onmousedown = event => event.preventDefault(); // the tap would close the keyboard
+      clear.onclick = () => {
+        field.value = '';
+        field.dispatchEvent(new Event('input', { bubbles: true })); // the same as emptying it by hand
+        field.focus();
+      };
+    });
+
     $('edit-form').onsubmit = event => {
       event.preventDefault();
       if (!checkName()) return; // another tab may have added this name meanwhile
@@ -2575,6 +2667,8 @@
     // These have a back arrow instead of the menu button. It goes to the page named here.
     const PARENTS = { reorder: 'settings', signin: 'settings', signup: 'signin', account: 'settings', household: 'account', profile: 'list', feedback: 'list',
       forgot: 'signin', newpassword: 'signin', code: 'signup' }; // code: see openCodePage
+    // Settings, or the List when Sign in was opened from the side menu or from an item
+    const setSignInParent = page => { PARENTS.signin = PARENTS.account = page; };
     const SIGNED_OUT_PAGES = ['signin', 'signup', 'code', 'forgot', 'newpassword'];
     const GOOGLE_PAGES = ['signin', 'signup']; // these have the Google button
     const SIGNED_IN_PAGES = ['account', 'household', 'yourname', 'aboutyou', 'profile'];
@@ -2616,6 +2710,12 @@
     }
 
     $('back').onclick = $('reorder-done').onclick = goBack;
+    // This runs before the click listener above, which then knows the new parent
+    $('menu-signin').onclick = () => {
+      // Left from an earlier visit that ended with the phone's back button: now another page can be below it
+      for (const page of ['signin', 'account']) openedFromParent.delete(page);
+      setSignInParent('list');
+    };
     $('back-to-signin').onclick = event => { event.preventDefault(); goBack(); };
 
     /* Sign in opened from Send feedback leads back to Send feedback. feedbackWaits says where that page is in the history:
@@ -2683,6 +2783,7 @@
       }
       if (feedbackWaits && page === 'feedback') backAtFeedback();
       else if (![...SIGNED_OUT_PAGES, ...NO_BAR_PAGES].includes(page)) forgetFeedbackWaits();
+      if (![...SIGNED_OUT_PAGES, ...NO_BAR_PAGES, 'account', 'household'].includes(page)) setSignInParent('settings');
       leaveCodePages(page);
       shownPage = page;
       const parent = PARENTS[page];
@@ -2776,6 +2877,32 @@
       dialog.addEventListener('pointerdown', event => { startedOutside = isOutside(event); });
       dialog.addEventListener('click', event => { if (startedOutside && isOutside(event) && !dialog.classList.contains('stay')) dialog.close(); });
     }
+
+    /* ---------- Privacy policy ---------- */
+
+    async function openPrivacy() {
+      const box = $('privacy-text');
+      try {
+        if (!box.childElementCount) {
+          const response = await fetch('privacy/');
+          if (!response.ok) throw new Error(`The policy answered ${response.status}`);
+          const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+          box.replaceChildren(...page.querySelector('main').children);
+        }
+      } catch (err) {
+        console.warn(err);
+        return showToast('Connect to the internet to read the privacy policy', null, false);
+      }
+      if (!$('privacy').open) $('privacy').showModal();
+      $('privacy').scrollTop = 0;
+    }
+
+    document.querySelectorAll('a[href="privacy/"]').forEach(link => {
+      link.onclick = event => {
+        event.preventDefault();
+        openPrivacy();
+      };
+    });
 
     /* ---------- Sync: this phone and the cloud ---------- */
 
@@ -3440,6 +3567,8 @@
 
     $('photo-signin').onclick = () => {
       $('sheet').close();
+      setSignInParent('list');
+      openedFromParent.add('signin');
       location.hash = 'signin';
       ignoreDoubleTap();
     };
@@ -3728,7 +3857,7 @@
 
     // Supabase emails it after Create account, when signing in before the email was confirmed, and for Forgot password.
 
-    // { type, from, email, sentAt }: people leave the app to read the email, and the phone may close it meanwhile.
+    // { type, from, email, sentAt, back }: people leave the app to read the email, and the phone may close it meanwhile.
     // Never a password or a name in here.
     const CODE_KEY = 'groceryTracker:code';
     const CODE_KEEP_MS = 60 * 60000; // as long as a code works
@@ -3763,7 +3892,7 @@
     function saveCode() {
       const { type, from, email, sentAt } = emailCode;
       try {
-        localStorage.setItem(CODE_KEY, JSON.stringify({ type, from, email, sentAt }));
+        localStorage.setItem(CODE_KEY, JSON.stringify({ type, from, email, sentAt, back: PARENTS.signin }));
       } catch (err) { console.warn(err); }
     }
 
@@ -3792,12 +3921,13 @@
       if (!saved) return;
       if (signedIn() || !(Date.now() - saved.sentAt < CODE_KEEP_MS) || !CODE_TEXTS[saved.from]) return localStorage.removeItem(CODE_KEY);
       emailCode = saved;
+      if (saved.back === 'list') setSignInParent('list');
       fillCodePage();
       if (currentPage() === 'code') return; // the same page again, with its history
       // The same pages under it as before
       const { from } = saved;
       const under = from === 'signin' ? ['signin'] : ['signin', from];
-      history.replaceState(null, '', '#settings');
+      history.replaceState(null, '', `#${PARENTS.signin}`);
       for (const page of [...under, 'code']) {
         history.pushState(null, '', `#${page}`);
         openedFromParent.add(page);
@@ -3849,6 +3979,7 @@
 
     function showCodeButtons() {
       $('code-digits').readOnly = codeBusy; // not disabled: that would close the keyboard
+      $('clear-code').hidden = !typedCode || codeBusy;
       $('paste-code').hidden = !!typedCode || !navigator.clipboard?.readText;
       $('paste-code').disabled = $('send-code').disabled = codeBusy;
       $('check-code').disabled = codeBusy || typedCode.length < 6;
@@ -3870,6 +4001,12 @@
     }
 
     $('code-digits').oninput = () => typeCode($('code-digits').value);
+
+    $('clear-code').onmousedown = event => event.preventDefault(); // the tap would close the keyboard
+    $('clear-code').onclick = () => {
+      typeCode('');
+      $('code-digits').focus();
+    };
 
     $('paste-code').onclick = async () => {
       let text;
@@ -4046,8 +4183,9 @@
     // Google's page takes the place of the app. It comes back with ?code=… in the address, which Supabase
     // exchanges for a sign-in, or with ?error=…
 
-    // { page, feedback, at }: where it started, and when. Not in sessionStorage: Chrome can open the answer in another
-    // window (e.g. the installed app instead of the tab), and that one can't see this window's sessionStorage.
+    // { page, feedback, back, at }: where it started, where "back" goes from Sign in, and when. Not in sessionStorage:
+    // Chrome can open the answer in another window (e.g. the installed app instead of the tab), and that one can't see
+    // this window's sessionStorage.
     const GOOGLE_KEY = 'groceryTracker:google';
     const GOOGLE_WAIT_MS = 10 * 60000; // older than this, it's from a try that was given up
     const GOOGLE_FAILED = 'Couldn’t sign in with Google. Try again.';
@@ -4079,7 +4217,7 @@
         if (!navigator.onLine) return showGoogleError(page, NO_CONNECTION);
         ignoreDoubleTap();
         try {
-          localStorage.setItem(GOOGLE_KEY, JSON.stringify({ page, feedback: !!feedbackWaits, at: Date.now() }));
+          localStorage.setItem(GOOGLE_KEY, JSON.stringify({ page, feedback: !!feedbackWaits, back: PARENTS.signin, at: Date.now() }));
         } catch (err) { console.warn(err); }
         try {
           connect();
@@ -4108,8 +4246,9 @@
 
       const page = started?.page === 'signup' ? 'signup' : 'signin';
       const toFeedback = !!started?.feedback && !signedIn();
+      if (started?.back === 'list') setSignInParent('list');
       // The same pages under it as before, or "back" would open Google's page again
-      history.replaceState(null, '', `${location.pathname}#${toFeedback ? 'feedback' : 'settings'}`);
+      history.replaceState(null, '', `${location.pathname}#${toFeedback ? 'feedback' : PARENTS.signin}`);
       history.pushState(null, '', '#signin');
       if (toFeedback) feedbackWaits = 'below';
       else openedFromParent.add('signin');

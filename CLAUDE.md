@@ -17,7 +17,7 @@ Side menu sections, built one at a time (finish one before starting the next):
 
 **Step 6: sign-in and sync (since v12). Step 7: item photos (since v13). Account profile (since v15).
 Step 8: households (since v17). Send feedback (since v18). Delete account (since v19). Google sign-in (since v20).
-Email code and Forgot password (since v21).** Signing in is optional. Signed out, all data lives in the browser
+Email code and Forgot password (since v21). Privacy policy (since v22).** Signing in is optional. Signed out, all data lives in the browser
 (localStorage) and the app makes no Supabase calls at all. Signed in, the same local data is also kept in
 Supabase and on the household's other phones. The screens always read from the local data, never from the network.
 
@@ -52,6 +52,10 @@ Supabase and on the household's other phones. The screens always read from the l
 - `manifest.json` — PWA install settings.
 - `icons/` — app icons, and `google-g.svg`: Google's own file, unchanged. Its G sits in a grey circle; the page shows only the G.
   `email-logo.png` is used only by the emails, so it isn't in `sw.js`.
+- `privacy/`, `delete-account/`, `about/` (one `index.html` each) and their look, `pages.css` — web pages next to the app (since v22),
+  also on the website. **The policy's text is only in `privacy/index.html`**; the app shows it from there. It is approved legal text:
+  only change it when Panos asks. A change needs a new date in it and a new app version, or phones keep the old text.
+  Everything in `pages.css` starts with `.web` or `.text`, so it can't change the app, which loads it too.
 - `fonts/` — Plus Jakarta Sans (latin, woff2) and its licence.
 - `design/` — the agreed design: `DESIGN.md` and `mockups/`. Reference only, not part of the app.
 - `supabase/` — SQL and Edge Function code, kept for the record (run in the Supabase dashboard).
@@ -141,6 +145,10 @@ Both include items in collapsed categories, set `updated_at` on the changed item
 "Cleared N items" with Undo (restores each count and tick). Notes are not touched.
 
 **Parts shared by all screens** (always reuse these):
+- **× in a text box** (since v22): `<div class="clear-box">` with the input and then the × button; one loop adds what the × does (empty
+  the box, send it an `input` event, keep the focus). The CSS decides when it shows: as soon as there is text, and in First and Last
+  name only while the person is in that box. That needs a placeholder, so boxes without one have `placeholder=" "`.
+  No × in passwords, Send feedback, "Type DELETE" and the quantity. Search, the Note and the 6-digit code have their own.
 - `showToast(text, undo, check)`: every message. 5 seconds. With an undo function it shows "Undo", without one a check icon;
   `check = false` leaves that out (when something didn't work). Over an open sheet or viewer it is drawn on top.
   Without Undo the check icon and the text are centred together (class `centred`); with Undo: text left, Undo right.
@@ -163,7 +171,12 @@ New households start with the starter set of items (all at count 0).
   known); signed out, "Sign in".
 - **Receipts, Analytics**: a "Coming soon" page each.
 - **Settings**: Reorder categories; Account and sharing (signed out: "Sign in to back up and sync your list" → Sign in;
-  signed in: the email → Account); Version.
+  signed in: the email → Account); Privacy policy; Version.
+- **Where "back" goes from Sign in and Account** (`setSignInParent`, since v22): to the Grocery list if Sign in was opened from the side
+  menu or from "Sign in to add photos", otherwise to Settings. It's back to Settings as soon as another page is shown. It survives
+  leaving the app: the code page and Google sign-in save it as `back`.
+- **Privacy policy** (`openPrivacy`, since v22): from Settings, and from the last line of Sign in and Create account. It opens over the page
+  (`#privacy`, a dialog), so nothing typed is lost. Any `<a href="privacy/">` opens it. Works offline after the first visit.
 - **Sign in** (`#signin`) and **Create account** (`#signup`): "Continue with Google" (see "Google sign-in"), or email and password. Errors show under the password field;
   the texts are in `ACCOUNT_ERRORS`. Passwords need 8 characters (checked before anything is sent).
   - Create account also asks first name, last name and the password again; these three and the email show their error under
@@ -242,14 +255,14 @@ sign-in as with email: same `joinHousehold`, same questions, same sign-out.
 
 1. **Tap** → Google's page takes the place of the app (`signInWithOAuth`, always asks which account).
 2. **Back**: the app opens with `?code=…` or `?error=…` in its address. `takeGoogleReturn` (in `start`) removes that straight away and
-   shows the page where it started, with "Signing in…" on the button. It also puts Settings (or Send feedback) under that page again, so
+   shows the page where it started, with "Signing in…" on the button. It also puts Settings (or the List, or Send feedback) under that page again, so
    "back" doesn't open Google. Then `finishGoogle` exchanges the code for a sign-in.
    - It runs after the start-up step that removes an unfinished sign-in (`SIGN_IN_KEY`), or that would remove the new one.
    - Already signed in → the code or error is ignored.
 - `flowType: 'pkce'` in `connect()`: a code only works on the phone that asked for it, because the library keeps a secret in localStorage
   (`groceryTracker:auth-…code-verifier`). `detectSessionInUrl` stays off: the app reads the address itself.
-- `groceryTracker:google` in localStorage: `{ page: 'signin' | 'signup', feedback, at }`, where it started, whether Send feedback waits, and
-  when. Removed as soon as Google's answer arrives (also Cancel or an error), and ignored after 10 minutes.
+- `groceryTracker:google` in localStorage: `{ page: 'signin' | 'signup', feedback, back, at }`, where it started, whether Send feedback waits,
+  where "back" goes from Sign in, and when. Removed as soon as Google's answer arrives (also Cancel or an error), and ignored after 10 minutes.
   Not in sessionStorage (v20): Chrome can open the answer in another window than the one that asked, which can't see that, so Google
   sign-in from Send feedback ended on Account.
 - **Which page opens**: an account without a household is new → About you. Any other → Account. After "Which list do you want to
@@ -282,7 +295,7 @@ A 6-digit code by email: after Create account, at Sign in when the email isn't c
 
 **Code page** (`#code`, one page for all three; texts in `CODE_TEXTS`)
 - `emailCode` says what it's about, in memory, with the typed password and names. In localStorage `groceryTracker:code` only
-  `{ type, from, email, sentAt }`: **never a password or a name**. People leave the app to read the email and the phone may close it, so
+  `{ type, from, email, sentAt, back }` (`back`: see "Where back goes"; missing = Settings): **never a password or a name**. People leave the app to read the email and the phone may close it, so
   within 1 hour the app opens on this page again (`openSavedCode`); an invite link or Google's answer goes first. Removed after
   success, any sign-in, the back arrow, or 1 hour.
 - Only digits count, and the 6th one checks the code by itself (`typeCode` → `checkCode`). Paste shows only while the field is empty and
@@ -440,12 +453,13 @@ characters). It stays on the phone, and is only sent as part of a feedback.
 - **The window** (`#delete-window`): the button works once DELETE is typed (any case). It can't be closed while busy.
 - **Alone** in the household: the account, profile, list and photos go. **Shared**: only the account and profile go; the household and
   its list stay with the others. The text in the window says which.
-- **Feedback stays**, but without `name`, `email`, `account` and `user_id`.
+- **Feedback stays**, but without `name`, `email`, `account`, `user_id` and (since `008_feedback_household.sql`) `household`.
 
 **On the server** (Panos runs and deploys these; Claude Code doesn't)
 - Edge Function `supabase/functions/delete-account/index.ts`: "Verify JWT" is off, because it checks the sign-in itself. Answers:
   200 `{ deleted: true }`, 409 "Owner must hand over", 401 not signed in, 500 failed. Calling it again after a failure is safe.
 - `supabase/006_delete_account.sql`: `delete_account_data(p_user)`, which only that function may call (service role), never the app.
+  `supabase/008_feedback_household.sql` replaces it (one line more: a household's name can be a surname).
 
 **On the phone** (`deleteInCloud`): send what is waiting (`sendAllWaiting`, as Sign out does, but it goes on if that fails) → stop the
 sync → call the function, all inside `whileSwitching`, so it isn't taken for "you were removed".
@@ -497,8 +511,10 @@ sync → call the function, all inside `whileSwitching`, so it isn't taken for "
 - **The page** (`index.html`): from the internet first, so a new release shows on the next opening.
   The saved copy is used when offline, on a server error, or when the whole page hasn't arrived after
   3 seconds (weak signal in the supermarket).
-- **Other files** (`config.js`, `vendor/`, font, icons, manifest): saved copy first, from the versioned `CACHE`.
+- **Other files** (`config.js`, `vendor/`, `pages.css`, font, icons, manifest): saved copy first, from the versioned `CACHE`.
   `config.js` is also renewed in the background, so a new key works from the next opening.
+- **The web pages** (`privacy/`, `delete-account/`, `about/`) are saved too, with the slash at the end: without it Cloudflare answers with
+  a redirect. Inside the app the policy comes from the saved copy.
 - **Supabase** requests are never saved by the service worker.
 - A new service worker takes over straight away and deletes the old caches. The page then reloads
   once and shows the toast "Updated to vNN". It waits while a sheet, dialog or search is open, a field is in use,
@@ -519,7 +535,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v21 → `'v21'` and `'grocery-v21'`). The side menu shows the version at the bottom.
+   (v22 → `'v22'` and `'grocery-v22'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.

@@ -1,5 +1,5 @@
 // Change this on every release, together with APP_VERSION in index.html, or phones keep the old files
-const CACHE = 'grocery-v21';
+const CACHE = 'grocery-v22';
 
 // With a weak signal, waiting forever for the newest page is worse than showing the saved one
 const PAGE_WAIT_MS = 3000;
@@ -13,7 +13,12 @@ const FILES = [
   'fonts/plus-jakarta-sans-latin.woff2',
   'icons/icon-192.png',
   'icons/icon-512.png',
-  'icons/google-g.svg'
+  'icons/google-g.svg',
+  // The web pages next to the app. Keep the slash: without it Cloudflare answers with a redirect.
+  'pages.css',
+  'privacy/',
+  'delete-account/',
+  'about/'
 ];
 
 self.addEventListener('install', event => {
