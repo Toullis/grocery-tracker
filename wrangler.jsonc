@@ -4,6 +4,8 @@
 {
   "name": "mygrocerytracker",
   "compatibility_date": "2026-12-26",
+  "workers_dev": true,   // the ….workers.dev address
+  "preview_urls": true,  // preview links for dev
   "assets": {
     "directory": "."
   }

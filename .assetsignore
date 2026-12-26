@@ -1,5 +1,6 @@
 # Files in the repo that are not part of the app, so Cloudflare doesn't put them on the website
 .git
+.wrangler
 .gitattributes
 .assetsignore
 wrangler.jsonc
