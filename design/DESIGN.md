@@ -85,6 +85,10 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | Delete: offline (v19) | `M-DeleteOffline.dc.html` |
 | Delete: failed (v19) | `M-DeleteFailed.dc.html` |
 | After deleting: new starter list (v19) | `M-AccountDeleted.dc.html` |
+| Sign in: Continue with Google at the top (v20) | `M-LoginGoogle.dc.html` |
+| Create account: Continue with Google at the top (v20) | `M-SignupGoogle.dc.html` |
+| Google sign-in failed (v20) | `M-GoogleError.dc.html` |
+| New Google account without a last name: name screen, first name filled (v20) | `M-GoogleNoLastName.dc.html` |
 | Remove photo confirm (step 7) | `M-PhotoRemove.dc.html` |
 
 Sample texts in mockups ("panos@example.com", "Maria", member dates, item counts) are
@@ -230,3 +234,14 @@ which makes the space after it look missing.
 - **Texts:** alone: "This permanently deletes your account, your profile, and your list with its photos. This phone
   gets a new starter list. This can’t be undone." Shared: "This permanently deletes your account and your profile.
   “Our home” and its list stay with the other members, and this phone gets a new starter list. This can’t be undone."
+
+## Google sign-in parts (v20)
+
+- **Button:** first thing under the page's intro text on Sign in and Create account, 22px above it. Follows Google's
+  branding rules: white, 1px #747775 border, text #1F1F1F "Continue with Google" (16px, Roboto 500 with Arial as
+  fallback; no new font is loaded), Google's official G logo (icons/google-g.svg) 20px, 12px gap, 56px tall,
+  radius 16px, full width. Replaces the old "Continue with Google · Coming soon" button under Sign in.
+- **"or" line:** under the button, 18px above it: two 1px `--line` rules with "or" (14px/600 `--muted`) between them,
+  then the email form as before.
+- **Error:** under the button, 8px gap, 14px/600 `--danger`: "Couldn’t sign in with Google. Try again." or, offline,
+  "Can’t reach the server. Check your connection." No message when the person cancels on Google's screen.
