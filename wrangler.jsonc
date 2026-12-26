@@ -1,0 +1,10 @@
+// Cloudflare hosting. The app is plain files in the repo root, so Cloudflare serves them as they are.
+// Pushes to main update mygrocerytracker.app; pushes to other branches (dev) get a preview link.
+// The name must stay the same as the Worker's name in the Cloudflare dashboard.
+{
+  "name": "mygrocerytracker",
+  "compatibility_date": "2026-12-26",
+  "assets": {
+    "directory": "."
+  }
+}

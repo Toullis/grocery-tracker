@@ -1,0 +1,9 @@
+# Files in the repo that are not part of the app, so Cloudflare doesn't put them on the website
+.git
+.gitattributes
+.assetsignore
+wrangler.jsonc
+CLAUDE.md
+README.md
+design
+supabase
