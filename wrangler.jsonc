@@ -6,6 +6,7 @@
   "compatibility_date": "2026-12-26",
   "workers_dev": true,   // the ….workers.dev address
   "preview_urls": true,  // preview links for dev
+  "previews": {},        // without this line Cloudflare refuses to build the dev link; empty is fine
   "assets": {
     "directory": "."
   }
