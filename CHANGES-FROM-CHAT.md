@@ -74,10 +74,12 @@ account and stays in the browser tab; the photos come from his phone. The instru
   never says that it is unsure; Mistral does.
 - Mistakes: Claude Haiku 5.5, GPT-6 Luna and Gemini 3.1 Flash-Lite had wrong totals on the long receipt, Gemini 3.5 Flash-Lite made up a total that
   wasn't in the photos, and Mistral Large 4 took more than 3 minutes for a short receipt.
-- The other two receipts had no total in the photos, and the phone lost the connection near the end, so the most expensive models didn't read the long receipt.
+- For the other two receipts not all photos had been chosen, so there was no total, and the phone lost the connection near the end, so the most expensive models didn't read the long receipt.
 - **Panos's limit: at most 1.5 US cents a receipt.** Even on the long receipt, only Mistral 5 Flash, Claude Haiku 5.5 and GPT-6 Luna stay under it.
   The three Gemini models stay under it on a normal receipt only.
-- Round 2: those three, on three receipts that show their total. The Gemini models can be ticked on the page.
+- Round 2: those three, on the same three receipts, now with all their photos (5, 8 and 12). The Gemini models can be ticked on the page.
+  The instructions are better: barcode, VAT rate, ignore what isn't the receipt. The chat has an answer key of all lines, checked against the
+  printed totals, numbers of items, VAT amounts and barcodes. It's private, so it isn't in this repo.
 
 ## Not changed
 

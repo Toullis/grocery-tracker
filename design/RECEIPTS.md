@@ -113,7 +113,13 @@ Receipts belong to the household: everyone sees the same ones. Signed out there 
 - "Items" is the number of units the store prints (a weighed item counts as 1), not the number of lines.
 - Discounts are a separate line under the product, or an offer such as "from 3.95 to 2.95".
 - Product names are Greek abbreviations. The same product must always get the same English name. Ask when unsure, never guess silently.
-- Some stores print the barcode: the most reliable way to recognise a product again.
+- **Sklavenitis and Alphamega both print the barcode, on the line above the product.** It's the most reliable way to recognise a product: the two
+  stores print other names for the same product (Greek and English), but the barcode is the same. And one printed name can be two products
+  (two sizes of a yoghurt). So keep the barcode with every line, and remember confirmed names and categories by barcode first, by text second.
+  - The last digit is a check digit, so the app can see when a barcode was misread.
+  - Codes that start with 2 belong to the store itself (weighed products), and for some of them the weight is part of the code. Remember those by text.
+- The VAT rate next to the price tells food from the rest (19% is never ordinary food). It helps to work out a cut-off name.
+- Photos show more than the receipt: a keyboard with a clock, a hand, a card slip. In the test an AI took the date from the keyboard's screen.
 - The top or the end can be missing from the photos. Not every store prints the number of items.
 - Online orders look different from paper receipts.
 - Each weighing of a product stays its own line, also with the same price: the store counts each one as an item.
