@@ -51,6 +51,7 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
 
 ### v23.2: animation and message
 - The CSS of `#intro` (`intro-grow`, `intro-jump`), and one line in `returnToItem`.
+- On Panos's phone the basket on Android's screen is 31% of ours, and the animation starts at 44%. He saw the difference and chose to keep it.
 
 ## Not changed
 
@@ -60,8 +61,9 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
 
 ## How it was tested
 
-In Chrome, with a pretend Supabase and a pretend Google page, both with and without Chrome keeping pages in memory. The real Google
-sign-in was tested by Panos on his phone, on the `dev` address. Not tested: iPhone.
+In Chrome, with a pretend Supabase and a pretend Google page, both with and without Chrome keeping pages in memory. Panos tested
+every version on his Android phone (Brave), on the `dev` address and with the real Google sign-in: all his checks up to v23.2 passed on
+27 December 2026. Not tested: iPhone.
 
 ## Still open
 
