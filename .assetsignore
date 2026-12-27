@@ -5,6 +5,7 @@
 .assetsignore
 wrangler.jsonc
 CLAUDE.md
+CHANGES-FROM-CHAT.md
 README.md
 design
 supabase

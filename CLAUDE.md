@@ -17,7 +17,7 @@ Side menu sections, built one at a time (finish one before starting the next):
 
 **Step 6: sign-in and sync (since v12). Step 7: item photos (since v13). Account profile (since v15).
 Step 8: households (since v17). Send feedback (since v18). Delete account (since v19). Google sign-in (since v20).
-Email code and Forgot password (since v21). Privacy policy (since v22).** Signing in is optional. Signed out, all data lives in the browser
+Email code and Forgot password (since v21). Privacy policy (since v22). New icon and start animation (since v23).** Signing in is optional. Signed out, all data lives in the browser
 (localStorage) and the app makes no Supabase calls at all. Signed in, the same local data is also kept in
 Supabase and on the household's other phones. The screens always read from the local data, never from the network.
 
@@ -41,6 +41,7 @@ Supabase and on the household's other phones. The screens always read from the l
 - **Workflow:** Panos asks Claude Code → Claude Code edits and commits locally on the `dev` branch →
   Panos tests on `localhost:8000` → Panos pushes `dev` with GitHub Desktop → Cloudflare updates the `dev` address → when a
   step is finished, Panos merges `dev` into `main` (the real app). Never commit to `main` directly.
+  - v22.1 to v23 were made from the Claude chat while Panos was travelling (December 2026): see `CHANGES-FROM-CHAT.md`.
 
 ## Files
 
@@ -50,7 +51,7 @@ Supabase and on the household's other phones. The screens always read from the l
   opens offline. To update it: replace the file, change the number here, and release a new version.
 - `sw.js` — service worker (offline cache). Has a `CACHE` version string. See "App updates".
 - `manifest.json` — PWA install settings.
-- `icons/` — app icons, and `google-g.svg`: Google's own file, unchanged. Its G sits in a grey circle; the page shows only the G.
+- `icons/` — app icons, made from `design/icon.svg` (since v23), and `google-g.svg`: Google's own file, unchanged. Its G sits in a grey circle; the page shows only the G.
   `email-logo.png` is used only by the emails, so it isn't in `sw.js`.
 - `privacy/`, `delete-account/`, `about/` (one `index.html` each) and their look, `pages.css` — web pages next to the app (since v22),
   also on the website. **The policy's text is only in `privacy/index.html`**; the app shows it from there. It is approved legal text:
@@ -74,6 +75,9 @@ Supabase and on the household's other phones. The screens always read from the l
 - Font: Plus Jakarta Sans from `fonts/`, one file for all weights. Greek letters use the phone's own font.
 - Icons: one `<symbol id="i-…">` each at the top of the page body; category icons are `i-` + the category id.
   In code: `icon('name')`.
+- **Logo** (since v23): `<span class="tile logo"><svg aria-hidden="true"><use href="#logo"/></svg></span>`, in the side menu, Sign in, Create account
+  and Your name. It's drawn from the pieces `logo-milk`, `logo-bread`, `logo-apple` and `logo-basket`, which the start animation also uses.
+  `i-basket` is only the icon of the Basket. A change to the logo also needs new files in `icons/`.
 - "Coming soon" things look disabled and do nothing when tapped.
 - Respect `prefers-reduced-motion`: no animations and no smooth scrolling.
 
@@ -171,6 +175,11 @@ New households start with the starter set of items (all at count 0).
 - **Side menu**: Grocery list, Receipts, Analytics, Settings, Send feedback, and the version at the bottom. The sync status
   is under the app's name. Between two lines: signed in, the person's first name (→ Profile; hidden until a first name is
   known); signed out, "Sign in".
+- **Start animation** (`#intro`, since v23): milk, bread and apple fall into the basket, 1.3 seconds. It only covers the app, which starts up
+  behind it. A tap skips it, and it's removed after 4 seconds whatever happens.
+  - Only when the app really starts: `groceryTracker:started` in sessionStorage is empty then. So not after a refresh or an update, and not
+    when Google's answer opens the app. Phones with "reduce motion" don't show it.
+  - Its colours in the phone's bars: dark while it plays (`theme-color`), and in `manifest.json` for the moment before the page is there.
 - **Receipts, Analytics**: a "Coming soon" page each.
 - **Settings**: Reorder categories; Account and sharing (signed out: "Sign in to back up and sync your list" → Sign in;
   signed in: the email → Account); Privacy policy; Version.
@@ -323,7 +332,8 @@ syncs. Leaving the page throws it away. After saving, every phone is signed out 
 filled in.
 
 **History**: when the code page is done, it first steps back once (`leaveCodePage`) and the next page takes the place of the one below, so
-the phone's back button never shows it again. 
+the phone's back button never shows it again.
+
 **When the app is loaded again on a signed-out page** (`rememberPage`, `takeRememberedPage`, since v22.3): the phone does that when they come
 back from Google's page without signing in, after reading the email, or on a refresh. Memory is gone then, so every signed-out page keeps in
 its own `history.state`: `opened` (`openedFromParent`), `item` (`itemWaits`), `feedback` and `back`. Anything new that leads to Sign in
@@ -435,7 +445,7 @@ missing photos, 2 at a time; removes copies no item uses; and clears the photo o
 
 Only when signed in; signed out, the page only offers Sign in. Text (max 1000 characters) and up to 3 photos, made smaller on the
 phone like item photos. What was typed stays when the page is left, until Send, sign-out or a reload.
-Since v18.1, Sign in opened from this page leads back to it (`feedbackWaits`, in memory only), also after Create account, the name
+Since v18.1, Sign in opened from this page leads back to it (`feedbackWaits`; see `rememberPage` for when the app is loaded again), also after Create account, the name
 screen and About you; from there, back always goes to the List. A waiting invite link still wins.
 
 **In Supabase** (`supabase/005_feedback.sql`)
@@ -533,7 +543,7 @@ sync → call the function, all inside `whileSwitching`, so it isn't taken for "
   a redirect. Inside the app the policy comes from the saved copy.
 - **Supabase** requests are never saved by the service worker.
 - A new service worker takes over straight away and deletes the old caches. The page then reloads
-  once and shows the toast "Updated to vNN". It waits while a sheet, dialog or search is open, a field is in use,
+  once and shows the toast "Updated to vNN". It waits while the start animation plays, a sheet, dialog or search is open, a field is in use,
   a sign-in page (`SIGNED_OUT_PAGES`), the Your name, About you, Profile or Send feedback page is open, feedback is started or being sent, a photo is uploading, or the phone is moving to another household.
 - It can't loop: a page that was loaded by such a reload never reloads itself again
   (`groceryTracker:updated` in sessionStorage). The first visit doesn't reload either.
@@ -551,7 +561,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v22.3 → `'v22.3'` and `'grocery-v22.3'`). The side menu shows the version at the bottom.
+   (v23 → `'v23'` and `'grocery-v23'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.

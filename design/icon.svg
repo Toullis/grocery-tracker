@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The app icon (v23). icons/*.png are made from this. The app itself has the same pieces as #logo-… in index.html. -->
+  <rect width="512" height="512" fill="#3A2E25"/>
+  <path fill="#FFFFFF" d="M204 138l22-42h60l22 42v162H204Z"/><rect x="220" y="72" width="72" height="34" rx="9" fill="#FFFFFF"/><path fill="#5B9BD0" d="M204 164h104v40H204Z"/>
+  <g transform="rotate(-16 158 270)"><rect x="116" y="96" width="84" height="230" rx="42" fill="#E9BE84"/><path d="m141 148 34-18m-34 74 34-18" stroke="#3A2E25" stroke-opacity=".5" stroke-width="13" stroke-linecap="round"/></g>
+  <path d="M346 162c0-20 8-34 24-42" fill="none" stroke="#FFF6EA" stroke-width="13" stroke-linecap="round"/><circle cx="346" cy="216" r="62" fill="#D9481C"/>
+  <path fill="#F2A93B" d="M114 282h284l-29 142q-5 24-29 24H172q-24 0-29-24Z"/><rect x="82" y="246" width="348" height="58" rx="29" fill="#F2A93B"/><path d="M198 340v56m58-56v56m58-56v56" stroke="#3A2E25" stroke-width="22" stroke-linecap="round"/>
+</svg>

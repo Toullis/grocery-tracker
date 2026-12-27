@@ -64,7 +64,7 @@
 .text .big.plain { min-height: 50px; margin-top: 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); font-size: 16px; font-weight: 700; }
 
 /* About */
-.text .logo { display: grid; place-items: center; width: 72px; height: 72px; margin: 36px 0 20px; border-radius: 22px; background: var(--accent); color: var(--ink); }
+.text .logo { display: block; width: 72px; height: 72px; margin: 36px 0 20px; border-radius: 22px; }
 .text .free { margin-top: 10px; font-size: 14px; text-align: center; }
 .text .feature { display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; margin-top: 18px; }
 .text .feature span { grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--tint); color: var(--icon); }

@@ -123,6 +123,9 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | Settings: Privacy policy, with the version last (v22) | `M-SettingsPrivacy.dc.html` |
 | Create account: the line with the privacy policy (v22.1) | `M-SignupPrivacy.dc.html` |
 | Sign in: the same line (v22.1) | `M-LoginPrivacy.dc.html` |
+| App icon (v23), drawing in `icon.svg` | `M-IconD2.dc.html`, `M-IconHome.dc.html` |
+| Start animation (v23) | `M-StartAnimation.dc.html` |
+| New logo in the side menu, Sign in, the emails and the about page (v23) | `M-LogoMenu.dc.html`, `M-LogoSignIn.dc.html`, `M-LogoEmail.dc.html`, `M-LogoAbout.dc.html` |
 | Remove photo confirm (step 7) | `M-PhotoRemove.dc.html` |
 
 Sample texts in mockups ("panos@example.com", "Maria", member dates, item counts) are
@@ -312,3 +315,12 @@ which makes the space after it look missing.
 - **Privacy policy in the app:** covers the whole screen, `--bg`, with the back arrow always in view at the top. The text
   and its look come from `privacy/index.html` and `pages.css`.
 - **Web pages** `privacy/`, `delete-account/` and `about/`: finished pages, not mockups. All three share `pages.css`.
+
+## Icon, logo and start animation (v23)
+
+- **Icon:** the saffron basket with bread, milk and an apple on `--ink`. Everything important is inside the circle that Android always shows.
+  The food has its own colours: bread `#E9BE84`, milk white with `#5B9BD0`, apple `#D9481C`.
+- **Logo:** the same drawing in a tile with a dark background: 46px in the side menu, 56px on the sign-in pages, 72px on the about page,
+  48px in the emails. Older mockups still show the saffron tile with the outlined basket.
+- **Start animation:** the basket on `--ink`, 62% of the width (at most 250px), in the middle. Milk, bread and apple fall in, 0.14 seconds
+  after each other, with a small bounce, and the basket gives a little each time. Then "Grocery Tracker" (28px, 800, `--bg`). Total 1.3 seconds.

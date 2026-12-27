@@ -1,0 +1,61 @@
+# Changes made from the Claude chat
+
+For Claude Code. From 27 December 2026 Panos was travelling without his laptop. The Claude chat then changed the code itself
+and pushed to `dev`; before that, the chat only wrote prompts and Claude Code did the work. This file says what changed and why.
+`CLAUDE.md` is up to date with all of it.
+
+## What to do when Panos is back
+
+1. Check that this folder has the newest `dev` (Panos pulls in GitHub Desktop first).
+2. Read `CLAUDE.md` again, then this file.
+3. Review everything since v22: `git diff 813b65f..dev -- index.html sw.js manifest.json pages.css about`.
+   - Does anything break the golden rule (everything that worked must still work the same, signed in or signed out)?
+   - Is any code more complicated than it needs to be, or different from how the rest is written?
+   - Is `CLAUDE.md` right and complete?
+4. **Only report.** Give Panos a short list: must fix, nice to have, fine. Change nothing before he answers.
+5. After the review, Claude Code is responsible for development again. This file then stays as a record; nothing is added to it.
+
+## The changes
+
+| Version | What the person sees | Why |
+|---|---|---|
+| v22.1 | The phone's back button never opens Google's pages. "Sign in to add photos" leads back to the item. Save in Edit item is faded until something differs. New line about the privacy policy on Sign in and Create account. | Panos's test of v22 |
+| v22.2 | After signing in from an item, the account's own item with the same name opens. | An account with its own list has other item ids |
+| v22.3 | A second try at sign-in (after going back from Google's page) also leads back to the item or Send feedback, with the typed text. Signing out opens Grocery list. | Panos's test of v22.2: the phone had loaded the app again, so what was in memory was gone |
+| v23 | New app icon and logo (basket with bread, milk and apple). Start animation of 1.3 seconds. | The old icon was from the first version, in other colours |
+
+### v22.1: back after Google
+- `leaveForGoogle`, `takeGoogleReturn`, `stepsBackToStart`, `useGoogleAnswer`, `lookForAnswer`, `thisWindow`.
+- Before: our own pages were put on top of Google's. Chrome's back button skips pages that were added without a tap, so it didn't help.
+  Now the app jumps back in the history to where it started, and Google's answer waits in localStorage (`groceryTracker:googleAnswer`).
+- Tried first and dropped: the answer in sessionStorage. When Chrome keeps the page in memory, it sometimes can't see it.
+
+### v22.1 and v22.2: back to the item, faded Save
+- `itemWaits`, `returnToItem`, `editedParts`, `showSaveEdit`.
+
+### v22.3: a page that is loaded again
+- `rememberPage`, `takeRememberedPage` (they replace `rememberOpened`), `typeAgain`, and the end of `signOut`.
+- What leads to Sign in is now kept in `history.state` of every signed-out page.
+
+### v23: icon, logo and start animation
+- `#intro` and its script, right after the icons at the top of the page. `.tile.logo`, and the symbols `logo` and `logo-…`.
+- `icons/icon-192.png`, `icon-512.png` and `email-logo.png` are new, with the same names. They are made from `design/icon.svg`.
+- `manifest.json`: both colours are dark now, because Android shows them just before the animation.
+- `reloadForUpdate` waits for the animation.
+
+## Not changed
+
+- The stored data: no change to `groceryTracker:v1`, the sync or anything in Supabase.
+- New on the phone: `groceryTracker:googleAnswer` and `item` in `groceryTracker:code` (localStorage), `groceryTracker:window` and
+  `groceryTracker:started` (sessionStorage).
+
+## How it was tested
+
+In Chrome, with a pretend Supabase and a pretend Google page, both with and without Chrome keeping pages in memory. The real Google
+sign-in was tested by Panos on his phone, on the `dev` address. Not tested: iPhone.
+
+## Still open
+
+- From the v22 checklist, waiting for the laptop: the three web pages in a browser, feedback without name and household after deleting
+  an account, and the × buttons and the privacy policy on an iPhone.
+- Google brand verification, and retiring Netlify (Panos does both).
