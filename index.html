@@ -528,8 +528,8 @@
     .switch { margin-top: 18px; text-align: center; font-size: 15px; }
     .switch a { display: inline-flex; align-items: center; height: 44px; padding: 0 4px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
     .not-now { display: flex; align-items: center; justify-content: center; height: 44px; color: var(--muted-2); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-    .policy { margin-top: 10px; color: var(--muted-2); font-size: 13px; line-height: 1.5; text-align: center; }
-    .policy a { display: inline-flex; align-items: center; height: 44px; padding: 0 4px; color: var(--ink); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+    .policy { margin-top: 2px; color: var(--muted-2); font-size: 13px; line-height: 1.5; text-align: center; text-wrap: balance; }
+    .policy a { padding: 12px 0; color: var(--ink); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; } /* the padding makes it easier to hit */
 
     /* ---- Code from the email, and Forgot password ---- */
 
@@ -1152,7 +1152,7 @@
       </form>
       <p class="switch">New here? <a href="#signup">Create an account</a></p>
       <a class="not-now" href="#list">Not now, keep using it on this phone</a>
-      <p class="policy">What we store and why: <a href="privacy/">Privacy policy</a></p>
+      <p class="policy">By creating an account you agree to the <a href="privacy/">Privacy policy</a></p>
     </div>
 
     <div class="account-form" id="page-signup" hidden>
@@ -1205,7 +1205,7 @@
         <button class="button main large">Create account</button>
       </form>
       <p class="switch">Already have an account? <a href="#signin" id="back-to-signin">Sign in</a></p>
-      <p class="policy">What we store and why: <a href="privacy/">Privacy policy</a></p>
+      <p class="policy">By creating an account you agree to the <a href="privacy/">Privacy policy</a></p>
     </div>
 
     <!-- Its title and text depend on where it was opened from: see CODE_TEXTS -->
@@ -1656,7 +1656,7 @@
   <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v22';
+    const APP_VERSION = 'v22.1';
 
     const $ = id => document.getElementById(id);
 
@@ -2261,6 +2261,7 @@
     /* ---------- Edit sheet ---------- */
 
     let editingId = null;
+    let itemWaits = null; // the id of the item that was left for "Sign in to add photos"
     let draft = null; // { category_id, qty, before }: nothing is stored until Save
 
     const editStepper = makeStepper(qty => { draft.qty = qty; showDraft(); });
@@ -2270,11 +2271,29 @@
       $('category-icon').replaceChildren(icon(draft.category_id));
       $('category-name').textContent = categoryById(draft.category_id).name;
       editStepper.show(itemById(editingId).name, draft.qty);
+      showSaveEdit();
     }
+
+    // What was really edited, and nothing else. So a longer note from before v10 stays whole, and a count
+    // that someone else changed while this sheet was open isn't put back.
+    function editedParts() {
+      const { before } = draft;
+      const name = $('edit-name').value.trim();
+      const note = $('edit-note').value.trim();
+      const changes = {};
+      if (name !== before.name) changes.name = name;
+      if (draft.category_id !== before.category_id) changes.category_id = draft.category_id;
+      if (draft.qty !== before.qty) Object.assign(changes, countChanges(draft.qty));
+      if (note !== before.note.trim()) changes.note = note || null;
+      return changes;
+    }
+
+    const showSaveEdit = () => { $('save-edit').disabled = !$('edit-error').hidden || !Object.keys(editedParts()).length; };
 
     function openSheet(id) {
       const item = itemById(id);
       editingId = id;
+      itemWaits = null;
       $('edit-name').value = item.name;
       // Older notes can have line breaks, which this one-line box would glue together
       $('edit-note').value = (item.note || '').replace(/\s*\n\s*/g, ' ');
@@ -2288,7 +2307,16 @@
       showPhoto();
     }
 
-    // Back from the category picker or the delete question, with everything typed still there
+    // After "Sign in to add photos", with or without signing in: the item opens again, as Send feedback does
+    function returnToItem() {
+      const id = itemWaits;
+      itemWaits = null;
+      if (!liveItems().some(item => item.id === id)) return; // the account has another list
+      if (id === editingId) reopenSheet();
+      else openSheet(id); // the page was loaded again meanwhile, by Google's sign-in
+    }
+
+    // Back from the category picker, the delete question or Sign in, with everything typed still there
     function reopenSheet() {
       $('sheet').showModal();
       showPhoto();
@@ -2303,18 +2331,21 @@
       $('edit-error').textContent = error;
       $('edit-error').hidden = !error;
       $('edit-name').setAttribute('aria-invalid', !!error);
-      $('save-edit').disabled = !!error;
+      showSaveEdit();
       return !error;
     }
 
     $('edit-name').oninput = checkName;
 
     const showClearNote = () => { $('clear-note').hidden = !$('edit-note').value; };
-    $('edit-note').oninput = showClearNote;
+    $('edit-note').oninput = () => {
+      showClearNote();
+      showSaveEdit();
+    };
     $('clear-note').onmousedown = event => event.preventDefault(); // the tap would close the keyboard
     $('clear-note').onclick = () => {
       $('edit-note').value = '';
-      showClearNote();
+      $('edit-note').oninput();
       $('edit-note').focus();
     };
 
@@ -2332,16 +2363,7 @@
     $('edit-form').onsubmit = event => {
       event.preventDefault();
       if (!checkName()) return; // another tab may have added this name meanwhile
-      // Only what was really edited is stored. So longer notes from before v10 stay whole, and a count
-      // that someone else changed while this sheet was open isn't put back.
-      const { before } = draft;
-      const name = $('edit-name').value.trim();
-      const changes = {};
-      if (name !== before.name) changes.name = name;
-      if (draft.category_id !== before.category_id) changes.category_id = draft.category_id;
-      if (draft.qty !== before.qty) Object.assign(changes, countChanges(draft.qty));
-      if ($('edit-note').value !== before.note) changes.note = $('edit-note').value.trim() || null;
-      changeItem(editingId, changes);
+      changeItem(editingId, editedParts());
       $('sheet').close();
       layout();
     };
@@ -2784,6 +2806,7 @@
       if (feedbackWaits && page === 'feedback') backAtFeedback();
       else if (![...SIGNED_OUT_PAGES, ...NO_BAR_PAGES].includes(page)) forgetFeedbackWaits();
       if (![...SIGNED_OUT_PAGES, ...NO_BAR_PAGES, 'account', 'household'].includes(page)) setSignInParent('settings');
+      if (![...SIGNED_OUT_PAGES, ...NO_BAR_PAGES, 'list'].includes(page)) itemWaits = null; // they went somewhere else
       leaveCodePages(page);
       shownPage = page;
       const parent = PARENTS[page];
@@ -2833,6 +2856,7 @@
       });
       window.scrollTo(0, 0);
       if (data) layout(); // the header depends on what is on the screen
+      if (page === 'list' && itemWaits) returnToItem();
       setTimeout(joinFromLink);
     }
 
@@ -3567,6 +3591,7 @@
 
     $('photo-signin').onclick = () => {
       $('sheet').close();
+      itemWaits = editingId;
       setSignInParent('list');
       openedFromParent.add('signin');
       location.hash = 'signin';
@@ -4183,13 +4208,29 @@
     // Google's page takes the place of the app. It comes back with ?code=… in the address, which Supabase
     // exchanges for a sign-in, or with ?error=…
 
-    // { page, feedback, back, at }: where it started, where "back" goes from Sign in, and when. Not in sessionStorage:
-    // Chrome can open the answer in another window (e.g. the installed app instead of the tab), and that one can't see
-    // this window's sessionStorage.
+    // { page, feedback, item, back, at, length, window }: where it started, where "back" goes from Sign in, when, how long
+    // the history was, and in which window. Not in sessionStorage: Chrome can open the answer in another window (e.g. the
+    // installed app instead of the tab), and that one can't see this window's sessionStorage.
     const GOOGLE_KEY = 'groceryTracker:google';
     const GOOGLE_WAIT_MS = 10 * 60000; // older than this, it's from a try that was given up
     const GOOGLE_FAILED = 'Couldn’t sign in with Google. Try again.';
     let googleReturn = null; // { page, code, error }, when the app was opened by Google
+
+    /* The phone's back button must never open Google's pages. Putting our own pages on top of them isn't enough: Chrome
+       skips pages that were added without a tap. So after Google we jump back to the page where it started, which leaves
+       Google's pages ahead instead of behind. The answer waits in localStorage meanwhile: with sessionStorage, the page
+       we jump to sometimes doesn't see what the other one just saved. */
+    const GOOGLE_ANSWER_KEY = 'groceryTracker:googleAnswer';
+    const GOOGLE_ANSWER_MS = 60000;
+    const WINDOW_KEY = 'groceryTracker:window'; // in sessionStorage: only the window with this history can jump back in it
+    const LONGEST_HISTORY = 50; // from here on the browser forgets the oldest pages, so counting doesn't work
+
+    function thisWindow() {
+      try {
+        if (!sessionStorage.getItem(WINDOW_KEY)) sessionStorage.setItem(WINDOW_KEY, newId());
+        return sessionStorage.getItem(WINDOW_KEY);
+      } catch { return null; }
+    }
 
     const googleBusy = () => $('signin-google').disabled;
 
@@ -4217,26 +4258,40 @@
         if (!navigator.onLine) return showGoogleError(page, NO_CONNECTION);
         ignoreDoubleTap();
         try {
-          localStorage.setItem(GOOGLE_KEY, JSON.stringify({ page, feedback: !!feedbackWaits, back: PARENTS.signin, at: Date.now() }));
-        } catch (err) { console.warn(err); }
-        try {
           connect();
-          const { error } = await cloud.auth.signInWithOAuth({
+          const { data: google, error } = await cloud.auth.signInWithOAuth({
             provider: 'google',
-            options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } }
+            options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' }, skipBrowserRedirect: true }
           });
           if (error) throw error;
+          leaveForGoogle(page, google.url);
         } catch (err) {
-          localStorage.removeItem(GOOGLE_KEY);
           googleFailed(page, err);
         }
       };
     }
 
-    // When the app opens: did Google send us here? Then show the page where it started. Returns true if so.
+    function leaveForGoogle(page, url) {
+      history.replaceState({ opened: [...openedFromParent], google: true }, ''); // see rememberOpened and lookForAnswer
+      history.pushState(null, '', location.href); // one extra page, which Google's then replaces. It also removes any pages ahead.
+      try {
+        localStorage.setItem(GOOGLE_KEY, JSON.stringify({
+          page, feedback: !!feedbackWaits, item: itemWaits, back: PARENTS.signin, at: Date.now(), length: history.length, window: thisWindow()
+        }));
+      } catch (err) { console.warn(err); }
+      location.replace(url);
+    }
+
+    // How many steps back the page is where it started, or 0 when we can't know
+    function stepsBackToStart(started) {
+      if (!started?.length || started.window !== thisWindow()) return 0;
+      return history.length >= started.length && history.length < LONGEST_HISTORY ? history.length - started.length + 1 : 0;
+    }
+
+    // When the app opens: did Google send us here? Returns true if so.
     function takeGoogleReturn() {
       const answers = new URLSearchParams(location.search);
-      if (!answers.has('code') && !answers.has('error')) return false;
+      if (!answers.has('code') && !answers.has('error')) return takeSavedAnswer();
       let started = null;
       try {
         const saved = JSON.parse(localStorage.getItem(GOOGLE_KEY));
@@ -4245,20 +4300,66 @@
       localStorage.removeItem(GOOGLE_KEY);
 
       const page = started?.page === 'signup' ? 'signup' : 'signin';
-      const toFeedback = !!started?.feedback && !signedIn();
-      if (started?.back === 'list') setSignInParent('list');
-      // The same pages under it as before, or "back" would open Google's page again
-      history.replaceState(null, '', `${location.pathname}#${toFeedback ? 'feedback' : PARENTS.signin}`);
-      history.pushState(null, '', '#signin');
-      if (toFeedback) feedbackWaits = 'below';
-      else openedFromParent.add('signin');
-      if (page === 'signup') {
-        history.pushState(null, '', '#signup');
-        openedFromParent.add('signup');
+      const answer = { ...started, page, code: answers.get('code'), error: answers.get('error') };
+      const steps = signedIn() ? 0 : stepsBackToStart(started); // signed in, e.g. by going to Google's page again afterwards
+      if (!steps) {
+        useGoogleAnswer(answer);
+        return true;
       }
-      if (signedIn()) return true; // e.g. by going back to Google's page afterwards
-      googleReturn = { page, code: answers.get('code'), error: answers.get('error') };
+      localStorage.setItem(GOOGLE_ANSWER_KEY, JSON.stringify({ ...answer, at: Date.now() }));
+      history.replaceState(null, '', `${location.pathname}#${page}`);
       showGoogleBusy(true);
+      history.go(-steps);
+      setTimeout(goOnAfterGoogle, 10000, true); // still here after a while? Then go on from here
+      return true;
+    }
+
+    // Back on the page where it started: is there an answer waiting?
+    function takeSavedAnswer(elsewhere = false) {
+      let answer = null;
+      try {
+        answer = JSON.parse(localStorage.getItem(GOOGLE_ANSWER_KEY));
+      } catch (err) { console.warn(err); }
+      if (!answer) return false;
+      const isOld = !(Date.now() - answer.at < GOOGLE_ANSWER_MS);
+      if (!isOld && answer.window !== thisWindow()) return false; // for another tab
+      localStorage.removeItem(GOOGLE_ANSWER_KEY);
+      if (!isOld) useGoogleAnswer(answer, !elsewhere && currentPage() === answer.page);
+      return !isOld;
+    }
+
+    // atStart: this is the page where it started, with its own history. Otherwise that history is made again.
+    function useGoogleAnswer({ page, feedback, item, back, code, error }, atStart = false) {
+      const toFeedback = !!feedback && !signedIn();
+      if (back === 'list') setSignInParent('list');
+      if (item) itemWaits = item;
+      if (toFeedback) feedbackWaits = 'below';
+      if (!atStart) {
+        history.replaceState(null, '', `${location.pathname}#${toFeedback ? 'feedback' : PARENTS.signin}`);
+        history.pushState(null, '', '#signin');
+        if (!toFeedback) openedFromParent.add('signin');
+        if (page === 'signup') {
+          history.pushState(null, '', '#signup');
+          openedFromParent.add('signup');
+        }
+      }
+      if (signedIn()) return;
+      googleReturn = { page, code, error };
+      showGoogleBusy(true);
+    }
+
+    // This page can be back a moment before it sees what the other page saved, so it looks a few times. "pageshow" also
+    // comes when the browser kept the page as it was, instead of loading it again.
+    window.addEventListener('pageshow', () => { if (history.state?.google) lookForAnswer(20); });
+
+    function lookForAnswer(times) {
+      if (!goOnAfterGoogle() && times) setTimeout(lookForAnswer, 100, times - 1);
+    }
+
+    function goOnAfterGoogle(elsewhere) {
+      if (!takeSavedAnswer(elsewhere)) return false;
+      showPage();
+      finishGoogle();
       return true;
     }
 
@@ -4614,10 +4715,13 @@
         ui.tab = 'list';
         saveUi();
       }
+      if (itemWaits && page === 'account') page = 'list'; // see returnToItem
       leaveCodePage(() => {
         const toFeedback = feedbackWaits && page !== 'aboutyou' && SIGNED_OUT_PAGES.includes(currentPage());
-        if (openedFromParent.delete('signin') && currentPage() === 'signin' && !toFeedback) openedFromParent.add('account');
+        const opened = openedFromParent.delete('signin') && currentPage() === 'signin';
+        if (opened && !toFeedback) openedFromParent.add('account');
         if (toFeedback) returnToFeedback();
+        else if (opened && itemWaits && page === 'list') history.back(); // the List is the page below
         else if (page === 'list' || SIGNED_OUT_PAGES.includes(currentPage())) goTo(page);
         else showPage(); // they already went somewhere else while we were busy
       });

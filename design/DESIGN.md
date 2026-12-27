@@ -108,7 +108,8 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | The account's other phones: signed out (message as today) (v21) | `M-SignedOutElsewhere.dc.html` |
 | The email: confirm your email (sent by Supabase, not by the app) (v21) | `M-EmailConfirm.dc.html` |
 | The email: reset your password (sent by Supabase, not by the app) (v21) | `M-EmailReset.dc.html` |
-| Sign in opened from the side menu, or from "Sign in to add photos": the back arrow opens Grocery list (v22) | `M-BackSignIn.dc.html` |
+| Sign in opened from the side menu: the back arrow opens Grocery list (v22) | `M-BackSignIn.dc.html` |
+| Edit item, nothing changed: Save is faded (v22.1) | `M-EditUnchanged.dc.html` |
 | Account after that sign-in: the back arrow opens Grocery list (v22) | `M-BackAccount.dc.html` |
 | × in Email: Sign in (v22) | `M-ClearSignIn.dc.html` |
 | × on Create account: Email always, First and Last name only while in the box (v22) | `M-ClearSignup.dc.html` |
@@ -120,8 +121,8 @@ format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The ap
 | × in Household name (v22) | `M-ClearHousehold.dc.html` |
 | × in the invite code (v22) | `M-ClearJoin.dc.html` |
 | Settings: Privacy policy, with the version last (v22) | `M-SettingsPrivacy.dc.html` |
-| Create account: the line with the privacy policy (v22) | `M-SignupPrivacy.dc.html` |
-| Sign in: the same line (v22) | `M-LoginPrivacy.dc.html` |
+| Create account: the line with the privacy policy (v22.1) | `M-SignupPrivacy.dc.html` |
+| Sign in: the same line (v22.1) | `M-LoginPrivacy.dc.html` |
 | Remove photo confirm (step 7) | `M-PhotoRemove.dc.html` |
 
 Sample texts in mockups ("panos@example.com", "Maria", member dates, item counts) are
@@ -306,8 +307,8 @@ which makes the space after it look missing.
 - **6-digit code:** the × takes the place of Paste as soon as there is a digit, 10px from the edges. Not while checking.
 - **No ×** in passwords (the eye is there), Send feedback, "Type DELETE" and the quantity.
 - **Settings → About:** "Privacy policy" with an i-next arrow, a dashed line, then the version. Both rows 60px.
-- **Line on Create account and Sign in:** the last thing on the page, centred, 13px `--muted-2`: "What we store and why:"
-  and the underlined 800 link "Privacy policy" (`--ink`, 44px tall).
+- **Line on Create account and Sign in** (v22.1): the last thing on the page, centred, 13px `--muted-2`, 2px under the line above it:
+  "By creating an account you agree to the" and the underlined 800 link "Privacy policy" (`--ink`; its padding makes it easier to hit).
 - **Privacy policy in the app:** covers the whole screen, `--bg`, with the back arrow always in view at the top. The text
   and its look come from `privacy/index.html` and `pages.css`.
 - **Web pages** `privacy/`, `delete-account/` and `about/`: finished pages, not mockups. All three share `pages.css`.

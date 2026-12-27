@@ -129,6 +129,8 @@ and categories:
 - Name, Note, Photo (see "Item photos"), Category ("Change" opens the picker), In basket, Save, Delete item.
 - Nothing is stored until Save, which stores everything at once (except the photo, which saves straight away). ×, Esc and a tap on the dim area
   close it without saving.
+- Save is faded until the name, note, category or count really differs from before, and again after changing it back (since v22.1,
+  `editedParts`). Spaces at the ends don't count.
 - **Note**: one line, max 50 characters. A × in the field (only when there's text) empties it and keeps
   the focus there; like the rest, that's stored on Save. Older notes can be longer or have line breaks:
   they stay whole, and are only replaced if the user edits the note itself. Lists show one line, cut with "…".
@@ -175,10 +177,14 @@ New households start with the starter set of items (all at count 0).
 - **Where "back" goes from Sign in and Account** (`setSignInParent`, since v22): to the Grocery list if Sign in was opened from the side
   menu or from "Sign in to add photos", otherwise to Settings. It's back to Settings as soon as another page is shown. It survives
   leaving the app: the code page and Google sign-in save it as `back`.
+- **"Sign in to add photos" leads back to the item** (`itemWaits`, `returnToItem`, since v22.1): "back" opens the item again with the typed
+  text, and so does signing in, instead of Account. A new account gets About you first. If the account has another list without
+  this item, the List opens. Forgotten as soon as another page is shown.
 - **Privacy policy** (`openPrivacy`, since v22): from Settings, and from the last line of Sign in and Create account. It opens over the page
   (`#privacy`, a dialog), so nothing typed is lost. Any `<a href="privacy/">` opens it. Works offline after the first visit.
 - **Sign in** (`#signin`) and **Create account** (`#signup`): "Continue with Google" (see "Google sign-in"), or email and password. Errors show under the password field;
   the texts are in `ACCOUNT_ERRORS`. Passwords need 8 characters (checked before anything is sent).
+  - The last line, on both: "By creating an account you agree to the Privacy policy" (Google can create an account on Sign in too).
   - Create account also asks first name, last name and the password again; these three and the email show their error under
     their own field (the email since v21).
     Everything is checked at once (`showProblems`). Afterwards "About you" opens; after Sign in, Account.
@@ -255,14 +261,20 @@ sign-in as with email: same `joinHousehold`, same questions, same sign-out.
 
 1. **Tap** → Google's page takes the place of the app (`signInWithOAuth`, always asks which account).
 2. **Back**: the app opens with `?code=…` or `?error=…` in its address. `takeGoogleReturn` (in `start`) removes that straight away and
-   shows the page where it started, with "Signing in…" on the button. It also puts Settings (or the List, or Send feedback) under that page again, so
-   "back" doesn't open Google. Then `finishGoogle` exchanges the code for a sign-in.
+   jumps back in the history to the page where it started, with "Signing in…" on the button (since v22.1). So Google's pages are ahead, and
+   the phone's back button never opens them. Then `finishGoogle` exchanges the code for a sign-in.
+   - Adding our own pages on top of Google's isn't enough: Chrome skips pages that were added without a tap.
+   - To know how far to jump: just before leaving, `leaveForGoogle` adds one page, which Google's then replaces, and saves how long the
+     history is (`length`) and in which window (`window`; the id is in sessionStorage `groceryTracker:window`).
+   - The answer waits in localStorage `groceryTracker:googleAnswer` (max 1 minute). **Not in sessionStorage**: when Chrome kept the page in
+     memory, it sometimes doesn't see what the other page saved there. `lookForAnswer` looks for 2 seconds.
+   - Another window, or a history of 50 pages: no jump. Then the pages under it are put there again (`useGoogleAnswer`), as before v22.1.
    - It runs after the start-up step that removes an unfinished sign-in (`SIGN_IN_KEY`), or that would remove the new one.
    - Already signed in → the code or error is ignored.
 - `flowType: 'pkce'` in `connect()`: a code only works on the phone that asked for it, because the library keeps a secret in localStorage
   (`groceryTracker:auth-…code-verifier`). `detectSessionInUrl` stays off: the app reads the address itself.
-- `groceryTracker:google` in localStorage: `{ page: 'signin' | 'signup', feedback, back, at }`, where it started, whether Send feedback waits,
-  where "back" goes from Sign in, and when. Removed as soon as Google's answer arrives (also Cancel or an error), and ignored after 10 minutes.
+- `groceryTracker:google` in localStorage: `{ page: 'signin' | 'signup', feedback, item, back, at, length, window }`, where it started, whether Send
+  feedback or an item waits, where "back" goes from Sign in, when, and the two for the jump. Removed as soon as Google's answer arrives (also Cancel or an error), and ignored after 10 minutes.
   Not in sessionStorage (v20): Chrome can open the answer in another window than the one that asked, which can't see that, so Google
   sign-in from Send feedback ended on Account.
 - **Which page opens**: an account without a household is new → About you. Any other → Account. After "Which list do you want to
@@ -535,7 +547,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v22 → `'v22'` and `'grocery-v22'`). The side menu shows the version at the bottom.
+   (v22.1 → `'v22.1'` and `'grocery-v22.1'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.
