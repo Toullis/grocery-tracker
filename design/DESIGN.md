@@ -4,6 +4,8 @@ The agreed look for the whole app. The files in `design/mockups/` are the approv
 (open them in a text editor: every colour, size and icon is written inline). They use a mockup
 format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The app stays plain HTML/CSS/JS.
 
+The Receipts section (designed December 2026, not built yet) has its own file: `RECEIPTS.md`.
+
 | Screen | Mockup file |
 |---|---|
 | List tab | `M-List.dc.html` |

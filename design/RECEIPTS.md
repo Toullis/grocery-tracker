@@ -1,0 +1,126 @@
+# Receipts — the agreed design
+
+Agreed with Panos on 27 December 2026. **Designed, not built.** In the app, Receipts is still the "Coming soon" page.
+His goal: as simple, clean and tidy as possible; adding a receipt must take no effort.
+
+The screens are in `mockups/` (`R-….dc.html`). The receipts in them are made up. `DESIGN.md` still counts for everything else
+(colours, sheets, questions, buttons): use the app's existing parts, such as `ask`, `openPicker`, `showToast` and the item sheet's look.
+
+| No. | Screen | Mockup |
+|---|---|---|
+| R1 | No receipts yet | `R-Empty` |
+| R2 | Camera | `R-Camera` |
+| R3 | Camera, next part of a long receipt | `R-CameraLong` |
+| R4 | Your photos | `R-Photos` |
+| R5 | Reading, with a progress bar | `R-Reading` |
+| R6 | List of receipts | `R-List` |
+| R7 | One receipt | `R-Receipt` |
+| R8 | Edit product | `R-Item` |
+| R9 | Edit receipt | `R-Edit` |
+| R10 | Incomplete receipt | `R-Missing` |
+| R11 | "Is this right?" for an unclear name | `R-Check` |
+| R12 | Waiting for internet, couldn't read | `R-States` |
+| R13 | The receipt may already exist | `R-Twice` |
+| R14 | Signed out | `R-SignedOut` |
+| R15 | Edit product, a box is empty | `R-ItemError` |
+| R16 | Edit receipt, wrong date or amount | `R-EditError` |
+| R17 | Receipt with unclear names | `R-Unclear` |
+| R18 | × in the camera with photos taken | `R-Discard` |
+| R19 | Delete receipt | `R-Delete` |
+| R20 | Only the unclear names | `R-OnlyUnclear` |
+| R21 | Incomplete, the other reasons (three cards on one mockup) | `R-Reasons` |
+
+## The rule behind everything
+
+**The printed receipt is the truth.** The app adds up what it read and compares that with the total (and the number of items) printed on
+the receipt. Month totals always count the printed total, also for an incomplete receipt.
+
+## Adding a receipt
+
+1. "Add receipt" opens the camera inside the app straight away (R2). "Gallery" is at the bottom left.
+2. Every photo is added by itself, without a confirmation. It shows at the bottom left with the number of photos, and "Done" appears (R3).
+   For a long receipt the last lines of the photo before stay in view at the top: "Start with these lines again".
+3. **Done starts the reading straight away** (R5). It doesn't open R4: that would add a tap to every receipt.
+4. R4 (add or remove photos, then "Read receipt") opens only from the small photo in the camera, from the gallery, and from
+   "Add receipt photos" on an incomplete receipt, with the photos that are already there.
+5. × in the camera: without photos it closes. With photos taken it asks first (R18).
+6. While reading, the person can go on using the app. The bar is honest where it can be: uploading is real, reading is an estimate,
+   because the AI doesn't report how far it is.
+7. The receipt is saved by itself. Nothing to confirm, also when it's incomplete.
+
+Text in the camera, the same on every photo: "Make sure you capture all items of the receipt and its totals."
+
+## Statuses
+
+A **saved** receipt has one of two statuses. In the list: "Sklavenitis • Complete". On the receipt: "Status: Complete".
+A long store name is cut with "…", never the status.
+
+| Status | Reason (only on the receipt, under Status) | When | What helps |
+|---|---|---|---|
+| Complete (`#4E6B26`) | – | The amounts match | – |
+| Incomplete (`--danger`) | Items are missing | Fewer items read than printed | Add receipt photos (R10) |
+| Incomplete | Too many items | More items read than printed, for example a line that is on two photos | Delete the double one |
+| Incomplete | Amounts don’t match | Same number of items, or no number is printed | Correct the item, or new photos |
+| Incomplete | Total is missing | The total is not in the photos | A photo of the end of the receipt |
+
+- Under the reason stands the full explanation with both amounts, then "Add receipt photos" (not for "Too many items").
+- There is no "Keep it like this". The person can leave it; it stays Incomplete until the amounts match, by new photos or by editing.
+- While the total is missing, the amount shown and counted is what was read.
+
+**Unclear names are not a status.** The amounts are right, so the receipt stays Complete. The number of items gets "(2 unclear)" in
+`#7A4B00`, in the list and on the receipt.
+
+A receipt that is **not saved yet** has no status. It's a card at the top of the list: "Reading your receipt" with %, "Waiting for
+internet" (the photos wait on the phone), or "Couldn’t read this receipt" (Delete, Take new photos).
+
+## One receipt (R7)
+
+- Card: date as "Thu, 17 December 2026, 17:40", the total, Items, Discount, Status, and the photos on the right.
+- Products by category, in the household's category order. Each line: name, "Q: 2 • P: €3.95 • D: €1.00", and what was paid.
+  Always two decimals. D only when there is a discount. Weighed items: "Q: 1.120 kg".
+- "Edit" at the top right looks like the one on the Household page and opens R9. A tap on a line opens R8.
+
+**Show all / Show unclear (2)**: only on a receipt that has unclear names (R17, R20). They look like the chips of the List tab.
+"Show unclear" keeps only those lines and hides the category amounts. When the last one is answered, the buttons are gone and
+all lines show.
+
+## Unclear names (R11)
+
+- Opens with a tap on an unclear line, never by itself. It shows what is printed and what the app thinks it is, with "Yes, it’s right", "Change" (opens R8) and "Later".
+- After an answer the next one follows ("1 of 2"). × and Later close the window; the line keeps its yellow "Unclear" label, and a tap on it asks again.
+- The biggest text is the name (22px/800), then quantity and price (16px/600), then the category (13px).
+
+## Editing
+
+- **Edit product** (R8): "On the receipt" shows the printed Greek text; names are in English. Quantity, Price and Discount are typed, Paid is
+  calculated and can't be typed. None may be empty (no discount = €0.00), or Save is faded and the box is red (R15).
+- The app remembers a corrected name and category for the next receipts. No text on the screen about it (Panos had it removed).
+- **Edit receipt** (R9): Store, Date, Time, Printed total, Printed items. Errors under the box (R16): not a date, in the future, not an amount.
+- After every change the status is worked out again.
+- **Delete receipt** asks first (R19): "Its items and photos will be deleted for all members of the household."
+
+## The same receipt twice (R13)
+
+Same store, date, time and total. "Open receipt" and "Close" don't add the new one; "Proceed anyway" does. The text says who added the first one, and when.
+
+## Household
+
+Receipts belong to the household: everyone sees the same ones. Signed out there is only R14.
+
+## What real receipts taught us (for the reading)
+
+- Up to about 150 lines and 200 items, so several photos that overlap. The same line on two photos must count once.
+- "Items" is the number of units the store prints (a weighed item counts as 1), not the number of lines.
+- Discounts are a separate line under the product, or an offer such as "from 3.95 to 2.95".
+- Product names are Greek abbreviations. The same product must always get the same English name. Ask when unsure, never guess silently.
+- Some stores print the barcode: the most reliable way to recognise a product again.
+- The top or the end can be missing from the photos. Not every store prints the number of items.
+- Online orders look different from paper receipts.
+
+## Still to decide or do, before building
+
+- Which AI reads the receipts: compare price and quality with real receipts. The key only as an Edge Function secret.
+- Tables for receipts and their lines, with RLS per household, money as `numeric(10,2)`, and who added it. The bucket `receipts` exists.
+- The camera inside the app: test on Panos's Android phone and on an iPhone. If it isn't allowed or doesn't work, use the phone's own camera.
+- The privacy policy must say that receipt photos go to an AI provider. Panos approves the text first.
+- The design for Analytics comes after this.

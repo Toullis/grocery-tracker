@@ -53,6 +53,13 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
 - The CSS of `#intro` (`intro-grow`, `intro-jump`), and one line in `returnToItem`.
 - On Panos's phone the basket on Android's screen is 31% of ours, and the animation starts at 44%. He saw the difference and chose to keep it.
 
+## Designed, not built: Receipts
+
+No code yet: in the app, Receipts is still "Coming soon". `design/RECEIPTS.md` has everything agreed with Panos (screens R1 to R21, statuses,
+texts, rules and what is still to decide), and the screens are in `design/mockups/R-….dc.html`. He confirmed it on 27 December 2026
+(the reason "Too many items" was added right after).
+The database, the AI key and the privacy policy need his laptop or his approval, so they come later.
+
 ## Not changed
 
 - The stored data: no change to `groceryTracker:v1`, the sync or anything in Supabase.
@@ -67,6 +74,7 @@ every version on his Android phone (Brave), on the `dev` address and with the re
 
 ## Still open
 
+- Receipts: see "Still to decide or do" in `design/RECEIPTS.md`.
 - From the v22 checklist, waiting for the laptop: the three web pages in a browser, feedback without name and household after deleting
   an account, and the × buttons and the privacy policy on an iPhone.
 - Google brand verification, and retiring Netlify (Panos does both).

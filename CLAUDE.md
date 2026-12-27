@@ -9,7 +9,7 @@ keep things simple and explain changes in plain English.
 
 Side menu sections, built one at a time (finish one before starting the next):
 1. **Grocery list** — replaces the paper shopping list. ▶ Building now.
-2. **Receipts** — upload a receipt photo; AI reads it into data. Not designed yet.
+2. **Receipts** — upload a receipt photo; AI reads it into data. Designed, not built: `design/RECEIPTS.md`.
 3. **Analytics** — spending insights from receipts. Not designed yet.
 4. **Settings** — "Reorder categories", "Account and sharing" (sign-in, account, household) and the version.
 
@@ -59,7 +59,7 @@ Supabase and on the household's other phones. The screens always read from the l
   only change it when Panos asks. A change needs a new date in it and a new app version, or phones keep the old text.
   Everything in `pages.css` starts with `.web` or `.text`, so it can't change the app, which loads it too.
 - `fonts/` — Plus Jakarta Sans (latin, woff2) and its licence.
-- `design/` — the agreed design: `DESIGN.md` and `mockups/`. Reference only, not part of the app.
+- `design/` — the agreed design: `DESIGN.md`, `RECEIPTS.md` (Receipts, not built yet) and `mockups/`. Reference only, not part of the app.
 - `supabase/` — SQL and Edge Function code, kept for the record (run in the Supabase dashboard).
   Panos runs the SQL and deploys the functions; Claude Code doesn't.
   `supabase/emails/`: the texts of the emails with a code. Panos pastes them into the Supabase dashboard by hand.
