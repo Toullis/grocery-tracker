@@ -41,7 +41,7 @@ Supabase and on the household's other phones. The screens always read from the l
 - **Workflow:** Panos asks Claude Code → Claude Code edits and commits locally on the `dev` branch →
   Panos tests on `localhost:8000` → Panos pushes `dev` with GitHub Desktop → Cloudflare updates the `dev` address → when a
   step is finished, Panos merges `dev` into `main` (the real app). Never commit to `main` directly.
-  - v22.1 to v23.1 were made from the Claude chat while Panos was travelling (December 2026): see `CHANGES-FROM-CHAT.md`.
+  - v22.1 to v23.2 were made from the Claude chat while Panos was travelling (December 2026): see `CHANGES-FROM-CHAT.md`.
 
 ## Files
 
@@ -176,8 +176,8 @@ New households start with the starter set of items (all at count 0).
 - **Side menu**: Grocery list, Receipts, Analytics, Settings, Send feedback, and the version at the bottom. The sync status
   is under the app's name. Between two lines: signed in, the person's first name (→ Profile; hidden until a first name is
   known); signed out, "Sign in".
-- **Start animation** (`#intro`, since v23): milk, bread and apple fall into the basket, 1.3 seconds. It only covers the app, which starts up
-  behind it. A tap skips it, and it's removed after 4 seconds whatever happens.
+- **Start animation** (`#intro`, since v23): the food jumps out of the basket and falls back in, 1.3 seconds. It only covers the app, which starts up
+  behind it. It starts with a small, full basket (since v23.2), because Android first shows its own screen with that picture in an installed app. A tap skips it, and it's removed after 4 seconds whatever happens.
   - Only when the app really starts: `groceryTracker:started` in sessionStorage is empty then. So not after a refresh or an update, and not
     when Google's answer opens the app. Phones with "reduce motion" don't show it.
   - Its colours in the phone's bars: dark while it plays (`theme-color`), and in `manifest.json` for the moment before the page is there.
@@ -189,7 +189,7 @@ New households start with the starter set of items (all at count 0).
   leaving the app: see `rememberPage`.
 - **"Sign in to add photos" leads back to the item** (`itemWaits`, `returnToItem`, since v22.1): "back" opens the item again with the typed
   text, and so does signing in, instead of Account. A new account gets About you first. If the account has its own list, the item with
-  the same name opens, or the List if there is none. The typed text waits in `typed` for when the app is loaded again meanwhile
+  the same name opens, or the List if there is none, with a message that says so (since v23.2). The typed text waits in `typed` for when the app is loaded again meanwhile
   (since v22.3). Forgotten as soon as another page is shown.
 - **Privacy policy** (`openPrivacy`, since v22): from Settings, and from the last line of Sign in and Create account. It opens over the page
   (`#privacy`, a dialog), so nothing typed is lost. Any `<a href="privacy/">` opens it. Works offline after the first visit.
@@ -562,7 +562,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v23.1 → `'v23.1'` and `'grocery-v23.1'`). The side menu shows the version at the bottom.
+   (v23.2 → `'v23.2'` and `'grocery-v23.2'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.

@@ -25,6 +25,7 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
 | v22.3 | A second try at sign-in (after going back from Google's page) also leads back to the item or Send feedback, with the typed text. Signing out opens Grocery list. | Panos's test of v22.2: the phone had loaded the app again, so what was in memory was gone |
 | v23 | New app icon and logo (basket with bread, milk and apple). Start animation of 1.3 seconds. | The old icon was from the first version, in other colours |
 | v23.1 | The icon on Android's home screen isn't cut off any more. | Panos's test of v23: his phone (Brave) shows only the middle two thirds |
+| v23.2 | The start animation begins with the small, full basket that Android shows first: the food jumps up and falls back in. After signing in from an item that the account doesn't have, a message says so. | Panos's test of v23: the full basket suddenly became empty, and Grocery list opened without a reason |
 
 ### v22.1: back after Google
 - `leaveForGoogle`, `takeGoogleReturn`, `stepsBackToStart`, `useGoogleAnswer`, `lookForAnswer`, `thisWindow`.
@@ -47,6 +48,9 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
 
 ### v23.1: icons for the home screen
 - `icons/maskable-192.png` and `maskable-512.png`, used in `manifest.json`. They aren't in `sw.js`: phones only need them when installing.
+
+### v23.2: animation and message
+- The CSS of `#intro` (`intro-grow`, `intro-jump`), and one line in `returnToItem`.
 
 ## Not changed
 
