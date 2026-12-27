@@ -176,10 +176,11 @@ New households start with the starter set of items (all at count 0).
   signed in: the email → Account); Privacy policy; Version.
 - **Where "back" goes from Sign in and Account** (`setSignInParent`, since v22): to the Grocery list if Sign in was opened from the side
   menu or from "Sign in to add photos", otherwise to Settings. It's back to Settings as soon as another page is shown. It survives
-  leaving the app: the code page and Google sign-in save it as `back`.
+  leaving the app: see `rememberPage`.
 - **"Sign in to add photos" leads back to the item** (`itemWaits`, `returnToItem`, since v22.1): "back" opens the item again with the typed
   text, and so does signing in, instead of Account. A new account gets About you first. If the account has its own list, the item with
-  the same name opens, or the List if there is none. Forgotten as soon as another page is shown.
+  the same name opens, or the List if there is none. The typed text waits in `typed` for when the app is loaded again meanwhile
+  (since v22.3). Forgotten as soon as another page is shown.
 - **Privacy policy** (`openPrivacy`, since v22): from Settings, and from the last line of Sign in and Create account. It opens over the page
   (`#privacy`, a dialog), so nothing typed is lost. Any `<a href="privacy/">` opens it. Works offline after the first visit.
 - **Sign in** (`#signin`) and **Create account** (`#signup`): "Continue with Google" (see "Google sign-in"), or email and password. Errors show under the password field;
@@ -247,7 +248,7 @@ what is being typed. Saving the item sheet only stores the fields that were edit
 - Never merge two different lists: the same item would appear twice.
 
 **Sign out** (`signOut`): first one last sync; without a connection it stops with "Connect to the internet to sign out safely".
-Then the local list, photos and profile are removed and a new starter list is made. It signs out this phone only.
+Then the local list, photos and profile are removed, a new starter list is made, and the List tab opens (since v22.3). It signs out this phone only.
 If Supabase ends the sign-in by itself (e.g. the password changed), the list and the unsent changes stay on the phone.
 
 **Known and accepted:** if two phones add the same name while offline, both items appear; delete one.
@@ -307,7 +308,7 @@ A 6-digit code by email: after Create account, at Sign in when the email isn't c
 
 **Code page** (`#code`, one page for all three; texts in `CODE_TEXTS`)
 - `emailCode` says what it's about, in memory, with the typed password and names. In localStorage `groceryTracker:code` only
-  `{ type, from, email, sentAt, back }` (`back`: see "Where back goes"; missing = Settings): **never a password or a name**. People leave the app to read the email and the phone may close it, so
+  `{ type, from, email, sentAt, back, item }` (`back`: see "Where back goes"; missing = Settings): **never a password or a person's name**. People leave the app to read the email and the phone may close it, so
   within 1 hour the app opens on this page again (`openSavedCode`); an invite link or Google's answer goes first. Removed after
   success, any sign-in, the back arrow, or 1 hour.
 - Only digits count, and the 6th one checks the code by itself (`typeCode` → `checkCode`). Paste shows only while the field is empty and
@@ -322,8 +323,11 @@ syncs. Leaving the page throws it away. After saving, every phone is signed out 
 filled in.
 
 **History**: when the code page is done, it first steps back once (`leaveCodePage`) and the next page takes the place of the one below, so
-the phone's back button never shows it again. `rememberOpened` keeps `openedFromParent` in `history.state`, for when the phone
-closes the page in between.
+the phone's back button never shows it again. 
+**When the app is loaded again on a signed-out page** (`rememberPage`, `takeRememberedPage`, since v22.3): the phone does that when they come
+back from Google's page without signing in, after reading the email, or on a refresh. Memory is gone then, so every signed-out page keeps in
+its own `history.state`: `opened` (`openedFromParent`), `item` (`itemWaits`), `feedback` and `back`. Anything new that leads to Sign in
+must be kept there too.
 
 On these pages and Sign in, messages sit lower (class `low`): there are no tabs.
 
@@ -547,7 +551,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v22.2 → `'v22.2'` and `'grocery-v22.2'`). The side menu shows the version at the bottom.
+   (v22.3 → `'v22.3'` and `'grocery-v22.3'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.

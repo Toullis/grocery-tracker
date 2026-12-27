@@ -1656,7 +1656,7 @@
   <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v22.2';
+    const APP_VERSION = 'v22.3';
 
     const $ = id => document.getElementById(id);
 
@@ -2261,7 +2261,7 @@
     /* ---------- Edit sheet ---------- */
 
     let editingId = null;
-    let itemWaits = null; // { id, name } of the item that was left for "Sign in to add photos"
+    let itemWaits = null; // { id, name, typed } of the item that was left for "Sign in to add photos"
     let draft = null; // { category_id, qty, before }: nothing is stored until Save
 
     const editStepper = makeStepper(qty => { draft.qty = qty; showDraft(); });
@@ -2309,13 +2309,24 @@
 
     // After "Sign in to add photos", with or without signing in: the item opens again, as Send feedback does
     function returnToItem() {
-      const { id, name } = itemWaits;
+      const { id, name, typed } = itemWaits;
       itemWaits = null;
       // By name too: an account that already had a list brings its own items
       const item = liveItems().find(item => item.id === id) || findDuplicate(name);
       if (!item) return;
-      if (item.id === editingId) reopenSheet();
-      else openSheet(item.id);
+      if (item.id === editingId) return reopenSheet();
+      openSheet(item.id); // the app was loaded again meanwhile, or this is the account's item
+      typeAgain(typed);
+    }
+
+    // What was typed before the sheet closed, still not stored
+    function typeAgain({ name, note, category_id = draft.category_id, qty = draft.qty }) {
+      if (name !== undefined) $('edit-name').value = name;
+      if (note !== undefined) $('edit-note').value = note || '';
+      Object.assign(draft, { category_id, qty });
+      checkName();
+      showClearNote();
+      showDraft();
     }
 
     // Back from the category picker, the delete question or Sign in, with everything typed still there
@@ -2833,6 +2844,7 @@
       $('toast').classList.toggle('on-account', page === 'account');
       $('toast').classList.toggle('low', SIGNED_OUT_PAGES.includes(page));
       $('join-note').hidden = !waitingCode();
+      if (SIGNED_OUT_PAGES.includes(page)) rememberPage();
       if (page === 'household') refreshHousehold();
       else showJoinError();
       fillProfilePage(page);
@@ -3593,7 +3605,7 @@
 
     $('photo-signin').onclick = () => {
       $('sheet').close();
-      itemWaits = { id: editingId, name: itemById(editingId).name };
+      itemWaits = { id: editingId, name: itemById(editingId).name, typed: editedParts() };
       setSignInParent('list');
       openedFromParent.add('signin');
       location.hash = 'signin';
@@ -3919,7 +3931,7 @@
     function saveCode() {
       const { type, from, email, sentAt } = emailCode;
       try {
-        localStorage.setItem(CODE_KEY, JSON.stringify({ type, from, email, sentAt, back: PARENTS.signin }));
+        localStorage.setItem(CODE_KEY, JSON.stringify({ type, from, email, sentAt, back: PARENTS.signin, item: itemWaits }));
       } catch (err) { console.warn(err); }
     }
 
@@ -3931,13 +3943,26 @@
       fillCodePage();
       openedFromParent.add('code');
       location.hash = 'code';
-      rememberOpened();
+      rememberPage();
       ignoreDoubleTap();
     }
 
-    // The phone may close the page while the email is read. When it comes back, the history is still there,
-    // so keep with it what openedFromParent knows.
-    const rememberOpened = () => history.replaceState({ opened: [...openedFromParent] }, '');
+    // The phone may load the app again while they read the email, or when they come back from Google's page without
+    // signing in. The history is still there then, so what led to this page is kept with it.
+    function rememberPage(more = {}) {
+      history.replaceState({
+        ...history.state, opened: [...openedFromParent], item: itemWaits, feedback: !!feedbackWaits, back: PARENTS.signin, ...more
+      }, '');
+    }
+
+    function takeRememberedPage() {
+      const kept = history.state;
+      kept?.opened?.forEach(page => openedFromParent.add(page));
+      if (!kept || !SIGNED_OUT_PAGES.includes(currentPage())) return;
+      if (kept.back === 'list') setSignInParent('list');
+      if (kept.item) itemWaits = kept.item;
+      if (kept.feedback) feedbackWaits = 'below';
+    }
 
     // When the app opens: was it closed while waiting for a code?
     function openSavedCode() {
@@ -3949,6 +3974,7 @@
       if (signedIn() || !(Date.now() - saved.sentAt < CODE_KEEP_MS) || !CODE_TEXTS[saved.from]) return localStorage.removeItem(CODE_KEY);
       emailCode = saved;
       if (saved.back === 'list') setSignInParent('list');
+      if (saved.item) itemWaits = saved.item;
       fillCodePage();
       if (currentPage() === 'code') return; // the same page again, with its history
       // The same pages under it as before
@@ -3959,7 +3985,7 @@
         history.pushState(null, '', `#${page}`);
         openedFromParent.add(page);
       }
-      rememberOpened();
+      rememberPage();
     }
 
     function fillCodePage() {
@@ -4174,7 +4200,7 @@
         // It takes the place of Forgot password, so from here "back" goes to Sign in
         if (openedFromParent.delete('forgot')) openedFromParent.add('newpassword');
         goTo('newpassword');
-        rememberOpened();
+        rememberPage();
         ignoreDoubleTap();
       });
     }
@@ -4274,7 +4300,7 @@
     }
 
     function leaveForGoogle(page, url) {
-      history.replaceState({ opened: [...openedFromParent], google: true }, ''); // see rememberOpened and lookForAnswer
+      rememberPage({ google: true }); // see lookForAnswer
       history.pushState(null, '', location.href); // one extra page, which Google's then replaces. It also removes any pages ahead.
       try {
         localStorage.setItem(GOOGLE_KEY, JSON.stringify({
@@ -4782,8 +4808,11 @@
       if (unsent()) return showToast("Your last changes aren't sent yet. Please try again.");
 
       clearPhone();
-      if (openedFromParent.delete('account')) openedFromParent.add('signin');
-      goTo('signin');
+      ui.tab = 'list';
+      saveUi();
+      // Account was opened from the List? Then that's the page below. Otherwise the List takes this page's place.
+      if (openedFromParent.delete('account') && PARENTS.account === 'list' && currentPage() === 'account') history.back();
+      else goTo('list');
     }
 
     // Nothing of the account stays on this phone. It continues with a new starter list.
@@ -5698,7 +5727,7 @@
         data = null;
         showProblem("Your saved list couldn't be opened. Nothing has been deleted.");
       }
-      history.state?.opened?.forEach(page => openedFromParent.add(page)); // see rememberOpened
+      takeRememberedPage();
       const fromGoogle = takeGoogleReturn();
       if (!takeInviteLink() && !fromGoogle) openSavedCode();
       showPage();
