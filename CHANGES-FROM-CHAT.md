@@ -14,7 +14,8 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
    - Is `CLAUDE.md` right and complete?
 4. **Only report.** Give Panos a short list: must fix, nice to have, fine. Change nothing before he answers.
 5. The live app (`main`) is still on v21. Panos merges `dev` into `main` after this review, not before.
-6. After the review, Claude Code is responsible for development again. This file then stays as a record; nothing is added to it.
+6. **Delete the folder `ai-test/` before `dev` goes to `main`** (see "AI test page").
+7. After the review, Claude Code is responsible for development again. This file then stays as a record; nothing is added to it.
 
 ## The changes
 
@@ -59,6 +60,13 @@ No code yet: in the app, Receipts is still "Coming soon". `design/RECEIPTS.md` h
 texts, rules and what is still to decide), and the screens are in `design/mockups/R-….dc.html`. He confirmed it on 27 December 2026
 (the reason "Too many items" was added right after).
 The database, the AI key and the privacy policy need his laptop or his approval, so they come later.
+
+## AI test page (temporary)
+
+`ai-test/index.html`, only on the `dev` address. Panos uses it on his phone to compare AI models on real receipts: price, speed, and whether the
+lines add up to the printed total. It has nothing to do with the app, and the app doesn't link to it. The key comes from his own OpenRouter
+account and stays in the browser tab; the photos come from his phone. The instructions for the AI (`PROMPT`) and the form of the answer
+(`SCHEMA`) are the first version of what the Edge Function will use.
 
 ## Not changed
 
