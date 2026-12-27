@@ -68,6 +68,15 @@ lines add up to the printed total. It has nothing to do with the app, and the ap
 account and stays in the browser tab; the photos come from his phone. The instructions for the AI (`PROMPT`) and the form of the answer
 (`SCHEMA`) are the first version of what the Edge Function will use.
 
+**Round 1** (27 December 2026, 12 models, 3 receipts; one of them had 149 lines on 12 photos):
+- On the long receipt, Mistral 5 Flash and Gemini 3.8 Flash read every line and matched the printed total and number of items. Mistral is the
+  cheapest (about 1 US cent for that receipt, against 5 for Gemini, whose price doubles on 1 January 2027). Gemini's product names are better, but it
+  never says that it is unsure; Mistral does.
+- Dropped: Claude Haiku 5.5, GPT-6 Luna and Gemini 3.1 Flash-Lite (wrong totals on the long receipt), Gemini 3.5 Flash-Lite (made up a total that
+  wasn't in the photos), Mistral Large 4 (more than 3 minutes for a short receipt).
+- The other two receipts had no total in the photos, and the phone lost the connection near the end, so the most expensive models didn't read the long receipt.
+- Round 2: Mistral 5 Flash, Gemini 3.8 Flash and GPT-6.1 Terra.
+
 ## Not changed
 
 - The stored data: no change to `groceryTracker:v1`, the sync or anything in Supabase.

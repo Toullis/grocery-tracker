@@ -116,6 +116,10 @@ Receipts belong to the household: everyone sees the same ones. Signed out there 
 - Some stores print the barcode: the most reliable way to recognise a product again.
 - The top or the end can be missing from the photos. Not every store prints the number of items.
 - Online orders look different from paper receipts.
+- Each weighing of a product stays its own line, also with the same price: the store counts each one as an item.
+- An AI can make up a total that isn't in the photos. So always compare it with the lines.
+- A long receipt takes 1 to 2 minutes to read, and phones drop the connection when the screen goes dark. So the reading must go on
+  on the server, and the phone fetches the result later. Check the time limit of Supabase's Edge Functions first.
 
 ## Still to decide or do, before building
 
