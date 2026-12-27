@@ -41,7 +41,7 @@ Supabase and on the household's other phones. The screens always read from the l
 - **Workflow:** Panos asks Claude Code → Claude Code edits and commits locally on the `dev` branch →
   Panos tests on `localhost:8000` → Panos pushes `dev` with GitHub Desktop → Cloudflare updates the `dev` address → when a
   step is finished, Panos merges `dev` into `main` (the real app). Never commit to `main` directly.
-  - v22.1 to v23 were made from the Claude chat while Panos was travelling (December 2026): see `CHANGES-FROM-CHAT.md`.
+  - v22.1 to v23.1 were made from the Claude chat while Panos was travelling (December 2026): see `CHANGES-FROM-CHAT.md`.
 
 ## Files
 
@@ -51,7 +51,8 @@ Supabase and on the household's other phones. The screens always read from the l
   opens offline. To update it: replace the file, change the number here, and release a new version.
 - `sw.js` — service worker (offline cache). Has a `CACHE` version string. See "App updates".
 - `manifest.json` — PWA install settings.
-- `icons/` — app icons, made from `design/icon.svg` (since v23), and `google-g.svg`: Google's own file, unchanged. Its G sits in a grey circle; the page shows only the G.
+- `icons/` — app icons, made from `design/icon.svg` (since v23). `maskable-…` (since v23.1) are for Android's home screen: the same drawing at 72%,
+  because phones can show only the middle two thirds. Also `google-g.svg`: Google's own file, unchanged. Its G sits in a grey circle; the page shows only the G.
   `email-logo.png` is used only by the emails, so it isn't in `sw.js`.
 - `privacy/`, `delete-account/`, `about/` (one `index.html` each) and their look, `pages.css` — web pages next to the app (since v22),
   also on the website. **The policy's text is only in `privacy/index.html`**; the app shows it from there. It is approved legal text:
@@ -561,7 +562,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v23 → `'v23'` and `'grocery-v23'`). The side menu shows the version at the bottom.
+   (v23.1 → `'v23.1'` and `'grocery-v23.1'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.

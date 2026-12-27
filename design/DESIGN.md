@@ -318,7 +318,7 @@ which makes the space after it look missing.
 
 ## Icon, logo and start animation (v23)
 
-- **Icon:** the saffron basket with bread, milk and an apple on `--ink`. Everything important is inside the circle that Android always shows.
+- **Icon:** the saffron basket with bread, milk and an apple on `--ink`. For Android's home screen the drawing is 72% of that size (v23.1), because phones can show only the middle two thirds.
   The food has its own colours: bread `#E9BE84`, milk white with `#5B9BD0`, apple `#D9481C`.
 - **Logo:** the same drawing in a tile with a dark background: 46px in the side menu, 56px on the sign-in pages, 72px on the about page,
   48px in the emails. Older mockups still show the saffron tile with the outlined basket.

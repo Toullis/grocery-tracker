@@ -13,7 +13,8 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
    - Is any code more complicated than it needs to be, or different from how the rest is written?
    - Is `CLAUDE.md` right and complete?
 4. **Only report.** Give Panos a short list: must fix, nice to have, fine. Change nothing before he answers.
-5. After the review, Claude Code is responsible for development again. This file then stays as a record; nothing is added to it.
+5. The live app (`main`) is still on v21. Panos merges `dev` into `main` after this review, not before.
+6. After the review, Claude Code is responsible for development again. This file then stays as a record; nothing is added to it.
 
 ## The changes
 
@@ -23,6 +24,7 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
 | v22.2 | After signing in from an item, the account's own item with the same name opens. | An account with its own list has other item ids |
 | v22.3 | A second try at sign-in (after going back from Google's page) also leads back to the item or Send feedback, with the typed text. Signing out opens Grocery list. | Panos's test of v22.2: the phone had loaded the app again, so what was in memory was gone |
 | v23 | New app icon and logo (basket with bread, milk and apple). Start animation of 1.3 seconds. | The old icon was from the first version, in other colours |
+| v23.1 | The icon on Android's home screen isn't cut off any more. | Panos's test of v23: his phone (Brave) shows only the middle two thirds |
 
 ### v22.1: back after Google
 - `leaveForGoogle`, `takeGoogleReturn`, `stepsBackToStart`, `useGoogleAnswer`, `lookForAnswer`, `thisWindow`.
@@ -42,6 +44,9 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
 - `icons/icon-192.png`, `icon-512.png` and `email-logo.png` are new, with the same names. They are made from `design/icon.svg`.
 - `manifest.json`: both colours are dark now, because Android shows them just before the animation.
 - `reloadForUpdate` waits for the animation.
+
+### v23.1: icons for the home screen
+- `icons/maskable-192.png` and `maskable-512.png`, used in `manifest.json`. They aren't in `sw.js`: phones only need them when installing.
 
 ## Not changed
 
