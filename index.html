@@ -1656,7 +1656,7 @@
   <script src="vendor/supabase.js" defer></script>
   <script>
     // Change this on every release, together with CACHE in sw.js
-    const APP_VERSION = 'v22.1';
+    const APP_VERSION = 'v22.2';
 
     const $ = id => document.getElementById(id);
 
@@ -2261,7 +2261,7 @@
     /* ---------- Edit sheet ---------- */
 
     let editingId = null;
-    let itemWaits = null; // the id of the item that was left for "Sign in to add photos"
+    let itemWaits = null; // { id, name } of the item that was left for "Sign in to add photos"
     let draft = null; // { category_id, qty, before }: nothing is stored until Save
 
     const editStepper = makeStepper(qty => { draft.qty = qty; showDraft(); });
@@ -2309,11 +2309,13 @@
 
     // After "Sign in to add photos", with or without signing in: the item opens again, as Send feedback does
     function returnToItem() {
-      const id = itemWaits;
+      const { id, name } = itemWaits;
       itemWaits = null;
-      if (!liveItems().some(item => item.id === id)) return; // the account has another list
-      if (id === editingId) reopenSheet();
-      else openSheet(id); // the page was loaded again meanwhile, by Google's sign-in
+      // By name too: an account that already had a list brings its own items
+      const item = liveItems().find(item => item.id === id) || findDuplicate(name);
+      if (!item) return;
+      if (item.id === editingId) reopenSheet();
+      else openSheet(item.id);
     }
 
     // Back from the category picker, the delete question or Sign in, with everything typed still there
@@ -3591,7 +3593,7 @@
 
     $('photo-signin').onclick = () => {
       $('sheet').close();
-      itemWaits = editingId;
+      itemWaits = { id: editingId, name: itemById(editingId).name };
       setSignInParent('list');
       openedFromParent.add('signin');
       location.hash = 'signin';

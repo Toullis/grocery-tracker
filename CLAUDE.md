@@ -178,8 +178,8 @@ New households start with the starter set of items (all at count 0).
   menu or from "Sign in to add photos", otherwise to Settings. It's back to Settings as soon as another page is shown. It survives
   leaving the app: the code page and Google sign-in save it as `back`.
 - **"Sign in to add photos" leads back to the item** (`itemWaits`, `returnToItem`, since v22.1): "back" opens the item again with the typed
-  text, and so does signing in, instead of Account. A new account gets About you first. If the account has another list without
-  this item, the List opens. Forgotten as soon as another page is shown.
+  text, and so does signing in, instead of Account. A new account gets About you first. If the account has its own list, the item with
+  the same name opens, or the List if there is none. Forgotten as soon as another page is shown.
 - **Privacy policy** (`openPrivacy`, since v22): from Settings, and from the last line of Sign in and Create account. It opens over the page
   (`#privacy`, a dialog), so nothing typed is lost. Any `<a href="privacy/">` opens it. Works offline after the first visit.
 - **Sign in** (`#signin`) and **Create account** (`#signup`): "Continue with Google" (see "Google sign-in"), or email and password. Errors show under the password field;
@@ -547,7 +547,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v22.1 → `'v22.1'` and `'grocery-v22.1'`). The side menu shows the version at the bottom.
+   (v22.2 → `'v22.2'` and `'grocery-v22.2'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.
