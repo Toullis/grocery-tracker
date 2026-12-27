@@ -72,10 +72,12 @@ account and stays in the browser tab; the photos come from his phone. The instru
 - On the long receipt, Mistral 5 Flash and Gemini 3.8 Flash read every line and matched the printed total and number of items. Mistral is the
   cheapest (about 1 US cent for that receipt, against 5 for Gemini, whose price doubles on 1 January 2027). Gemini's product names are better, but it
   never says that it is unsure; Mistral does.
-- Dropped: Claude Haiku 5.5, GPT-6 Luna and Gemini 3.1 Flash-Lite (wrong totals on the long receipt), Gemini 3.5 Flash-Lite (made up a total that
-  wasn't in the photos), Mistral Large 4 (more than 3 minutes for a short receipt).
+- Mistakes: Claude Haiku 5.5, GPT-6 Luna and Gemini 3.1 Flash-Lite had wrong totals on the long receipt, Gemini 3.5 Flash-Lite made up a total that
+  wasn't in the photos, and Mistral Large 4 took more than 3 minutes for a short receipt.
 - The other two receipts had no total in the photos, and the phone lost the connection near the end, so the most expensive models didn't read the long receipt.
-- Round 2: all 12 again, as Panos asked, on three receipts that show their total.
+- **Panos's limit: at most 1.5 US cents a receipt.** Even on the long receipt, only Mistral 5 Flash, Claude Haiku 5.5 and GPT-6 Luna stay under it.
+  The three Gemini models stay under it on a normal receipt only.
+- Round 2: those three, on three receipts that show their total. The Gemini models can be ticked on the page.
 
 ## Not changed
 
