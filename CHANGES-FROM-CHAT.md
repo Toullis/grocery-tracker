@@ -133,8 +133,7 @@ name that somebody confirmed for a barcode.
 
 Decided by Panos on 28 December 2026: **no camera inside the app.** "Take a photo" opens the phone's own camera, as for item photos. Why: the best quality the phone has, no permission to ask, and
 the same on Android and iPhone. The price: a few more taps for each photo, and no "Start with these lines again" over the picture (a text on the page says it now).
-- Redrawn on the canvas, **waiting for his OK**: R2 (sheet: camera or gallery), R3 (after the first photo), R4 (long receipt), R18 (going back). Until then the mockups `R-Camera`, `R-CameraLong`,
-  `R-Photos` and `R-Discard` in `design/mockups/` are the old ones.
+- Redrawn: R2 (sheet: camera or gallery), R3 (after the first photo), R4 (long receipt), R18 (going back). `design/RECEIPTS.md`, "Adding a receipt", and the mockups are up to date with his texts.
 - A test page for the in-app camera (`camera-test/`) was made the same day and deleted again before it was used.
 
 ## Receipts: database and server code (written, not used yet)

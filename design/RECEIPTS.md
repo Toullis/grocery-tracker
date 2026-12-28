@@ -1,6 +1,6 @@
 # Receipts — the agreed design
 
-Agreed with Panos on 27 December 2026. **Designed, not built.** In the app, Receipts is still the "Coming soon" page.
+Agreed with Panos on 27 December 2026; the photo steps (R2, R3, R4, R18) changed on 28 December 2026. **Designed, not built.** In the app, Receipts is still the "Coming soon" page.
 His goal: as simple, clean and tidy as possible; adding a receipt must take no effort.
 
 The screens are in `mockups/` (`R-….dc.html`). The receipts in them are made up. `DESIGN.md` still counts for everything else
@@ -9,9 +9,9 @@ The screens are in `mockups/` (`R-….dc.html`). The receipts in them are made u
 | No. | Screen | Mockup |
 |---|---|---|
 | R1 | No receipts yet | `R-Empty` |
-| R2 | Camera | `R-Camera` |
-| R3 | Camera, next part of a long receipt | `R-CameraLong` |
-| R4 | Your photos | `R-Photos` |
+| R2 | Add receipt: phone's camera, or gallery | `R-Source` |
+| R3 | Your photos, after the first one | `R-FirstPhoto` |
+| R4 | Your photos, long receipt | `R-Photos` |
 | R5 | Reading, with a progress bar | `R-Reading` |
 | R6 | List of receipts | `R-List` |
 | R7 | One receipt | `R-Receipt` |
@@ -25,7 +25,7 @@ The screens are in `mockups/` (`R-….dc.html`). The receipts in them are made u
 | R15 | Edit product, a box is empty | `R-ItemError` |
 | R16 | Edit receipt, wrong date or amount | `R-EditError` |
 | R17 | Receipt with unclear names | `R-Unclear` |
-| R18 | × in the camera with photos taken | `R-Discard` |
+| R18 | Going back when there are photos | `R-Discard` |
 | R19 | Delete receipt | `R-Delete` |
 | R20 | Only the unclear names | `R-OnlyUnclear` |
 | R21 | Incomplete, the other reasons (three cards on one mockup) | `R-Reasons` |
@@ -37,21 +37,19 @@ the receipt. Month totals always count the printed total, also for an incomplete
 
 ## Adding a receipt
 
-> **Changing (28 December 2026):** no camera inside the app any more; the phone's own camera is used. R2, R3, R4 and R18 are redrawn and wait for Panos's OK.
-> Don't build the camera steps below before this note is gone. See `CHANGES-FROM-CHAT.md`, "Receipts: the phone's own camera".
+**The phone's own camera, not one inside the app** (Panos, 28 December 2026): the best quality the phone has, no permission to ask, the same on Android and iPhone.
 
-1. "Add receipt" opens the camera inside the app straight away (R2). "Gallery" is at the bottom left.
-2. Every photo is added by itself, without a confirmation. It shows at the bottom left with the number of photos, and "Done" appears (R3).
-   For a long receipt the last lines of the photo before stay in view at the top: "Start with these lines again".
-3. **Done starts the reading straight away** (R5). It doesn't open R4: that would add a tap to every receipt.
-4. R4 (add or remove photos, then "Read receipt") opens only from the small photo in the camera, from the gallery, and from
-   "Add receipt photos" on an incomplete receipt, with the photos that are already there.
-5. × in the camera: without photos it closes. With photos taken it asks first (R18).
+1. "Add receipt" opens a sheet (R2): "Take a photo", "Choose from gallery", Cancel, with the text "Make sure you capture all items of the receipt and its totals."
+   It's the sheet of `askPhotoSource`, plus that text. The gallery lets people choose **several photos at once** (`multiple`; the item photos don't have that).
+2. Every photo, taken or chosen, lands on the page "Your photos" (R3, R4: one page), numbered in the order in which the phone gives them. The order doesn't matter for the AI.
+   With many photos the page scrolls; "Read receipt" stays at the bottom. At most 30 photos (also in the database).
+3. "Take next part" opens the camera straight away, without the sheet. "Add from gallery" adds more photos. The × on a photo removes it; without photos the page closes.
+   Text under the photos, always: "**Long receipt?** Take more photos to cover it all." and on the next line, in italics, "Hint: Each next photo should start from the last lines of the previous one."
+4. "Read receipt" starts the reading (R5). "Add receipt photos" on an incomplete receipt opens the same page, with the photos that are already there.
+5. Back from this page asks first (R18): "Discard your photos?".
 6. While reading, the person can go on using the app. The bar is honest where it can be: uploading is real, reading is an estimate,
    because the AI doesn't report how far it is.
 7. The receipt is saved by itself. Nothing to confirm, also when it's incomplete.
-
-Text in the camera, the same on every photo: "Make sure you capture all items of the receipt and its totals."
 
 ## Statuses
 
@@ -154,6 +152,7 @@ stays until somebody corrects it.
 **Improving the prompt** (by hand, a few times a year): the view `ai_mistakes` shows what the AI said and what people made of it, without who. Panos gives that list to Claude.
 
 **What the app must take care of**
+- The phone may close the app while its camera is open. So every photo is kept on the phone at once (Cache Storage, a name that doesn't start with `grocery-`), and the app opens on "Your photos" again.
 - `reading` for more than 160 seconds: it was stopped halfway. Start it again once by itself, then show "Couldn’t read this receipt".
 - `bought_on` can be empty (not in the photos, or impossible). Then count the receipt on the day it was added, and let Edit receipt ask for it.
 - Adding photos reads the whole receipt again: amounts that somebody corrected are replaced, confirmed names stay.
