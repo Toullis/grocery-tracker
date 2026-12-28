@@ -91,7 +91,7 @@ account and stays in the browser tab; the photos come from his phone. The instru
 **Round 3** (28 December 2026, the same 3 receipts, everything read twice): **recommended: Mistral 5 Flash, all photos in one question.** Waiting for Panos's yes.
 - 6 of 6 readings were exactly right: every line, amount, total and number of items, also the receipt of 150 lines. Cost: 0.3 and 0.4 US cents for the
   short receipts, 1.0 to 1.2 for the long one. Give it room to answer: `max_tokens` 64000 (32000 was too little in round 2). Its thinking can't be switched off.
-- Barcodes: 95% right. Every misread one was caught by its check digit, so a wrong barcode never looks right.
+- Barcodes: 94% right. Every misread one was caught by its check digit, so a wrong barcode never looks right.
 - Names: good, but only 6 in 10 were word for word the same the second time. So the app must remember names by barcode; the AI alone isn't consistent.
 - Time: 29 to 57 seconds for 5 or 8 photos, but 188 and 209 seconds for 12. Supabase's free plan stops at 150.
 - Each photo as its own question, joined by code (`joinPhotos`), was fast but worse: the AI misread more without the other photos next to it, and Mistral
