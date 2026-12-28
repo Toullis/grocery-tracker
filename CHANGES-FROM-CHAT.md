@@ -56,10 +56,11 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
 
 ## Designed, not built: Receipts
 
-No code yet: in the app, Receipts is still "Coming soon". `design/RECEIPTS.md` has everything agreed with Panos (screens R1 to R21, statuses,
+Nothing in the app yet: Receipts is still "Coming soon" there. `design/RECEIPTS.md` has everything agreed with Panos (screens R1 to R21, statuses,
 texts, rules and what is still to decide), and the screens are in `design/mockups/R-….dc.html`. He confirmed it on 27 December 2026
 (the reason "Too many items" was added right after).
-The database, the AI key and the privacy policy need his laptop or his approval, so they come later.
+The database, the server code and the privacy text were written on 28 December 2026 (see "Receipts: database and server code"). Putting them live and the AI key
+need his laptop.
 
 ## AI test page (temporary)
 
@@ -139,6 +140,10 @@ Asked for by Panos on 28 December 2026. Nothing of this is live, and the app doe
 Tested with all scripts (001-009) in a real Postgres 16, a pretend Supabase around it, and a pretend AI that gave the exact answers of round 4: five real receipts from
 photo to saved lines, corrections, incomplete and double receipts, an AI that is slow, down or talks nonsense, and what strangers may not see or do.
 Not tested: the real Supabase.
+
+**Size** (measured with 300 households of 1000 products each): the remembered names take about 0.24 MB for a household, and finding the names for a receipt of 150 lines takes
+about 0.01 seconds. They stay in Supabase; the phone never loads them. Photos fill up first: about 100 MB a year for a household with 20 receipts a month, and the free plan
+has 1 GB. Later choice for Panos: delete old photos, or the paid plan.
 
 **For Claude Code:** review these files too. **For Panos, when Receipts is built** (not before, nothing uses it):
 1. SQL Editor: run `009_receipts.sql`. The last line shows 5 | 4 | 3 | true.
