@@ -14,7 +14,7 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
    - Is `CLAUDE.md` right and complete?
 4. **Only report.** Give Panos a short list: must fix, nice to have, fine. Change nothing before he answers.
 5. The live app (`main`) is still on v21. Panos merges `dev` into `main` after this review, not before.
-6. **Delete the folders `ai-test/` and `camera-test/` before `dev` goes to `main`** (see "AI test page" and "Camera test page").
+6. **Delete the folder `ai-test/` before `dev` goes to `main`** (see "AI test page").
 7. After the review, Claude Code is responsible for development again. This file then stays as a record; nothing is added to it.
 
 ## The changes
@@ -129,11 +129,13 @@ second choice. Switching = the address, the model's name and the privacy setting
 **No training of our own model** (Panos asked): an AI doesn't learn from the receipts we send. What gets better with use is the app's own memory: the
 name that somebody confirmed for a barcode.
 
-## Camera test page (temporary)
+## Receipts: the phone's own camera
 
-`camera-test/index.html`, only on `dev`. **Question:** is a camera inside the app (R2, R3) sharp enough for the AI? A web app can take a picture from the video (every phone, often less sharp)
-or ask for a real photo (`ImageCapture.takePhoto`, not on every phone). One tap takes both, and then the same part with the phone's own camera. The page also notes what the phone's camera can do,
-how long it takes to open, and whether the phone asks for permission again. Nothing is sent: Panos saves a file and gives it to the chat. **Result:** waiting for his test.
+Decided by Panos on 28 December 2026: **no camera inside the app.** "Take a photo" opens the phone's own camera, as for item photos. Why: the best quality the phone has, no permission to ask, and
+the same on Android and iPhone. The price: a few more taps for each photo, and no "Start with these lines again" over the picture (a text on the page says it now).
+- Redrawn on the canvas, **waiting for his OK**: R2 (sheet: camera or gallery), R3 (after the first photo), R4 (long receipt), R18 (going back). Until then the mockups `R-Camera`, `R-CameraLong`,
+  `R-Photos` and `R-Discard` in `design/mockups/` are the old ones.
+- A test page for the in-app camera (`camera-test/`) was made the same day and deleted again before it was used.
 
 ## Receipts: database and server code (written, not used yet)
 

@@ -37,6 +37,9 @@ the receipt. Month totals always count the printed total, also for an incomplete
 
 ## Adding a receipt
 
+> **Changing (28 December 2026):** no camera inside the app any more; the phone's own camera is used. R2, R3, R4 and R18 are redrawn and wait for Panos's OK.
+> Don't build the camera steps below before this note is gone. See `CHANGES-FROM-CHAT.md`, "Receipts: the phone's own camera".
+
 1. "Add receipt" opens the camera inside the app straight away (R2). "Gallery" is at the bottom left.
 2. Every photo is added by itself, without a confirmation. It shows at the bottom left with the number of photos, and "Done" appears (R3).
    For a long receipt the last lines of the photo before stay in view at the top: "Start with these lines again".
@@ -167,5 +170,4 @@ stays until somebody corrects it.
   - "A barcode has 13 digits, sometimes 8. Copy every digit, also when the same digit is printed twice in a row." (In groups it often left one out.)
   - ΦΑΡΙΝ ΛΑΚΤΕ = baby cereal (it said flour), ΠΕΡΛΕΣ = scent beads for the laundry (it said fabric softener).
 - **Privacy policy:** the new text is ready, see `PRIVACY-RECEIPTS.md`.
-- The camera inside the app: test on Panos's Android phone and on an iPhone. If it isn't allowed or doesn't work, use the phone's own camera.
 - The design for Analytics comes after this.
