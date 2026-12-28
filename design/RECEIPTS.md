@@ -40,7 +40,7 @@ the receipt. Month totals always count the printed total, also for an incomplete
 **The phone's own camera, not one inside the app** (Panos, 28 December 2026): the best quality the phone has, no permission to ask, the same on Android and iPhone.
 
 1. "Add receipt" opens a sheet (R2): "Take a photo", "Choose from gallery", Cancel, with the text "Make sure you capture all items of the receipt and its totals."
-   It's the sheet of `askPhotoSource`, plus that text. The gallery lets people choose **several photos at once** (`multiple`; the item photos don't have that).
+   It's the sheet of `askPhotoSource`, plus that text. No small texts under the two options (Panos had them removed). The gallery lets people choose **several photos at once** (`multiple`; the item photos don't have that).
 2. Every photo, taken or chosen, lands on the page "Your photos" (R3, R4: one page), numbered in the order in which the phone gives them. The order doesn't matter for the AI.
    With many photos the page scrolls; "Read receipt" stays at the bottom. At most 30 photos (also in the database).
 3. "Take next part" opens the camera straight away, without the sheet. "Add from gallery" adds more photos. The × on a photo removes it; without photos the page closes.
@@ -89,6 +89,7 @@ all lines show.
 
 - Opens with a tap on an unclear line, never by itself. It shows what is printed and what the app thinks it is, with "Yes, it’s right", "Change" (opens R8) and "Later".
 - After an answer the next one follows ("1 of 2"). × and Later close the window; the line keeps its yellow "Unclear" label, and a tap on it asks again.
+  Nothing is remembered then, so the next receipt with that product asks too.
 - The biggest text is the name (22px/800), then quantity and price (16px/600), then the category (13px).
 
 ## Editing
@@ -106,7 +107,8 @@ Same store, date, time and total. "Open receipt" and "Close" don't add the new o
 
 ## Household
 
-Receipts belong to the household: everyone sees the same ones. Signed out there is only R14.
+Receipts belong to the household: everyone sees the same ones, and they stay there when somebody leaves. Signed out there is only R14.
+Like the list, they are also saved on the phone, so they show offline. Signing out removes them (the privacy text promises both).
 
 ## What real receipts taught us (for the reading)
 
@@ -127,7 +129,8 @@ Receipts belong to the household: everyone sees the same ones. Signed out there 
 - Each weighing of a product stays its own line, also with the same price: the store counts each one as an item.
 - An AI can make up a total that isn't in the photos. So always compare it with the lines.
 - A long receipt takes 1 to 2 minutes to read, and phones drop the connection when the screen goes dark. So the reading must go on
-  on the server, and the phone fetches the result later. Check the time limit of Supabase's Edge Functions first.
+  on the server, and the phone fetches the result later. Supabase's free plan stops a function after 150 seconds; that's why long receipts are read in groups.
+- "Χ/Λ" on Charalambides milk = low-fat. The AI had it right; Panos confirmed it.
 
 ## How it's built on the server
 
@@ -168,5 +171,12 @@ stays until somebody corrects it.
 - **Small additions to the prompt, not tested yet.** Try them with the first real receipts, and leave out what doesn't help:
   - "A barcode has 13 digits, sometimes 8. Copy every digit, also when the same digit is printed twice in a row." (In groups it often left one out.)
   - ΦΑΡΙΝ ΛΑΚΤΕ = baby cereal (it said flour), ΠΕΡΛΕΣ = scent beads for the laundry (it said fabric softener).
+- **Four messages without an agreed text.** Not drawn yet: ask Panos before building them.
+  - More than 20 receipts in 24 hours (answer 429).
+  - More than 30 photos for one receipt.
+  - The reading failed, but not because of the photos (`too_slow`, `failed`). R12 only has "The photos are too dark or blurry." with "Take new photos", which fits `no_receipt`.
+  - The first time somebody opens Receipts: AI reads the photos (see `PRIVACY-RECEIPTS.md`, step 5).
+- **Old photos:** 1 GB in the free plan is about 10 households for a year. Later choice for Panos: delete old photos and keep the data, or the paid plan.
+- **Idea for later:** match the products on a receipt with the items in the Grocery list. The person confirms once, the app remembers.
 - **Privacy policy:** the new text is ready, see `PRIVACY-RECEIPTS.md`.
 - The design for Analytics comes after this.

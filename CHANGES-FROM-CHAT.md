@@ -12,10 +12,22 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
    - Does anything break the golden rule (everything that worked must still work the same, signed in or signed out)?
    - Is any code more complicated than it needs to be, or different from how the rest is written?
    - Is `CLAUDE.md` right and complete?
+   - Also review what isn't live yet: `supabase/009_receipts.sql`, `supabase/functions/read-receipt/` and `supabase/functions/delete-account/` (see "Receipts: database and server code").
 4. **Only report.** Give Panos a short list: must fix, nice to have, fine. Change nothing before he answers.
 5. The live app (`main`) is still on v21. Panos merges `dev` into `main` after this review, not before.
 6. **Delete the folder `ai-test/` before `dev` goes to `main`** (see "AI test page").
 7. After the review, Claude Code is responsible for development again. This file then stays as a record; nothing is added to it.
+
+**Who does what, from then on** (as before the trip): new pages and visible changes are designed in the Claude chat. Panos comments on the screens there ("Grocery Tracker UI", his design canvas, with
+the same numbers as in `design/`), and only after his yes the design comes into `design/` and Claude Code builds it. What he doesn't comment on stays as it is.
+
+**What comes next, in this order** (Panos's plan):
+1. This review and the fixes he chooses. Then delete `ai-test/`, and he merges `dev` into `main`: v22 to v23.3 go live.
+2. What waits for the laptop (see "Still open"), and Google brand verification.
+3. He shares the app with family and friends, with Receipts and Analytics as "Coming soon". Fix what they report.
+4. Build Receipts from `design/RECEIPTS.md`, with its database, server code and privacy text.
+5. Build Analytics. Not designed yet: first he decides which questions it answers, then the screens.
+6. Very last: his decision about the Play Store.
 
 ## The changes
 
@@ -81,7 +93,8 @@ the code around them are the first version of what the Edge Function will use.
   The three Gemini models stay under it on a normal receipt only.
 - Round 2: those three, on the same three receipts, now with all their photos (5, 8 and 12). The Gemini models can be ticked on the page.
   The instructions are better: barcode, VAT rate, ignore what isn't the receipt. The chat has an answer key of all lines, checked against the
-  printed totals, numbers of items, VAT amounts and barcodes. It's private, so it isn't in this repo.
+  printed totals, numbers of items, VAT amounts and barcodes. It's private, so it isn't in this repo: Panos has it, with the script that scores a
+  result, as `receipt-test-files.zip`. Needed again when the model or the prompt changes.
 
 **Round 2** (28 December 2026, 4 models, the same 3 receipts with all photos, scored line by line with the answer key):
 - Mistral 5 Flash read both short receipts perfectly, barcodes too, for 0.3 and 0.5 US cents. On the long one it used its whole answer (32,000 tokens)
@@ -169,11 +182,13 @@ has 1 GB. Later choice for Panos: delete old photos, or the paid plan.
 
 In Chrome, with a pretend Supabase and a pretend Google page, both with and without Chrome keeping pages in memory. Panos tested
 every version on his Android phone (Brave), on the `dev` address and with the real Google sign-in: all his checks up to v23.2 passed on
-27 December 2026. v23.3 changes only the description text. Not tested: iPhone.
+27 December 2026. v23.3 changes only the description text; he hasn't looked at it yet (the side menu should say v23.3). Not tested: iPhone.
 
 ## Still open
 
-- Receipts: see "Still to decide or do" in `design/RECEIPTS.md`.
+- Receipts: see "Still to decide or do" in `design/RECEIPTS.md`. Four short messages have no agreed text yet.
 - From the v22 checklist, waiting for the laptop: the three web pages in a browser, feedback without name and household after deleting
-  an account, and the × buttons and the privacy policy on an iPhone.
-- Google brand verification, and retiring Netlify (Panos does both).
+  an account (this also shows whether `supabase/008_feedback_household.sql` was run), and the × buttons and the privacy policy on an iPhone.
+- Google brand verification, and retiring Netlify after a few weeks: its addresses also go out of Supabase, Google and `CLAUDE.md` (Panos does both).
+- Before the Play Store: a "Play-ready" check with PWABuilder (icons, offline, manifest), and a lawyer who reads the privacy policy once.
+- Every few months Panos deletes old feedback emails: the policy promises 12 months at most.
