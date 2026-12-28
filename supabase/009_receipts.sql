@@ -37,6 +37,7 @@ create table if not exists public.receipt_lines (
   product_key text not null,                                   -- how the app recognises the product, see product_key()
   barcode text,
   printed text not null,                                       -- as on the paper, mostly Greek
+  ai_name text not null,                                       -- what the AI called it this time; name is what the app shows
   name text not null check (char_length(name) between 1 and 100),
   category_id text not null references public.categories(id),
   unit text not null check (unit in ('pcs', 'kg')),
@@ -58,6 +59,8 @@ create table if not exists public.product_names (
   name text not null check (char_length(name) between 1 and 100),
   category_id text not null references public.categories(id),
   confirmed boolean not null default false,
+  printed text,                                                -- these two only to see what the AI gets wrong, see ai_mistakes
+  ai_name text,
   updated_at timestamptz not null default now(),
   primary key (household_id, product_key)
 );
@@ -131,14 +134,16 @@ language sql stable security definer set search_path = public as $$
   where own.name is not null or s.name is not null;
 $$;
 
-create or replace function public.remember_product(p_household uuid, p_key text, p_name text, p_category text, p_confirmed boolean)
-returns void
+create or replace function public.remember_product(
+  p_household uuid, p_key text, p_name text, p_category text, p_confirmed boolean, p_printed text, p_ai_name text
+) returns void
 language sql security definer set search_path = public as $$
-  insert into public.product_names as n (household_id, product_key, name, category_id, confirmed)
-  select p_household, p_key, p_name, p_category, p_confirmed
+  insert into public.product_names as n (household_id, product_key, name, category_id, confirmed, printed, ai_name)
+  select p_household, p_key, p_name, p_category, p_confirmed, p_printed, p_ai_name
   where p_key <> 'text:'                                       -- no barcode and no text: nothing to recognise it by
   on conflict (household_id, product_key) do update
-    set name = excluded.name, category_id = excluded.category_id, confirmed = true, updated_at = now()
+    set name = excluded.name, category_id = excluded.category_id, confirmed = true,
+        printed = excluded.printed, ai_name = excluded.ai_name, updated_at = now()
     where excluded.confirmed;                                  -- an AI name never replaces anything
 $$;
 
@@ -194,7 +199,7 @@ begin
     update public.receipt_lines set name = v_name, category_id = p_category, unclear = false
      where receipt_id = v_line.receipt_id and product_key = v_line.product_key and id <> p_line;
   end if;
-  perform public.remember_product(v_household, v_line.product_key, v_name, p_category, true);
+  perform public.remember_product(v_household, v_line.product_key, v_name, p_category, true, v_line.printed, v_line.ai_name);
   update public.receipts set updated_at = now() where id = v_line.receipt_id;
 end $$;
 
@@ -249,6 +254,9 @@ begin
   insert into public.receipt_readings (receipt_id, household_id, user_id, photos)
     values (p_receipt, v_receipt.household_id, p_user, cardinality(v_receipt.photos)) returning id into v_reading;
   delete from public.receipt_parts where receipt_id = p_receipt;
+  -- The privacy policy promises it: after 12 months nobody can see any more whose reading it was
+  update public.receipt_readings set receipt_id = null, household_id = null, user_id = null
+   where started_at < now() - interval '12 months' and coalesce(receipt_id, household_id, user_id) is not null;
   update public.receipts
      set state = 'reading', reading_id = v_reading, read_started_at = now(), failed_reason = null, updated_at = now()
    where id = p_receipt;
@@ -307,15 +315,15 @@ begin
   ),
   known as (select * from public.known_products(v_receipt.household_id, (select array_agg(key) from read)))
   insert into public.receipt_lines
-    (receipt_id, position, product_key, barcode, printed, name, category_id, unit, quantity, price, discount, paid, unclear)
-  select p_receipt, r.position, r.key, nullif(r.barcode, ''), left(r.printed, 100),
+    (receipt_id, position, product_key, barcode, printed, ai_name, name, category_id, unit, quantity, price, discount, paid, unclear)
+  select p_receipt, r.position, r.key, nullif(r.barcode, ''), left(r.printed, 100), r.name,
          coalesce(k.name, r.name), coalesce(k.category_id, r.category),
          r.unit, r.quantity, r.price, r.discount, r.paid,
          k.name is null and not r.sure
   from read r left join known k on k.product_key = r.key;
 
   -- The first name of a new product, so that it's called the same next time
-  perform public.remember_product(v_receipt.household_id, l.product_key, l.name, l.category_id, false)
+  perform public.remember_product(v_receipt.household_id, l.product_key, l.name, l.category_id, false, l.printed, l.ai_name)
     from public.receipt_lines l where l.receipt_id = p_receipt and not l.unclear order by l.position;
 
   -- An empty value never replaces a good one: when photos are added later, the person may have typed it already
@@ -390,6 +398,17 @@ cross join lateral (
   from public.receipt_lines where receipt_id = r.id
 ) l;
 
+-- ===== WHAT THE AI GETS WRONG (for Panos, in the dashboard) =====
+-- Names that people corrected, the most frequent first, without who did it. A few times a year:
+--   select * from ai_mistakes limit 100;
+-- Give the result to Claude, to improve the prompt in the read-receipt function. Test it with the real receipts before using it.
+create or replace view public.ai_mistakes with (security_invoker = true) as
+select max(printed) as printed, max(ai_name) as ai_said, name as corrected_to, category_id, count(*) as households
+from public.product_names
+where confirmed and lower(name) <> lower(ai_name)
+group by product_key, name, category_id
+order by count(*) desc, max(updated_at) desc;
+
 -- ===== WHO CAN SEE AND CHANGE WHAT =====
 alter table public.receipts enable row level security;
 alter table public.receipt_lines enable row level security;
@@ -398,7 +417,7 @@ alter table public.receipt_readings enable row level security;  -- no rules: you
 alter table public.receipt_parts enable row level security;     -- no rules: only the functions use it
 
 revoke all on public.receipts, public.receipt_lines, public.product_names, public.receipt_readings, public.receipt_parts,
-  public.receipt_overview from anon, authenticated;
+  public.receipt_overview, public.ai_mistakes from anon, authenticated;
 grant select, delete on public.receipts to authenticated;
 grant update (store, bought_on, bought_at, printed_total, printed_items) on public.receipts to authenticated;  -- Edit receipt
 grant select on public.receipt_lines, public.receipt_overview to authenticated;
@@ -466,7 +485,7 @@ end $$;
 
 -- ===== ACCESS TO THE FUNCTIONS =====
 revoke all on function
-  public.product_key(text, text), public.known_products(uuid, text[]), public.remember_product(uuid, text, text, text, boolean),
+  public.product_key(text, text), public.known_products(uuid, text[]), public.remember_product(uuid, text, text, text, boolean, text, text),
   public.set_receipt_photos(uuid, uuid, text[]), public.save_receipt_line(uuid, text, text, numeric, numeric, numeric),
   public.delete_receipt_line(uuid), public.keep_receipt(uuid),
   public.start_reading(uuid, uuid, int), public.note_reading(bigint, numeric, text),

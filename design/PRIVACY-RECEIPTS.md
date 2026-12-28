@@ -1,44 +1,20 @@
-# Privacy policy: the new text for Receipts (draft)
+# Privacy policy for Receipts
 
-**Not approved yet, and not in the app.** `privacy/index.html` changes only after Panos says yes, in the same version that puts Receipts live, with a new
-date. It's not legal advice.
+The complete new text is `privacy-with-receipts.html`: the current `privacy/index.html` with everything about receipts in it. Panos agreed with the main parts on
+28 December 2026; the rest of the text was completed after that, at his request. **Not live.** It's not legal advice.
 
-**In short** (one line more)
-> Receipt photos are read by AI. It doesn't keep them or learn from them.
+**When Receipts goes live, in the same version (not before):**
+1. Look at `git log privacy/index.html`: if it changed after 28 December 2026, put that change in the new text too.
+2. Copy `privacy-with-receipts.html` over `privacy/index.html` and fill in the date.
+3. `delete-account/index.html`: "Your list and its photos" becomes "Your list, your receipts and their photos", and "A shared list and its photos" becomes "A shared list, its
+   receipts and their photos".
+4. The Delete account window in the app. Alone: "…your profile, and your list and receipts with their photos." Shared: "“Name”, its list and its receipts stay with the other members…".
+   The windows of Join and Leave talk about the list too: check them.
+5. One message when Receipts opens for the first time, because the policy promises to tell people before an important change: AI reads the photos, with a link to the policy.
 
-**What we store and why** (two new parts, after "Your grocery list")
-> **Your receipts (optional)**
-> The photos you add and what is read from them: shop, date, time, products, barcodes, quantities, prices, discounts and total. Also who added the receipt.
-> **Why:** to show your household its receipts and what it spends.
-> **Legal basis:** our agreement with you (contract).
->
-> **Product names you confirm or correct**
-> A product's barcode or printed text, with the name and category you gave it.
-> **Why:** so the app gets it right next time. When at least two households give a product the same name, other households get that name too. They never see who gave it or who buys the product.
-> **Legal basis:** our legitimate interest in an app that reads receipts well.
+**The app must do what the text promises:** signing out removes the receipts from the phone, and a receipt can be deleted by everyone in the household.
 
-**How AI reads your receipts** (a new part, before "Who can see it")
-> We send the photos, without your name or email, to an AI model of Mistral through OpenRouter. They are used only to read that receipt. They aren't kept there or used to train AI. AI makes mistakes, so check what matters to you.
-> A photo shows everything on the paper, sometimes also the last digits of your card or a loyalty number. We don't read those out. Please keep other private things out of the photo.
+**At OpenRouter (Panos):** input and output logging off, temporary output storage off, only zero data retention. Their data agreement asks for this.
 
-**Technical records** (one sentence more)
-> For each receipt we also note when it was read, how many photos it had and what that cost us, not what you bought.
-
-**Do you have to give us this?**: "About you and feedback are always optional" becomes "About you, receipts and feedback are always optional".
-
-**Who can see it**: "the shared list and its photos" becomes "the shared list, the receipts and their photos, who added a receipt". In the list of companies:
-> **OpenRouter** (United States) and **Mistral** (France): read your receipt photos with AI. They don't keep them.
-
-and with Supabase: "accounts, lists, receipts, photos and feedback".
-
-**How long we keep it** (one line more)
-> **Receipts:** until someone in your household deletes them, or the household is deleted. When a receipt is complete, we keep only a smaller copy of each photo.
-
-**Deleting your account**: "so are your list and its photos" becomes "so are your list, your receipts and their photos", and "the list stays" becomes "the list and the receipts
-stay with the others".
-
-**Also when it goes live**
-- `delete-account/index.html` and the window in the app say what is deleted: add the receipts.
-- "We'll tell you before an important change": one message in the app when Receipts opens for the first time.
-- Before anyone outside Panos's family uses it: check again that OpenRouter still has a route for this model where nothing is kept (`zdr`), and ask them to
-  confirm it. Mistral's own terms (Commercial Terms, 4.3) allow training on data that is sent to preview models.
+**Before anyone outside Panos's family uses it:** check that the route that keeps nothing (`zdr`) still exists for this model, and ask OpenRouter to confirm it by email.
+Mistral's own terms (Commercial Terms, 4.3) allow training on what is sent to preview models.

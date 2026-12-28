@@ -144,6 +144,10 @@ The prompt and the code that joins photos are in that function, word for word as
 
 **The app's memory** (`product_names`): an AI doesn't learn from the receipts it reads, so the app remembers. Order: the name this household confirmed; then a name
 that at least two other households confirmed; then the first name this household saw. By barcode, or by the printed text when there is no good barcode.
+Nothing extra for the person: it happens when they save Edit product or tap "Yes, it's right". The AI only asks when it isn't sure, so a wrong name that it is sure of
+stays until somebody corrects it.
+
+**Improving the prompt** (by hand, a few times a year): the view `ai_mistakes` shows what the AI said and what people made of it, without who. Panos gives that list to Claude.
 
 **What the app must take care of**
 - `reading` for more than 160 seconds: it was stopped halfway. Start it again once by itself, then show "Couldn’t read this receipt".
@@ -156,11 +160,11 @@ that at least two other households confirmed; then the first name this household
 
 - **AI:** Mistral 5 Flash, chosen by Panos on 28 December 2026 (see `CHANGES-FROM-CHAT.md`, "AI test page"). Through OpenRouter for now, not directly at Mistral: the
   model is a preview, and Mistral's terms (4.3) allow training on everything sent to a preview, without a way to say no. When it's final: read the terms
-  again, and consider going directly. The key is only an Edge Function secret (`OPENROUTER_API_KEY`), with a credit limit at OpenRouter.
+  again, and consider going directly. Other resellers were compared on 28 December 2026 (see `CHANGES-FROM-CHAT.md`): none is really cheaper. The key is only an Edge Function secret (`OPENROUTER_API_KEY`), with a credit limit at OpenRouter.
 - **Long receipts:** more than 8 photos are read in groups. Up to 4 US cents; Panos agreed on 28 December 2026.
 - **Small additions to the prompt, not tested yet.** Try them with the first real receipts, and leave out what doesn't help:
   - "A barcode has 13 digits, sometimes 8. Copy every digit, also when the same digit is printed twice in a row." (In groups it often left one out.)
   - ΦΑΡΙΝ ΛΑΚΤΕ = baby cereal (it said flour), ΠΕΡΛΕΣ = scent beads for the laundry (it said fabric softener).
-- **Privacy policy:** the new text is in `PRIVACY-RECEIPTS.md`, waiting for Panos.
+- **Privacy policy:** the new text is ready, see `PRIVACY-RECEIPTS.md`.
 - The camera inside the app: test on Panos's Android phone and on an iPhone. If it isn't allowed or doesn't work, use the phone's own camera.
 - The design for Analytics comes after this.

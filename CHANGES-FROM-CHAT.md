@@ -119,16 +119,22 @@ limit of 1.5. The model is also a public preview (17 December 2026): price and b
 **Long receipts:** more than 8 photos → groups, each group its own call of the Edge Function (limit: 150 seconds on the free plan). That is above
 Panos's limit of 1.5 US cents; he agreed, because such receipts are rare.
 
+**OpenRouter or somebody else?** (Panos asked, 28 December 2026) Only Mistral runs this model; all others pass it on, at the same price ($0.21 / $0.60). The difference is the fee: OpenRouter 5.5%
+(at least $0.80 each time), Vercel AI Gateway none, Requesty and Cortecs 5%, Eden AI 5.5%. For 20 receipts a month that is less than 10 US cents a year. Mistral directly: no fee, but it may train
+on the data while the model is a preview. So: OpenRouter, because it's tested and has a route that keeps nothing. Requesty and Opper (EU servers, nothing kept, by their own words) are the
+second choice. Switching = the address, the model's name and the privacy settings at the top of the function, and another key. OpenRouter's EU address needs its Business plan (8% fee).
+
 **No training of our own model** (Panos asked): an AI doesn't learn from the receipts we send. What gets better with use is the app's own memory: the
 name that somebody confirmed for a barcode.
 
 ## Receipts: database and server code (written, not used yet)
 
 Asked for by Panos on 28 December 2026. Nothing of this is live, and the app doesn't call it. How it works: `design/RECEIPTS.md`, "How it's built on the server".
-- `supabase/009_receipts.sql`: receipts, their lines, remembered product names, costs and a limit of 20 readings a day.
+- `supabase/009_receipts.sql`: receipts, their lines, remembered product names, a list of what the AI gets wrong, costs and a limit of 20 readings a day.
 - `supabase/functions/read-receipt/index.ts`: reads the photos with AI.
 - `supabase/functions/delete-account/index.ts`: also deletes the receipt photos. Works with and without the new SQL.
-- `design/PRIVACY-RECEIPTS.md`: the draft of the privacy text. Panos approves it first; `privacy/index.html` is unchanged.
+- `design/PRIVACY-RECEIPTS.md` and `design/privacy-with-receipts.html`: the privacy text, ready for when Receipts goes live. `privacy/index.html` is unchanged.
+- Decided by Panos: OpenRouter for now, and only a small copy of each photo once a receipt is complete.
 
 Tested with all scripts (001-009) in a real Postgres 16, a pretend Supabase around it, and a pretend AI that gave the exact answers of round 4: five real receipts from
 photo to saved lines, corrections, incomplete and double receipts, an AI that is slow, down or talks nonsense, and what strangers may not see or do.
@@ -136,7 +142,8 @@ Not tested: the real Supabase.
 
 **For Claude Code:** review these files too. **For Panos, when Receipts is built** (not before, nothing uses it):
 1. SQL Editor: run `009_receipts.sql`. The last line shows 5 | 4 | 3 | true.
-2. OpenRouter: a new key with a credit limit, and put it in Supabase as the secret `OPENROUTER_API_KEY`. Never in the chat or the repo.
+2. OpenRouter: the privacy settings (see `design/PRIVACY-RECEIPTS.md`), a new key with a credit limit, and put it in Supabase as the secret `OPENROUTER_API_KEY`. Never in
+   the chat or the repo.
 3. Deploy `read-receipt` (Verify JWT off) and `delete-account` again.
 
 ## Not changed

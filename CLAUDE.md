@@ -59,7 +59,7 @@ Supabase and on the household's other phones. The screens always read from the l
   only change it when Panos asks. A change needs a new date in it and a new app version, or phones keep the old text.
   Everything in `pages.css` starts with `.web` or `.text`, so it can't change the app, which loads it too.
 - `fonts/` — Plus Jakarta Sans (latin, woff2) and its licence.
-- `design/` — the agreed design: `DESIGN.md`, `RECEIPTS.md` (Receipts: the app part isn't built yet), `PRIVACY-RECEIPTS.md` (its privacy text, a draft) and `mockups/`. Reference only, not part of the app.
+- `design/` — the agreed design: `DESIGN.md`, `RECEIPTS.md` (Receipts: the app part isn't built yet), `PRIVACY-RECEIPTS.md` with `privacy-with-receipts.html` (its privacy text, not live) and `mockups/`. Reference only, not part of the app.
 - `supabase/` — SQL and Edge Function code, kept for the record (run in the Supabase dashboard).
   Panos runs the SQL and deploys the functions; Claude Code doesn't.
   `supabase/emails/`: the texts of the emails with a code. Panos pastes them into the Supabase dashboard by hand.
