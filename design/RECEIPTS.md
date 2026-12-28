@@ -143,7 +143,8 @@ The prompt and the code that joins photos are in that function, word for word as
    `store, bought_on, bought_at, printed_total, printed_items`.
 
 **The app's memory** (`product_names`): an AI doesn't learn from the receipts it reads, so the app remembers. Order: the name this household confirmed; then a name
-that at least two other households confirmed; then the first name this household saw. By barcode, or by the printed text when there is no good barcode.
+that at least two other households confirmed; then the first name this household saw. By barcode, or by the printed text when the barcode is missing or misread (only when that
+text can be one product: two sizes of a yoghurt can have the same text).
 Nothing extra for the person: it happens when they save Edit product or tap "Yes, it's right". The AI only asks when it isn't sure, so a wrong name that it is sure of
 stays until somebody corrects it.
 

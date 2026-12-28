@@ -1,7 +1,7 @@
 # Privacy policy for Receipts
 
-The complete new text is `privacy-with-receipts.html`: the current `privacy/index.html` with everything about receipts in it. Panos agreed with the main parts on
-28 December 2026; the rest of the text was completed after that, at his request. **Not live.** It's not legal advice.
+The complete new text is `privacy-with-receipts.html`: the current `privacy/index.html` with everything about receipts in it. Approved by Panos on
+28 December 2026. **Not live.** It's not legal advice.
 
 **When Receipts goes live, in the same version (not before):**
 1. Look at `git log privacy/index.html`: if it changed after 28 December 2026, put that change in the new text too.

@@ -112,11 +112,14 @@ begin
 end $$;
 
 -- The name for each product: what this household confirmed, otherwise what at least two other households agree on,
+-- otherwise what this household calls a product with the same printed text (the barcode can be misread, now or the last time),
 -- otherwise the name this household saw first. Other households only ever show up as that shared name.
-create or replace function public.known_products(p_household uuid, p_keys text[])
+create or replace function public.known_products(p_household uuid, p_keys text[], p_printed text[])
 returns table (product_key text, name text, category_id text)
 language sql stable security definer set search_path = public as $$
-  with wanted as (select distinct k from unnest(p_keys) as k),
+  with wanted as (
+    select distinct on (u.k) u.k, public.product_key(null, u.printed) as t from unnest(p_keys, p_printed) as u(k, printed)
+  ),
   shared as (
     select distinct on (n.product_key) n.product_key, n.name, n.category_id
     from public.product_names n join wanted w on w.k = n.product_key
@@ -124,14 +127,30 @@ language sql stable security definer set search_path = public as $$
     group by n.product_key, n.name, n.category_id
     having count(*) >= 2
     order by n.product_key, count(*) desc, max(n.updated_at) desc
+  ),
+  -- Two sizes of a yoghurt can have the same printed text. So only when there is one possible name, and never from one
+  -- good barcode to another: those are two products.
+  same_text as (
+    select w.k, min(n.name) as name, min(n.category_id) as category_id
+    from wanted w join public.product_names n
+      on n.household_id = p_household and n.product_key <> w.k and public.product_key(null, n.printed) = w.t
+    where w.t <> 'text:'
+    group by w.k
+    having count(distinct (n.name, n.category_id)) = 1 and (w.k like 'text:%' or bool_and(n.product_key like 'text:%'))
+  ),
+  found as (
+    select w.k, case when own.confirmed then 1 when s.name is not null then 2 when t.name is not null then 3 else 4 end as source,
+           own.name as own_name, own.category_id as own_category, s.name as shared_name, s.category_id as shared_category,
+           t.name as text_name, t.category_id as text_category
+    from wanted w
+    left join public.product_names own on own.household_id = p_household and own.product_key = w.k
+    left join shared s on s.product_key = w.k
+    left join same_text t on t.k = w.k
+    where coalesce(own.name, s.name, t.name) is not null
   )
-  select w.k,
-         case when own.confirmed or s.name is null then own.name else s.name end,
-         case when own.confirmed or s.name is null then own.category_id else s.category_id end
-  from wanted w
-  left join public.product_names own on own.household_id = p_household and own.product_key = w.k
-  left join shared s on s.product_key = w.k
-  where own.name is not null or s.name is not null;
+  select k, case source when 2 then shared_name when 3 then text_name else own_name end,
+         case source when 2 then shared_category when 3 then text_category else own_category end
+  from found;
 $$;
 
 create or replace function public.remember_product(
@@ -313,7 +332,8 @@ begin
       quantity numeric, price numeric, discount numeric, paid numeric, sure boolean)) with ordinality
       as l(barcode, printed, name, category, unit, quantity, price, discount, paid, sure, n)
   ),
-  known as (select * from public.known_products(v_receipt.household_id, (select array_agg(key) from read)))
+  known as (select * from public.known_products(v_receipt.household_id,
+    (select array_agg(key order by position) from read), (select array_agg(printed order by position) from read)))
   insert into public.receipt_lines
     (receipt_id, position, product_key, barcode, printed, ai_name, name, category_id, unit, quantity, price, discount, paid, unclear)
   select p_receipt, r.position, r.key, nullif(r.barcode, ''), left(r.printed, 100), r.name,
@@ -485,7 +505,7 @@ end $$;
 
 -- ===== ACCESS TO THE FUNCTIONS =====
 revoke all on function
-  public.product_key(text, text), public.known_products(uuid, text[]), public.remember_product(uuid, text, text, text, boolean, text, text),
+  public.product_key(text, text), public.known_products(uuid, text[], text[]), public.remember_product(uuid, text, text, text, boolean, text, text),
   public.set_receipt_photos(uuid, uuid, text[]), public.save_receipt_line(uuid, text, text, numeric, numeric, numeric),
   public.delete_receipt_line(uuid), public.keep_receipt(uuid),
   public.start_reading(uuid, uuid, int), public.note_reading(bigint, numeric, text),
