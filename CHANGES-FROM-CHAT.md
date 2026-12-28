@@ -101,16 +101,23 @@ the code around them are the first version of what the Edge Function will use.
 ($0.21 / $0.60 for 1 million tokens). So count on 0.6 to 0.8 US cents for a normal receipt and 2.1 to 2.4 for one with 12 photos, which is above Panos's
 limit of 1.5. The model is also a public preview (17 December 2026): price and behaviour can still change, so the model's name must be easy to replace.
 
-**Round 4** (page ready, waiting for Panos's run): which prompt, the small sister Mistral 5 Nano (half the price), and long receipts.
-- Prompt 1 is the one of round 3, unchanged. Prompt 2 is new: the AI only copies and names, one short text line for each printed product
-  (`barcode|printed|name|…`); adding up, checking and joining equal products is done by code (`fromRows`, `combine`). Less thinking and a
-  shorter answer, so it should be faster and cheaper. It also has a short list of Cypriot abbreviations and brands.
-- The page shows both prompts, and Panos can write his own. The form of the answer is always added by the page.
-- Receipts with more than 8 photos are read in two ways: all at once, and in groups. Groups: first the AI puts small copies of the photos in order,
-  then groups of 5 are read at the same time (the last photo of a group is also the first of the next), and `joinPhotos` joins them.
-- Prompt 2 was written after seeing receipts 1 to 3, so they aren't a fair test of the names. Two receipts from November are added for that.
+**Round 4** (28 December 2026, 5 receipts, everything read twice): **chosen: Mistral 5 Flash with prompt 2.** Prompt and code are saved in
+`design/receipt-reading/`, so deleting `ai-test/` loses nothing.
+- Prompt 2: the AI only copies and names, one short text line for each printed product; adding up, checking and joining equal products is done by
+  code. It also has a short list of Cypriot abbreviations and brands.
+- Normal receipts (3 to 8 photos): 8 of 8 readings exactly right, 11 to 27 seconds, 0.3 to 0.7 US cents at Mistral's own price. Prompt 1 needed 29 to 57
+  seconds and about 15% more money for the same receipts. Two of the receipts were never used while the prompt was written: all their names were
+  right too.
+- Names: better than with prompt 1 (Edam and Johnson's bath foam are right now), but still not always word for word the same (58%). So the app must
+  remember names by barcode.
+- The long receipt (150 lines, 12 photos), all at once: 148 and 166 seconds, one of the two with one wrong line. In groups: both exactly right, at most
+  117 seconds a group, but about 3.6 to 4 US cents, and only 7 in 10 barcodes right: it often leaves out one of two equal digits. The check digit
+  caught all of them. The time depends on the number of lines, about 1 second each.
+- **Mistral 5 Nano (half the price): rejected.** On the long receipt it had wrong prices while the total and the number of items still matched, so the
+  app would have called it Complete.
 
-**Still to solve:** receipts with more than about 8 photos (round 4 tests it). Otherwise: Supabase Pro (400 seconds), or a Cloudflare Worker.
+**Long receipts:** more than 8 photos → groups, each group its own call of the Edge Function (limit: 150 seconds on the free plan). That is above
+Panos's limit of 1.5 US cents, so he has to agree; such receipts are rare.
 
 **Privacy, to check before building:** use a paid account, where Mistral doesn't train on what is sent, and check whether the terms make an exception for
 preview models. The test page asks OpenRouter only for servers that keep nothing (`zdr: true`).

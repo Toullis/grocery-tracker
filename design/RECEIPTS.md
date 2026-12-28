@@ -131,8 +131,8 @@ Receipts belong to the household: everyone sees the same ones. Signed out there 
 ## Still to decide or do, before building
 
 - The AI that reads the receipts: **Mistral 5 Flash**, chosen by Panos on 28 December 2026 after tests with real receipts (see `CHANGES-FROM-CHAT.md`,
-  "AI test page", also for the real price). The final prompt comes from round 4. The key only as an Edge Function secret.
-- Receipts with more than about 8 photos take longer than Supabase's 150 seconds.
+  "AI test page", also for the real price). The prompt and the code are in `design/receipt-reading/`. The key only as an Edge Function secret.
+- Receipts with more than 8 photos: read in groups of 5 (see `design/receipt-reading/PROMPT.md`). It works, but costs up to 4 US cents: Panos has to agree.
 - Tables for receipts and their lines, with RLS per household, money as `numeric(10,2)`, and who added it. The bucket `receipts` exists.
 - The camera inside the app: test on Panos's Android phone and on an iPhone. If it isn't allowed or doesn't work, use the phone's own camera.
 - The privacy policy must say that receipt photos go to an AI provider. Panos approves the text first.
