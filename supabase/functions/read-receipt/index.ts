@@ -25,7 +25,7 @@ const PRIVATE = { data_collection: 'deny', zdr: true };
 
 const LONG = 8;                // more photos than this: in groups
 const GROUP = 5;               // photos in a group; the last one of a group is also the first one of the next
-const MAX_A_DAY = 20;          // readings in 24 hours for one household or person: every reading costs money
+const MAX_A_DAY = 10;          // receipts in a day for one household or person: every reading costs money. The app shows this number
 const STOP_AFTER = 140_000;    // Supabase stops at 150 seconds; ours comes first, so the app gets an answer
 const RETRY_BEFORE = 50_000;   // a second try only if there is time for it
 

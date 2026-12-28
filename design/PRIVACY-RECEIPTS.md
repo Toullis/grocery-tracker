@@ -10,7 +10,8 @@ The complete new text is `privacy-with-receipts.html`: the current `privacy/inde
    receipts and their photos".
 4. The Delete account window in the app. Alone: "…your profile, and your list and receipts with their photos." Shared: "“Name”, its list and its receipts stay with the other members…".
    The windows of Join and Leave talk about the list too: check them.
-5. One message when Receipts opens for the first time, because the policy promises to tell people before an important change: AI reads the photos, with a link to the policy.
+5. **No message in the app about AI** (Panos, 28 December 2026): it's in the policy, and new people agree to that when they create an account. But the policy promises to tell people who already have an
+   account "in the app or by email" before a new use of their data. So Panos sends them one short email before Receipts goes live.
 
 **The app must do what the text promises:** signing out removes the receipts from the phone, and a receipt can be deleted by everyone in the household.
 

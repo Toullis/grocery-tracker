@@ -152,7 +152,7 @@ the same on Android and iPhone. The price: a few more taps for each photo, and n
 ## Receipts: database and server code (written, not used yet)
 
 Asked for by Panos on 28 December 2026. Nothing of this is live, and the app doesn't call it. How it works: `design/RECEIPTS.md`, "How it's built on the server".
-- `supabase/009_receipts.sql`: receipts, their lines, remembered product names, a list of what the AI gets wrong, costs and a limit of 20 readings a day.
+- `supabase/009_receipts.sql`: receipts, their lines, remembered product names, a list of what the AI gets wrong, costs, and a limit of 10 receipts a day (Panos, 28 December 2026; it was 20 readings).
 - `supabase/functions/read-receipt/index.ts`: reads the photos with AI.
 - `supabase/functions/delete-account/index.ts`: also deletes the receipt photos. Works with and without the new SQL.
 - `design/PRIVACY-RECEIPTS.md` and `design/privacy-with-receipts.html`: the privacy text, ready for when Receipts goes live. `privacy/index.html` is unchanged.
@@ -186,7 +186,7 @@ every version on his Android phone (Brave), on the `dev` address and with the re
 
 ## Still open
 
-- Receipts: see "Still to decide or do" in `design/RECEIPTS.md`. Four short messages have no agreed text yet.
+- Receipts: see "Still to decide or do" in `design/RECEIPTS.md`. The limits and three messages (R22 to R25) wait for his OK.
 - From the v22 checklist, waiting for the laptop: the three web pages in a browser, feedback without name and household after deleting
   an account (this also shows whether `supabase/008_feedback_household.sql` was run), and the × buttons and the privacy policy on an iPhone.
 - Google brand verification, and retiring Netlify after a few weeks: its addresses also go out of Supabase, Google and `CLAUDE.md` (Panos does both).

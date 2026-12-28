@@ -139,7 +139,7 @@ The prompt and the code that joins photos are in that function, word for word as
 
 1. The phone makes two JPEG copies of every photo: 2000 px for the AI (quality 0.85) and 1000 px to look at (quality 0.75, about 80 KB, easy to read). It uploads
    both (paths: see `set_receipt_photos` in the SQL) and then calls `set_receipt_photos(receipt, household, photos)` with the paths of the large ones. The same function adds photos later.
-2. It calls the function `read-receipt` with `{ receipt }`. Answers: 202 reading, 409 already reading, 429 more than 20 in 24 hours, 404, 401.
+2. It calls the function `read-receipt` with `{ receipt }`. Answers: 202 reading, 409 already reading, 429 more than 10 receipts today (or more than 20 readings), 404, 401.
 3. The result arrives through Realtime on `receipts`. Then fetch `receipt_overview` (list) and `receipt_lines` (one receipt).
    `state`: new, reading, failed (`failed_reason`: too_slow, no_receipt, failed), twice (R13; `twin_id` = the first one), ready.
    `status` in the view: complete, items_missing, too_many_items, amounts_differ, total_missing. `total` is what is shown and counted.
@@ -171,11 +171,13 @@ stays until somebody corrects it.
 - **Small additions to the prompt, not tested yet.** Try them with the first real receipts, and leave out what doesn't help:
   - "A barcode has 13 digits, sometimes 8. Copy every digit, also when the same digit is printed twice in a row." (In groups it often left one out.)
   - ΦΑΡΙΝ ΛΑΚΤΕ = baby cereal (it said flour), ΠΕΡΛΕΣ = scent beads for the laundry (it said fabric softener).
-- **Four messages without an agreed text.** Not drawn yet: ask Panos before building them.
-  - More than 20 receipts in 24 hours (answer 429).
-  - More than 30 photos for one receipt.
-  - The reading failed, but not because of the photos (`too_slow`, `failed`). R12 only has "The photos are too dark or blurry." with "Take new photos", which fits `no_receipt`.
-  - The first time somebody opens Receipts: AI reads the photos (see `PRIVACY-RECEIPTS.md`, step 5).
+- **Limits and messages (R22 to R25): drawn on 28 December 2026, waiting for Panos's OK.** Not in `mockups/` yet. Agreed: at most **10 receipts a day** and **30 photos for one receipt**, shown behind
+  a small "i" on the sheet of R2, and messages only when somebody goes over them. Still his to confirm: the drawings and the texts.
+  - Receipts: "Add receipt" doesn't open the sheet, only the message shows. The phone counts the receipts of the household with `read_started_at` today (day in Cyprus), without the failed ones.
+    The server has the last word (429), for example when two phones add number 10 and 11 at the same moment. Then the photos stay, with the same text on the card of R25.
+  - Photos: the first 30 stay, the rest isn't added.
+  - R25 is for `too_slow` and `failed`, and for a reading that was stopped halfway. The app first tries again once by itself. R12 ("too dark or blurry") is only for `no_receipt`.
+    If the receipt was read before (new photos on an incomplete one), it keeps what it had, and there is no "Delete" on the card.
 - **Old photos:** 1 GB in the free plan is about 10 households for a year. Later choice for Panos: delete old photos and keep the data, or the paid plan.
 - **Idea for later:** match the products on a receipt with the items in the Grocery list. The person confirms once, the app remembers.
 - **Privacy policy:** the new text is ready, see `PRIVACY-RECEIPTS.md`.

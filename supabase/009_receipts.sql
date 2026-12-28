@@ -248,12 +248,16 @@ begin
 end $$;
 
 -- ===== CALLED BY THE EDGE FUNCTION ONLY =====
--- Starts a reading, or says why not. At most p_limit readings in 24 hours for a household and for a person.
+-- Starts a reading, or says why not. At most p_limit receipts in a day for a household and for a person. The day starts at
+-- midnight in Cyprus. A receipt that failed on our side doesn't count, and reading the same receipt again doesn't either.
+-- But every reading costs money, so there is also a limit nobody normally reaches: twice as many readings.
 create or replace function public.start_reading(p_receipt uuid, p_user uuid, p_limit int) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
   v_receipt public.receipts;
   v_reading bigint;
+  v_others int;
+  v_readings int;
 begin
   select r.* into v_receipt from public.receipts r
     join public.household_members m on m.household_id = r.household_id and m.user_id = p_user
@@ -265,9 +269,15 @@ begin
   if v_receipt.state = 'reading' and v_receipt.read_started_at > now() - interval '160 seconds' then
     raise exception 'Already reading';
   end if;
-  if (select count(*) from public.receipt_readings
-       where started_at > now() - interval '24 hours'
-         and (household_id = v_receipt.household_id or user_id = p_user)) >= p_limit then
+  -- A deleted receipt has no receipt_id any more; it still counts, or deleting would make room for more
+  select count(distinct coalesce(receipt_id::text, id::text))
+           filter (where receipt_id is distinct from p_receipt and coalesce(result, '') not in ('failed', 'too_slow')),
+         count(*)
+    into v_others, v_readings
+    from public.receipt_readings
+   where started_at >= date_trunc('day', now() at time zone 'Asia/Nicosia') at time zone 'Asia/Nicosia'
+     and (household_id = v_receipt.household_id or user_id = p_user);
+  if v_others >= p_limit or v_readings >= 2 * p_limit then
     raise exception 'Too many today';
   end if;
   insert into public.receipt_readings (receipt_id, household_id, user_id, photos)
