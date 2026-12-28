@@ -41,7 +41,7 @@ Supabase and on the household's other phones. The screens always read from the l
 - **Workflow:** Panos asks Claude Code → Claude Code edits and commits locally on the `dev` branch →
   Panos tests on `localhost:8000` → Panos pushes `dev` with GitHub Desktop → Cloudflare updates the `dev` address → when a
   step is finished, Panos merges `dev` into `main` (the real app). Never commit to `main` directly.
-  - v22.1 to v23.2 were made from the Claude chat while Panos was travelling (December 2026): see `CHANGES-FROM-CHAT.md`.
+  - v22.1 to v23.3 were made from the Claude chat while Panos was travelling (December 2026): see `CHANGES-FROM-CHAT.md`.
 
 ## Files
 
@@ -562,7 +562,7 @@ Before committing, re-test the existing features as well as the new ones, and fi
 
 1. Small, focused changes. Don't rewrite working code.
 2. On every release, bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` together
-   (v23.2 → `'v23.2'` and `'grocery-v23.2'`). The side menu shows the version at the bottom.
+   (v23.3 → `'v23.3'` and `'grocery-v23.3'`). The side menu shows the version at the bottom.
 3. Same look everywhere: colours from `:root` CSS variables, mobile first, large tap targets.
 4. Comments: short, plain English, explain *why*.
 5. Commit message: `vNN: short description`. No co-author lines.

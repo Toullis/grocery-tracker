@@ -1,7 +1,7 @@
 {
   "name": "Grocery Tracker",
   "short_name": "Groceries",
-  "description": "Track your grocery spending by scanning receipts.",
+  "description": "The grocery list for your whole household, on every phone.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
