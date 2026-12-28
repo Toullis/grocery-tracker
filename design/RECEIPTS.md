@@ -128,12 +128,39 @@ Receipts belong to the household: everyone sees the same ones. Signed out there 
 - A long receipt takes 1 to 2 minutes to read, and phones drop the connection when the screen goes dark. So the reading must go on
   on the server, and the phone fetches the result later. Check the time limit of Supabase's Edge Functions first.
 
+## How it's built on the server
+
+Written and tested on 28 December 2026, **not in Supabase yet** (Panos runs it): `supabase/009_receipts.sql` and `supabase/functions/read-receipt/`.
+The prompt and the code that joins photos are in that function, word for word as tested. The app part isn't built.
+
+1. The phone makes two JPEG copies of every photo: 2000 px for the AI (quality 0.85) and 1000 px to look at (quality 0.75, about 80 KB, easy to read). It uploads
+   both (paths: see `set_receipt_photos` in the SQL) and then calls `set_receipt_photos(receipt, household, photos)` with the paths of the large ones. The same function adds photos later.
+2. It calls the function `read-receipt` with `{ receipt }`. Answers: 202 reading, 409 already reading, 429 more than 20 in 24 hours, 404, 401.
+3. The result arrives through Realtime on `receipts`. Then fetch `receipt_overview` (list) and `receipt_lines` (one receipt).
+   `state`: new, reading, failed (`failed_reason`: too_slow, no_receipt, failed), twice (R13; `twin_id` = the first one), ready.
+   `status` in the view: complete, items_missing, too_many_items, amounts_differ, total_missing. `total` is what is shown and counted.
+4. Editing: `save_receipt_line` (also for "Yes, it's right"), `delete_receipt_line`, `keep_receipt` ("Proceed anyway"), and a normal update of
+   `store, bought_on, bought_at, printed_total, printed_items`.
+
+**The app's memory** (`product_names`): an AI doesn't learn from the receipts it reads, so the app remembers. Order: the name this household confirmed; then a name
+that at least two other households confirmed; then the first name this household saw. By barcode, or by the printed text when there is no good barcode.
+
+**What the app must take care of**
+- `reading` for more than 160 seconds: it was stopped halfway. Start it again once by itself, then show "Couldn’t read this receipt".
+- `bought_on` can be empty (not in the photos, or impossible). Then count the receipt on the day it was added, and let Edit receipt ask for it.
+- Adding photos reads the whole receipt again: amounts that somebody corrected are replaced, confirmed names stay.
+- Before Join (a person who was alone): delete the files in the `receipts` bucket too, like the item photos.
+- Large photos of a receipt that became complete by editing are still there. Delete them after that (keep the small ones).
+
 ## Still to decide or do, before building
 
-- The AI that reads the receipts: **Mistral 5 Flash**, chosen by Panos on 28 December 2026 after tests with real receipts (see `CHANGES-FROM-CHAT.md`,
-  "AI test page", also for the real price). The prompt and the code are in `design/receipt-reading/`. The key only as an Edge Function secret.
-- Receipts with more than 8 photos: read in groups of 5 (see `design/receipt-reading/PROMPT.md`). It works, but costs up to 4 US cents: Panos has to agree.
-- Tables for receipts and their lines, with RLS per household, money as `numeric(10,2)`, and who added it. The bucket `receipts` exists.
+- **AI:** Mistral 5 Flash, chosen by Panos on 28 December 2026 (see `CHANGES-FROM-CHAT.md`, "AI test page"). Through OpenRouter for now, not directly at Mistral: the
+  model is a preview, and Mistral's terms (4.3) allow training on everything sent to a preview, without a way to say no. When it's final: read the terms
+  again, and consider going directly. The key is only an Edge Function secret (`OPENROUTER_API_KEY`), with a credit limit at OpenRouter.
+- **Long receipts:** more than 8 photos are read in groups. Up to 4 US cents; Panos agreed on 28 December 2026.
+- **Small additions to the prompt, not tested yet.** Try them with the first real receipts, and leave out what doesn't help:
+  - "A barcode has 13 digits, sometimes 8. Copy every digit, also when the same digit is printed twice in a row." (In groups it often left one out.)
+  - ΦΑΡΙΝ ΛΑΚΤΕ = baby cereal (it said flour), ΠΕΡΛΕΣ = scent beads for the laundry (it said fabric softener).
+- **Privacy policy:** the new text is in `PRIVACY-RECEIPTS.md`, waiting for Panos.
 - The camera inside the app: test on Panos's Android phone and on an iPhone. If it isn't allowed or doesn't work, use the phone's own camera.
-- The privacy policy must say that receipt photos go to an AI provider. Panos approves the text first.
 - The design for Analytics comes after this.

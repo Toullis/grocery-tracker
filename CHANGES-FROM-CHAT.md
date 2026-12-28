@@ -101,8 +101,8 @@ the code around them are the first version of what the Edge Function will use.
 ($0.21 / $0.60 for 1 million tokens). So count on 0.6 to 0.8 US cents for a normal receipt and 2.1 to 2.4 for one with 12 photos, which is above Panos's
 limit of 1.5. The model is also a public preview (17 December 2026): price and behaviour can still change, so the model's name must be easy to replace.
 
-**Round 4** (28 December 2026, 5 receipts, everything read twice): **chosen: Mistral 5 Flash with prompt 2.** Prompt and code are saved in
-`design/receipt-reading/`, so deleting `ai-test/` loses nothing.
+**Round 4** (28 December 2026, 5 receipts, everything read twice): **chosen: Mistral 5 Flash with prompt 2.** Prompt and code are now in
+`supabase/functions/read-receipt/`, so deleting `ai-test/` loses nothing.
 - Prompt 2: the AI only copies and names, one short text line for each printed product; adding up, checking and joining equal products is done by
   code. It also has a short list of Cypriot abbreviations and brands.
 - Normal receipts (3 to 8 photos): 8 of 8 readings exactly right, 11 to 27 seconds, 0.3 to 0.7 US cents at Mistral's own price. Prompt 1 needed 29 to 57
@@ -117,17 +117,31 @@ limit of 1.5. The model is also a public preview (17 December 2026): price and b
   app would have called it Complete.
 
 **Long receipts:** more than 8 photos → groups, each group its own call of the Edge Function (limit: 150 seconds on the free plan). That is above
-Panos's limit of 1.5 US cents, so he has to agree; such receipts are rare.
-
-**Privacy, to check before building:** use a paid account, where Mistral doesn't train on what is sent, and check whether the terms make an exception for
-preview models. The test page asks OpenRouter only for servers that keep nothing (`zdr: true`).
+Panos's limit of 1.5 US cents; he agreed, because such receipts are rare.
 
 **No training of our own model** (Panos asked): an AI doesn't learn from the receipts we send. What gets better with use is the app's own memory: the
 name that somebody confirmed for a barcode.
 
+## Receipts: database and server code (written, not used yet)
+
+Asked for by Panos on 28 December 2026. Nothing of this is live, and the app doesn't call it. How it works: `design/RECEIPTS.md`, "How it's built on the server".
+- `supabase/009_receipts.sql`: receipts, their lines, remembered product names, costs and a limit of 20 readings a day.
+- `supabase/functions/read-receipt/index.ts`: reads the photos with AI.
+- `supabase/functions/delete-account/index.ts`: also deletes the receipt photos. Works with and without the new SQL.
+- `design/PRIVACY-RECEIPTS.md`: the draft of the privacy text. Panos approves it first; `privacy/index.html` is unchanged.
+
+Tested with all scripts (001-009) in a real Postgres 16, a pretend Supabase around it, and a pretend AI that gave the exact answers of round 4: five real receipts from
+photo to saved lines, corrections, incomplete and double receipts, an AI that is slow, down or talks nonsense, and what strangers may not see or do.
+Not tested: the real Supabase.
+
+**For Claude Code:** review these files too. **For Panos, when Receipts is built** (not before, nothing uses it):
+1. SQL Editor: run `009_receipts.sql`. The last line shows 5 | 4 | 3 | true.
+2. OpenRouter: a new key with a credit limit, and put it in Supabase as the secret `OPENROUTER_API_KEY`. Never in the chat or the repo.
+3. Deploy `read-receipt` (Verify JWT off) and `delete-account` again.
+
 ## Not changed
 
-- The stored data: no change to `groceryTracker:v1`, the sync or anything in Supabase.
+- The stored data: no change to `groceryTracker:v1`, the sync or anything in Supabase (the new SQL waits for Panos).
 - New on the phone: `groceryTracker:googleAnswer` and `item` in `groceryTracker:code` (localStorage), `groceryTracker:window` and
   `groceryTracker:started` (sessionStorage).
 

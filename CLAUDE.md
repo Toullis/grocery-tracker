@@ -35,9 +35,9 @@ Supabase and on the household's other phones. The screens always read from the l
   - "Confirm email" is a switch in Supabase; the app works with it on and off. See "Email code and Forgot password".
   - Google sign-in is set up in Google Cloud (the app's name and keys at Google) and in Supabase (Google switched on, and the app's
     addresses allowed as redirect URLs). Panos does that; Claude Code doesn't change it. See "Google sign-in".
-  - Storage: private buckets `item-photos` (see "Item photos"), `feedback-photos` (see "Send feedback") and `receipts` (not used yet).
+  - Storage: private buckets `item-photos` (see "Item photos"), `feedback-photos` (see "Send feedback") and `receipts` (not used yet; see `design/RECEIPTS.md`).
   - Edge Functions: `feedback-email`, called by a Database Webhook (see "Send feedback"), and `delete-account`, called by the app
-    (see "Delete account").
+    (see "Delete account"). `read-receipt` is written but not in Supabase yet.
 - **Workflow:** Panos asks Claude Code → Claude Code edits and commits locally on the `dev` branch →
   Panos tests on `localhost:8000` → Panos pushes `dev` with GitHub Desktop → Cloudflare updates the `dev` address → when a
   step is finished, Panos merges `dev` into `main` (the real app). Never commit to `main` directly.
@@ -59,7 +59,7 @@ Supabase and on the household's other phones. The screens always read from the l
   only change it when Panos asks. A change needs a new date in it and a new app version, or phones keep the old text.
   Everything in `pages.css` starts with `.web` or `.text`, so it can't change the app, which loads it too.
 - `fonts/` — Plus Jakarta Sans (latin, woff2) and its licence.
-- `design/` — the agreed design: `DESIGN.md`, `RECEIPTS.md` (Receipts, not built yet), `receipt-reading/` (its AI prompt and code) and `mockups/`. Reference only, not part of the app.
+- `design/` — the agreed design: `DESIGN.md`, `RECEIPTS.md` (Receipts: the app part isn't built yet), `PRIVACY-RECEIPTS.md` (its privacy text, a draft) and `mockups/`. Reference only, not part of the app.
 - `supabase/` — SQL and Edge Function code, kept for the record (run in the Supabase dashboard).
   Panos runs the SQL and deploys the functions; Claude Code doesn't.
   `supabase/emails/`: the texts of the emails with a code. Panos pastes them into the Supabase dashboard by hand.

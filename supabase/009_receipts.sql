@@ -1,0 +1,490 @@
+-- Grocery Tracker · Receipts: photos, lines, and the names the app remembers
+-- Run once in Supabase: SQL Editor → New query → paste all → Run.
+-- Needs 001-008 first. Safe to run again.
+--
+-- How it works (design/RECEIPTS.md):
+--   1. the phone uploads the photos and calls set_receipt_photos()
+--   2. the phone calls the Edge Function read-receipt; that one reads the photos with AI and saves the result here
+--   3. the phone hears about it through live updates on "receipts"
+-- Amounts and names are only changed through the functions below, so the rules are the same for everybody.
+
+-- ===== RECEIPTS =====
+-- state: new = photos are there, not read yet · reading · failed · twice = the same receipt may exist already · ready
+create table if not exists public.receipts (
+  id uuid primary key,                                         -- made on the phone, so a retry can't add it twice
+  household_id uuid not null references public.households(id) on delete cascade,
+  added_by uuid default auth.uid() references auth.users(id) on delete set null,
+  state text not null default 'new' check (state in ('new', 'reading', 'failed', 'twice', 'ready')),
+  failed_reason text,
+  twin_id uuid references public.receipts(id) on delete set null,  -- the receipt that looks the same
+  photos text[] not null check (cardinality(photos) between 1 and 30),
+  store text check (char_length(store) <= 60),
+  bought_on date,
+  bought_at time(0),
+  printed_total numeric(10,2) check (printed_total >= 0),      -- null = the total isn't in the photos
+  printed_items int check (printed_items >= 0),                -- null = not printed, or not in the photos
+  reading_id bigint,                                           -- the last reading; an older one may not save anything
+  read_started_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists receipts_household_idx on public.receipts (household_id, bought_on desc);
+
+create table if not exists public.receipt_lines (
+  id uuid primary key default gen_random_uuid(),
+  receipt_id uuid not null references public.receipts(id) on delete cascade,
+  position int not null,                                       -- the order on the paper
+  product_key text not null,                                   -- how the app recognises the product, see product_key()
+  barcode text,
+  printed text not null,                                       -- as on the paper, mostly Greek
+  name text not null check (char_length(name) between 1 and 100),
+  category_id text not null references public.categories(id),
+  unit text not null check (unit in ('pcs', 'kg')),
+  quantity numeric(10,3) not null check (quantity > 0),
+  price numeric(10,2) not null check (price >= 0),
+  discount numeric(10,2) not null default 0 check (discount >= 0),
+  paid numeric(10,2) not null,
+  unclear boolean not null default false                       -- the AI wasn't sure what it is, and nobody has answered yet
+);
+create index if not exists receipt_lines_receipt_idx on public.receipt_lines (receipt_id, position);
+create index if not exists receipt_lines_product_idx on public.receipt_lines (product_key);
+
+-- ===== THE APP'S MEMORY: ONE NAME FOR EACH PRODUCT =====
+-- The AI doesn't always give a product the same name. So the first name is kept, and a name that a person
+-- corrected or confirmed always wins (confirmed = true).
+create table if not exists public.product_names (
+  household_id uuid not null references public.households(id) on delete cascade,
+  product_key text not null,
+  name text not null check (char_length(name) between 1 and 100),
+  category_id text not null references public.categories(id),
+  confirmed boolean not null default false,
+  updated_at timestamptz not null default now(),
+  primary key (household_id, product_key)
+);
+create index if not exists product_names_shared_idx on public.product_names (product_key) where confirmed;
+
+-- ===== WHAT EACH READING COST, AND HOW MANY A DAY =====
+-- Only numbers, nothing about what was bought. Also the brake: every reading costs money.
+create table if not exists public.receipt_readings (
+  id bigint generated always as identity primary key,
+  receipt_id uuid references public.receipts(id) on delete set null,
+  household_id uuid references public.households(id) on delete set null,
+  user_id uuid references auth.users(id) on delete set null,
+  photos int not null,
+  started_at timestamptz not null default now(),
+  seconds numeric(6,1),
+  cost_usd numeric(10,6) not null default 0,
+  result text                                                  -- null = still busy, or it was stopped halfway
+);
+create index if not exists receipt_readings_day_idx on public.receipt_readings (started_at);
+
+-- A long receipt is read in groups of photos. The answers wait here until all groups are done.
+create table if not exists public.receipt_parts (
+  receipt_id uuid not null references public.receipts(id) on delete cascade,
+  part int not null,
+  answer jsonb not null,
+  primary key (receipt_id, part)
+);
+
+-- ===== HOW THE APP RECOGNISES A PRODUCT =====
+-- By barcode: it's the same in every shop. The last digit follows from the others, so a misread one is noticed.
+-- Codes that start with 2 belong to the shop itself (weighed products, sometimes with the weight inside): then by text.
+create or replace function public.product_key(p_barcode text, p_printed text) returns text
+language plpgsql immutable as $$
+declare
+  v_sum int := 0;
+  v_text text;
+begin
+  if p_barcode ~ '^([013-9][0-9]{7}|[013-9][0-9]{12})$' then
+    for i in 1..length(p_barcode) loop
+      v_sum := v_sum + substr(p_barcode, length(p_barcode) - i + 1, 1)::int * case when i % 2 = 0 then 3 else 1 end;
+    end loop;
+    if v_sum % 10 = 0 then
+      return p_barcode;
+    end if;
+  end if;
+  -- Greek and Latin letters that look the same become one letter: the AI reads "ΒΑJ" one time and "BAJ" the next
+  v_text := translate(upper(coalesce(p_printed, '')), 'ΆΈΉΊΌΎΏΪΫΑΒΕΖΗΙΚΜΝΟΡΣΤΥΧ', 'AEHIOYΩIYABEZHIKMNOPSTYX');
+  return 'text:' || left(regexp_replace(v_text, '[^A-Z0-9Α-Ω]', '', 'g'), 60);
+end $$;
+
+-- The name for each product: what this household confirmed, otherwise what at least two other households agree on,
+-- otherwise the name this household saw first. Other households only ever show up as that shared name.
+create or replace function public.known_products(p_household uuid, p_keys text[])
+returns table (product_key text, name text, category_id text)
+language sql stable security definer set search_path = public as $$
+  with wanted as (select distinct k from unnest(p_keys) as k),
+  shared as (
+    select distinct on (n.product_key) n.product_key, n.name, n.category_id
+    from public.product_names n join wanted w on w.k = n.product_key
+    where n.confirmed and n.household_id <> p_household
+    group by n.product_key, n.name, n.category_id
+    having count(*) >= 2
+    order by n.product_key, count(*) desc, max(n.updated_at) desc
+  )
+  select w.k,
+         case when own.confirmed or s.name is null then own.name else s.name end,
+         case when own.confirmed or s.name is null then own.category_id else s.category_id end
+  from wanted w
+  left join public.product_names own on own.household_id = p_household and own.product_key = w.k
+  left join shared s on s.product_key = w.k
+  where own.name is not null or s.name is not null;
+$$;
+
+create or replace function public.remember_product(p_household uuid, p_key text, p_name text, p_category text, p_confirmed boolean)
+returns void
+language sql security definer set search_path = public as $$
+  insert into public.product_names as n (household_id, product_key, name, category_id, confirmed)
+  select p_household, p_key, p_name, p_category, p_confirmed
+  where p_key <> 'text:'                                       -- no barcode and no text: nothing to recognise it by
+  on conflict (household_id, product_key) do update
+    set name = excluded.name, category_id = excluded.category_id, confirmed = true, updated_at = now()
+    where excluded.confirmed;                                  -- an AI name never replaces anything
+$$;
+
+-- ===== CALLED BY THE APP =====
+-- A new receipt, or more photos for one that is there. The photos are uploaded first:
+--   {household_id}/{receipt_id}/{number}-{random}.jpg        for the AI, longest side 2000 px
+--   {household_id}/{receipt_id}/{number}-{random}-small.jpg  to look at, longest side 1000 px
+create or replace function public.set_receipt_photos(p_receipt uuid, p_household uuid, p_photos text[]) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_member(p_household) then
+    raise exception 'Not a member';
+  end if;
+  if coalesce(cardinality(p_photos), 0) not between 1 and 30 then
+    raise exception 'Between 1 and 30 photos';
+  end if;
+  if exists (select 1 from unnest(p_photos) as p
+             where p is null or p !~ ('^' || p_household::text || '/' || p_receipt::text || '/[0-9]{1,2}-[A-Za-z0-9_]{6,40}\.jpg$')) then
+    raise exception 'Bad photo path';
+  end if;
+  insert into public.receipts as r (id, household_id, photos) values (p_receipt, p_household, p_photos)
+  on conflict (id) do update set photos = excluded.photos, updated_at = now()
+    where r.household_id = p_household and r.state <> 'reading';
+  if not found then
+    raise exception 'Receipt is busy';                         -- or it belongs to somebody else; no need to say which
+  end if;
+end $$;
+
+-- Edit product, and "Yes, it's right" (then with the values as they are)
+create or replace function public.save_receipt_line(
+  p_line uuid, p_name text, p_category text, p_quantity numeric, p_price numeric, p_discount numeric
+) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  v_line public.receipt_lines;
+  v_household uuid;
+  v_name text := btrim(coalesce(p_name, ''));
+begin
+  select l.* into v_line from public.receipt_lines l where l.id = p_line;
+  select household_id into v_household from public.receipts where id = v_line.receipt_id for update;
+  if v_household is null or not public.is_member(v_household) then
+    raise exception 'Not found';
+  end if;
+  update public.receipt_lines set
+    name = v_name, category_id = p_category, unclear = false,
+    quantity = p_quantity, price = p_price, discount = p_discount,
+    -- Shops round the weight times the price their own way. So the printed amount stays until a number is changed.
+    paid = case when (p_quantity, p_price, p_discount) = (quantity, price, discount) then paid
+                else round(p_quantity * p_price, 2) - p_discount end
+  where id = p_line;
+  -- The same product on another line of this receipt gets the same name
+  if v_line.product_key <> 'text:' then
+    update public.receipt_lines set name = v_name, category_id = p_category, unclear = false
+     where receipt_id = v_line.receipt_id and product_key = v_line.product_key and id <> p_line;
+  end if;
+  perform public.remember_product(v_household, v_line.product_key, v_name, p_category, true);
+  update public.receipts set updated_at = now() where id = v_line.receipt_id;
+end $$;
+
+create or replace function public.delete_receipt_line(p_line uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  v_receipt uuid;
+begin
+  select r.id into v_receipt from public.receipt_lines l join public.receipts r on r.id = l.receipt_id
+   where l.id = p_line and public.is_member(r.household_id);
+  if v_receipt is null then
+    raise exception 'Not found';
+  end if;
+  delete from public.receipt_lines where id = p_line;
+  update public.receipts set updated_at = now() where id = v_receipt;
+end $$;
+
+-- "Proceed anyway", when the receipt may exist already. twin_id stays, so the app doesn't ask again.
+create or replace function public.keep_receipt(p_receipt uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.receipts set state = 'ready', updated_at = now()
+   where id = p_receipt and state = 'twice' and public.is_member(household_id);
+  if not found then
+    raise exception 'Not found';
+  end if;
+end $$;
+
+-- ===== CALLED BY THE EDGE FUNCTION ONLY =====
+-- Starts a reading, or says why not. At most p_limit readings in 24 hours for a household and for a person.
+create or replace function public.start_reading(p_receipt uuid, p_user uuid, p_limit int) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_receipt public.receipts;
+  v_reading bigint;
+begin
+  select r.* into v_receipt from public.receipts r
+    join public.household_members m on m.household_id = r.household_id and m.user_id = p_user
+   where r.id = p_receipt for update of r;
+  if v_receipt.id is null then
+    raise exception 'Not found';
+  end if;
+  -- A reading that was stopped halfway never ends by itself. The server stops everything after 150 seconds.
+  if v_receipt.state = 'reading' and v_receipt.read_started_at > now() - interval '160 seconds' then
+    raise exception 'Already reading';
+  end if;
+  if (select count(*) from public.receipt_readings
+       where started_at > now() - interval '24 hours'
+         and (household_id = v_receipt.household_id or user_id = p_user)) >= p_limit then
+    raise exception 'Too many today';
+  end if;
+  insert into public.receipt_readings (receipt_id, household_id, user_id, photos)
+    values (p_receipt, v_receipt.household_id, p_user, cardinality(v_receipt.photos)) returning id into v_reading;
+  delete from public.receipt_parts where receipt_id = p_receipt;
+  update public.receipts
+     set state = 'reading', reading_id = v_reading, read_started_at = now(), failed_reason = null, updated_at = now()
+   where id = p_receipt;
+  return jsonb_build_object('reading', v_reading, 'photos', to_jsonb(v_receipt.photos));
+end $$;
+
+create or replace function public.note_reading(p_reading bigint, p_cost numeric, p_result text) returns void
+language sql security definer set search_path = public as $$
+  update public.receipt_readings
+     set cost_usd = cost_usd + coalesce(p_cost, 0),
+         result = coalesce(p_result, result),
+         seconds = extract(epoch from now() - started_at)
+   where id = p_reading;
+$$;
+
+-- Keeps the answer of one group. Only the last group gets all answers back; the others get null.
+create or replace function public.finish_part(p_receipt uuid, p_reading bigint, p_part int, p_parts int, p_answer jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  -- The lock makes the groups wait for each other, so two can't both think that they are the last
+  perform 1 from public.receipts where id = p_receipt and reading_id = p_reading and state = 'reading' for update;
+  if not found then
+    return null;
+  end if;
+  insert into public.receipt_parts (receipt_id, part, answer) values (p_receipt, p_part, p_answer)
+    on conflict (receipt_id, part) do update set answer = excluded.answer;
+  if (select count(*) from public.receipt_parts where receipt_id = p_receipt) < p_parts then
+    return null;
+  end if;
+  return (select jsonb_agg(answer order by part) from public.receipt_parts where receipt_id = p_receipt);
+end $$;
+
+-- p_head: { store, date, time, total, items }; empty ones are null.
+-- p_lines: [{ barcode, printed, name, category, unit, quantity, price, discount, paid, sure }]
+-- Returns { state, complete }, or null when the receipt was deleted or read again meanwhile.
+create or replace function public.save_receipt(p_receipt uuid, p_reading bigint, p_head jsonb, p_lines jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_receipt public.receipts;
+  v_twin uuid;
+begin
+  select * into v_receipt from public.receipts
+   where id = p_receipt and reading_id = p_reading and state = 'reading' for update;
+  if v_receipt.id is null then
+    return null;
+  end if;
+
+  delete from public.receipt_lines where receipt_id = p_receipt;
+  delete from public.receipt_parts where receipt_id = p_receipt;
+
+  with read as (
+    select l.*, n as position, public.product_key(l.barcode, l.printed) as key
+    from rows from (jsonb_to_recordset(p_lines) as (barcode text, printed text, name text, category text, unit text,
+      quantity numeric, price numeric, discount numeric, paid numeric, sure boolean)) with ordinality
+      as l(barcode, printed, name, category, unit, quantity, price, discount, paid, sure, n)
+  ),
+  known as (select * from public.known_products(v_receipt.household_id, (select array_agg(key) from read)))
+  insert into public.receipt_lines
+    (receipt_id, position, product_key, barcode, printed, name, category_id, unit, quantity, price, discount, paid, unclear)
+  select p_receipt, r.position, r.key, nullif(r.barcode, ''), left(r.printed, 100),
+         coalesce(k.name, r.name), coalesce(k.category_id, r.category),
+         r.unit, r.quantity, r.price, r.discount, r.paid,
+         k.name is null and not r.sure
+  from read r left join known k on k.product_key = r.key;
+
+  -- The first name of a new product, so that it's called the same next time
+  perform public.remember_product(v_receipt.household_id, l.product_key, l.name, l.category_id, false)
+    from public.receipt_lines l where l.receipt_id = p_receipt and not l.unclear order by l.position;
+
+  -- An empty value never replaces a good one: when photos are added later, the person may have typed it already
+  update public.receipts set
+    state = 'ready', failed_reason = null, updated_at = now(),
+    store = coalesce(nullif(p_head->>'store', ''), store),
+    bought_on = coalesce((p_head->>'date')::date, bought_on),
+    bought_at = coalesce((p_head->>'time')::time, bought_at),
+    printed_total = coalesce((p_head->>'total')::numeric, printed_total),
+    printed_items = coalesce((p_head->>'items')::int, printed_items)
+  where id = p_receipt returning * into v_receipt;
+
+  -- The same receipt twice? Date, time and total say enough; the shop's name only counts when there is no time.
+  if v_receipt.twin_id is null then
+    select id into v_twin from public.receipts o
+     where o.household_id = v_receipt.household_id and o.id <> p_receipt and o.state = 'ready'
+       and o.bought_on = v_receipt.bought_on and o.printed_total = v_receipt.printed_total
+       and (o.bought_at = v_receipt.bought_at
+            or (o.bought_at is null and v_receipt.bought_at is null and lower(o.store) = lower(v_receipt.store)))
+     order by o.created_at limit 1;
+    if v_twin is not null then
+      update public.receipts set state = 'twice', twin_id = v_twin where id = p_receipt;
+    end if;
+  end if;
+
+  return jsonb_build_object(
+    'state', case when v_twin is null then 'ready' else 'twice' end,
+    'complete', v_receipt.printed_total = (select sum(paid) from public.receipt_lines where receipt_id = p_receipt)
+  );
+end $$;
+
+-- A receipt that was read before keeps what it had
+create or replace function public.fail_reading(p_receipt uuid, p_reading bigint, p_reason text) returns void
+language sql security definer set search_path = public as $$
+  update public.receipts r
+     set state = case when exists (select 1 from public.receipt_lines l where l.receipt_id = r.id) then 'ready' else 'failed' end,
+         failed_reason = p_reason, updated_at = now()
+   where id = p_receipt and reading_id = p_reading and state = 'reading';
+$$;
+
+-- Delete account: the receipt photos of a household that goes with the account. Asked before delete_account_data(),
+-- because afterwards the household is gone. The receipts themselves go by themselves (on delete cascade).
+create or replace function public.account_receipt_photos(p_user uuid) returns text[]
+language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(o.name), '{}') from storage.objects o
+  where o.bucket_id = 'receipts'
+    and split_part(o.name, '/', 1) in (
+      select m.household_id::text from public.household_members m
+      where m.user_id = p_user
+        and not exists (select 1 from public.household_members x where x.household_id = m.household_id and x.user_id <> p_user)
+    );
+$$;
+
+-- ===== WHAT THE LIST OF RECEIPTS SHOWS =====
+-- The printed receipt is the truth: Complete = what was read adds up to the printed total.
+create or replace view public.receipt_overview with (security_invoker = true) as
+select r.id, r.household_id, r.added_by, r.state, r.failed_reason, r.twin_id, r.photos, r.store, r.bought_on, r.bought_at,
+       r.printed_total, r.printed_items, r.read_started_at, r.created_at, r.updated_at,
+       coalesce(r.printed_total, l.paid) as total,             -- shown, and counted in the month
+       l.paid as read_total, l.items as read_items, l.discount, l.unclear,
+       case when r.state <> 'ready' then null
+            when r.printed_total is null then 'total_missing'
+            when r.printed_total = l.paid then 'complete'
+            when l.items < r.printed_items then 'items_missing'
+            when l.items > r.printed_items then 'too_many_items'
+            else 'amounts_differ' end as status
+from public.receipts r
+cross join lateral (
+  select coalesce(sum(paid), 0) as paid, coalesce(sum(discount), 0) as discount,
+         coalesce(sum(case when unit = 'kg' then 1 else quantity end), 0)::int as items,  -- every weighing is one item
+         count(*) filter (where unclear)::int as unclear
+  from public.receipt_lines where receipt_id = r.id
+) l;
+
+-- ===== WHO CAN SEE AND CHANGE WHAT =====
+alter table public.receipts enable row level security;
+alter table public.receipt_lines enable row level security;
+alter table public.product_names enable row level security;     -- no rules: only the functions use it
+alter table public.receipt_readings enable row level security;  -- no rules: you read it in the dashboard
+alter table public.receipt_parts enable row level security;     -- no rules: only the functions use it
+
+revoke all on public.receipts, public.receipt_lines, public.product_names, public.receipt_readings, public.receipt_parts,
+  public.receipt_overview from anon, authenticated;
+grant select, delete on public.receipts to authenticated;
+grant update (store, bought_on, bought_at, printed_total, printed_items) on public.receipts to authenticated;  -- Edit receipt
+grant select on public.receipt_lines, public.receipt_overview to authenticated;
+
+drop policy if exists "receipts: members can view" on public.receipts;
+create policy "receipts: members can view" on public.receipts
+  for select to authenticated using (public.is_member(household_id));
+
+drop policy if exists "receipts: members can edit" on public.receipts;
+create policy "receipts: members can edit" on public.receipts
+  for update to authenticated using (public.is_member(household_id)) with check (public.is_member(household_id));
+
+drop policy if exists "receipts: members can delete" on public.receipts;
+create policy "receipts: members can delete" on public.receipts
+  for delete to authenticated using (public.is_member(household_id));
+
+-- Whoever can see the receipt can see its lines
+drop policy if exists "receipt lines: members can view" on public.receipt_lines;
+create policy "receipt lines: members can view" on public.receipt_lines
+  for select to authenticated using (exists (select 1 from public.receipts r where r.id = receipt_id));
+
+-- After Edit receipt: the time of the change, for the other phones
+create or replace function public.touch_receipt() returns trigger
+language plpgsql as $$
+begin
+  new.updated_at := now();
+  return new;
+end $$;
+drop trigger if exists receipts_touch on public.receipts;
+create trigger receipts_touch before update on public.receipts
+  for each row execute function public.touch_receipt();
+
+-- ===== PHOTO BUCKET (private) =====
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('receipts', 'receipts', false, 3145728, array['image/jpeg'])
+on conflict (id) do update set
+  public = false,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "receipt photos: members can view" on storage.objects;
+create policy "receipt photos: members can view" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'receipts' and public.is_member_path(name));
+
+drop policy if exists "receipt photos: members can add" on storage.objects;
+create policy "receipt photos: members can add" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'receipts' and public.is_member_path(name));
+
+drop policy if exists "receipt photos: members can delete" on storage.objects;
+create policy "receipt photos: members can delete" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'receipts' and public.is_member_path(name));
+
+-- ===== LIVE UPDATES =====
+-- Only "receipts": every change of a line also changes updated_at there
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables
+                 where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'receipts') then
+    alter publication supabase_realtime add table public.receipts;
+  end if;
+end $$;
+
+-- ===== ACCESS TO THE FUNCTIONS =====
+revoke all on function
+  public.product_key(text, text), public.known_products(uuid, text[]), public.remember_product(uuid, text, text, text, boolean),
+  public.set_receipt_photos(uuid, uuid, text[]), public.save_receipt_line(uuid, text, text, numeric, numeric, numeric),
+  public.delete_receipt_line(uuid), public.keep_receipt(uuid),
+  public.start_reading(uuid, uuid, int), public.note_reading(bigint, numeric, text),
+  public.finish_part(uuid, bigint, int, int, jsonb), public.save_receipt(uuid, bigint, jsonb, jsonb),
+  public.fail_reading(uuid, bigint, text), public.account_receipt_photos(uuid)
+  from public, anon, authenticated;
+grant execute on function
+  public.set_receipt_photos(uuid, uuid, text[]), public.save_receipt_line(uuid, text, text, numeric, numeric, numeric),
+  public.delete_receipt_line(uuid), public.keep_receipt(uuid) to authenticated;
+grant execute on function
+  public.start_reading(uuid, uuid, int), public.note_reading(bigint, numeric, text),
+  public.finish_part(uuid, bigint, int, int, jsonb), public.save_receipt(uuid, bigint, jsonb, jsonb),
+  public.fail_reading(uuid, bigint, text), public.account_receipt_photos(uuid) to service_role;
+
+-- ===== CHECK =====
+-- Should show one row: 5 | 4 | 3 | true
+select (select count(*) from pg_tables where schemaname = 'public' and rowsecurity
+          and tablename in ('receipts', 'receipt_lines', 'product_names', 'receipt_readings', 'receipt_parts')) as tables_locked,
+       (select count(*) from pg_policies where schemaname = 'public' and tablename in ('receipts', 'receipt_lines')) as rules,
+       (select count(*) from pg_policies where schemaname = 'storage' and policyname like 'receipt photos:%') as photo_rules,
+       not has_function_privilege('authenticated', 'public.save_receipt(uuid, bigint, jsonb, jsonb)', 'execute') as server_only;

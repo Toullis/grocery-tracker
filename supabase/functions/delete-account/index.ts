@@ -3,7 +3,8 @@
 // It checks who is signed in, then:
 //   1. delete_account_data()  (supabase/006_delete_account.sql): household data goes, feedback stays
 //      without who sent it, and it hands back the photo files to delete
-//   2. deletes those photo files (storage files can only be deleted through the Storage API)
+//   2. deletes those photo files, and the receipt photos of the same household (supabase/009_receipts.sql)
+//      (storage files can only be deleted through the Storage API)
 //   3. deletes the login, which also removes the profile
 //
 // Deploy with "Verify JWT" OFF: this function checks the sign-in itself (step 0), so it also works with
@@ -34,6 +35,10 @@ Deno.serve(async request => {
   const { data: { user }, error: userError } = token ? await admin.auth.getUser(token) : { data: { user: null }, error: null };
   if (userError || !user) return reply(401, { error: 'Not signed in' });
 
+  // The receipt photos: asked first, because after step 1 the household is gone. If this fails, the account still goes.
+  const { data: receiptPhotos, error: receiptError } = await admin.rpc('account_receipt_photos', { p_user: user.id });
+  if (receiptError) console.error('Receipt photos not found:', receiptError.message);
+
   // 1. The database part, all or nothing
   const { data: photos, error: dataError } = await admin.rpc('delete_account_data', { p_user: user.id });
   if (dataError) {
@@ -44,10 +49,12 @@ Deno.serve(async request => {
 
   // 2. Photo files of a household that no longer exists. If this fails, nobody can open them anyway
   //    (they belong to no household), so the account still goes. They show up in the log.
-  const paths: string[] = photos || [];
-  for (let i = 0; i < paths.length; i += 1000) {
-    const { error } = await admin.storage.from('item-photos').remove(paths.slice(i, i + 1000));
-    if (error) console.error('Photos not deleted:', error.message, paths.slice(i, i + 1000));
+  const files: [string, string[]][] = [['item-photos', photos || []], ['receipts', receiptPhotos || []]];
+  for (const [bucket, paths] of files) {
+    for (let i = 0; i < paths.length; i += 1000) {
+      const { error } = await admin.storage.from(bucket).remove(paths.slice(i, i + 1000));
+      if (error) console.error('Photos not deleted:', bucket, error.message, paths.slice(i, i + 1000));
+    }
   }
 
   // 3. The login. Its profile goes with it (on delete cascade); feedback loses its user (on delete set null).
