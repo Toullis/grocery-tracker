@@ -130,8 +130,8 @@ Receipts belong to the household: everyone sees the same ones. Signed out there 
 
 ## Still to decide or do, before building
 
-- Which AI reads the receipts: tested with real ones, Mistral 5 Flash recommended (see `CHANGES-FROM-CHAT.md`, "AI test page"). At most 1.5 US cents a
-  receipt. The key only as an Edge Function secret.
+- The AI that reads the receipts: **Mistral 5 Flash**, chosen by Panos on 28 December 2026 after tests with real receipts (see `CHANGES-FROM-CHAT.md`,
+  "AI test page", also for the real price). The final prompt comes from round 4. The key only as an Edge Function secret.
 - Receipts with more than about 8 photos take longer than Supabase's 150 seconds.
 - Tables for receipts and their lines, with RLS per household, money as `numeric(10,2)`, and who added it. The bucket `receipts` exists.
 - The camera inside the app: test on Panos's Android phone and on an iPhone. If it isn't allowed or doesn't work, use the phone's own camera.

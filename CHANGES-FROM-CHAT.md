@@ -65,8 +65,8 @@ The database, the AI key and the privacy policy need his laptop or his approval,
 
 `ai-test/index.html`, only on the `dev` address. Panos uses it on his phone to compare AI models on real receipts: price, speed, and whether the
 lines add up to the printed total. It has nothing to do with the app, and the app doesn't link to it. The key comes from his own OpenRouter
-account and stays in the browser tab; the photos come from his phone. The instructions for the AI (`PROMPT`) and the form of the answer
-(`SCHEMA`) are the first version of what the Edge Function will use.
+account and stays in the browser tab; the photos come from his phone. The instructions for the AI (`PROMPT_1`, `PROMPT_2` with `FORMAT`) and
+the code around them are the first version of what the Edge Function will use.
 
 **Round 1** (27 December 2026, 12 models, 3 receipts; one of them had 149 lines on 12 photos):
 - On the long receipt, Mistral 5 Flash and Gemini 3.8 Flash read every line and matched the printed total and number of items. Mistral is the
@@ -88,7 +88,7 @@ account and stays in the browser tab; the photos come from his phone. The instru
   put some barcodes at the wrong product. GPT-6 Luna had wrong totals on all three.
 - Supabase stops a function after 150 seconds on the free plan. So all photos in one question can't work for long receipts.
 
-**Round 3** (28 December 2026, the same 3 receipts, everything read twice): **recommended: Mistral 5 Flash, all photos in one question.** Waiting for Panos's yes.
+**Round 3** (28 December 2026, the same 3 receipts, everything read twice): **chosen: Mistral 5 Flash, all photos in one question.** Panos agreed the same day.
 - 6 of 6 readings were exactly right: every line, amount, total and number of items, also the receipt of 150 lines. Cost: 0.3 and 0.4 US cents for the
   short receipts, 1.0 to 1.2 for the long one. Give it room to answer: `max_tokens` 64000 (32000 was too little in round 2). Its thinking can't be switched off.
 - Barcodes: 94% right. Every misread one was caught by its check digit, so a wrong barcode never looks right.
@@ -97,8 +97,26 @@ account and stays in the browser tab; the photos come from his phone. The instru
 - Each photo as its own question, joined by code (`joinPhotos`), was fast but worse: the AI misread more without the other photos next to it, and Mistral
   thought too long about single photos. Not recommended, for any of the three models.
 
-**Still to solve:** receipts with more than about 8 photos. Idea: groups of 4 or 5 photos, at the same time, joined by code. Not tested yet.
-Otherwise: Supabase Pro (400 seconds), or a Cloudflare Worker.
+**Price correction** (28 December 2026): the costs above are with OpenRouter's "50% off", and no end date is given. Mistral's own price is double
+($0.21 / $0.60 for 1 million tokens). So count on 0.6 to 0.8 US cents for a normal receipt and 2.1 to 2.4 for one with 12 photos, which is above Panos's
+limit of 1.5. The model is also a public preview (17 December 2026): price and behaviour can still change, so the model's name must be easy to replace.
+
+**Round 4** (page ready, waiting for Panos's run): which prompt, the small sister Mistral 5 Nano (half the price), and long receipts.
+- Prompt 1 is the one of round 3, unchanged. Prompt 2 is new: the AI only copies and names, one short text line for each printed product
+  (`barcode|printed|name|…`); adding up, checking and joining equal products is done by code (`fromRows`, `combine`). Less thinking and a
+  shorter answer, so it should be faster and cheaper. It also has a short list of Cypriot abbreviations and brands.
+- The page shows both prompts, and Panos can write his own. The form of the answer is always added by the page.
+- Receipts with more than 8 photos are read in two ways: all at once, and in groups. Groups: first the AI puts small copies of the photos in order,
+  then groups of 5 are read at the same time (the last photo of a group is also the first of the next), and `joinPhotos` joins them.
+- Prompt 2 was written after seeing receipts 1 to 3, so they aren't a fair test of the names. Two receipts from November are added for that.
+
+**Still to solve:** receipts with more than about 8 photos (round 4 tests it). Otherwise: Supabase Pro (400 seconds), or a Cloudflare Worker.
+
+**Privacy, to check before building:** use a paid account, where Mistral doesn't train on what is sent, and check whether the terms make an exception for
+preview models. The test page asks OpenRouter only for servers that keep nothing (`zdr: true`).
+
+**No training of our own model** (Panos asked): an AI doesn't learn from the receipts we send. What gets better with use is the app's own memory: the
+name that somebody confirmed for a barcode.
 
 ## Not changed
 

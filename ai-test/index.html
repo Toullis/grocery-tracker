@@ -41,12 +41,15 @@
   .line { display: flex; gap: 10px; padding: 7px 0; border-top: 1px dashed var(--line); font-size: 14px; }
   .line small { display: block; }
   b { font-weight: 800; }
+  pre, textarea { width: 100%; margin: 4px 0 0; padding: 12px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre { max-height: 60vh; overflow: auto; }
+  textarea { min-height: 50vh; font-size: 16px; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <h1>AI test</h1>
-<p>Which AI reads our receipts best, and for how much?</p>
+<p>Which instructions work best, and is the cheaper AI good enough?</p>
 
 <section>
   <h2>1. Connect OpenRouter</h2>
@@ -64,9 +67,16 @@
 </section>
 
 <section>
-  <h2>3. Ways to read</h2>
-  <p>Price for 1 million tokens: reading / writing.</p>
+  <h2>3. What to test</h2>
+  <p>Flash and Nano are two AI models of Mistral; Nano costs half. The price is for 1 million tokens: reading / writing.</p>
   <div id="models"></div>
+  <details><summary>See prompt 1 (used until now)</summary><pre id="prompt-1"></pre></details>
+  <details><summary>See prompt 2 (shorter work for the AI)</summary><pre id="prompt-2"></pre></details>
+  <details id="own"><summary>Write your own prompt</summary>
+    <p>It starts as a copy of prompt 2. Change what you like: it’s saved on this phone. The page adds the form of the answer by itself.</p>
+    <textarea id="own-prompt" spellcheck="false" aria-label="Your own prompt"></textarea>
+    <button type="button" id="own-reset" class="link">Start again from prompt 2</button>
+  </details>
 </section>
 
 <section>
@@ -78,7 +88,7 @@
 
 <section id="results" hidden>
   <h2>Results</h2>
-  <p>Complete = the lines add up to the total and the number of items printed on the receipt.</p>
+  <p>Complete = the lines add up to the total and the number of items printed on the receipt. Tap a receipt to see the names.</p>
   <div id="list"></div>
   <button type="button" id="again" class="light wide" hidden>Try the failed ones again</button>
   <button type="button" id="save" class="wide">Save the results</button>
@@ -91,30 +101,29 @@
   const API = 'https://openrouter.ai/api/v1';
   const KEY = 'aiTest:key';           // sessionStorage: gone when the tab closes
   const VERIFIER = 'aiTest:verifier';  // localStorage: Chrome can open the answer in another window
-  const RESULTS = 'aiTest:results4';  // a new number after every change of the instructions: old results can't be compared
+  const RESULTS = 'aiTest:results5';  // a new number after every change of the instructions: old results can't be compared
   const PHOTO_SIZE = 2000;            // longest side in pixels: small letters stay readable, the upload stays small
-  const AT_ONCE = 2;                  // receipts at the same time; photo by photo makes that up to 24 questions
+  const OWN = 'aiTest:ownPrompt';     // localStorage: the person's own text must survive a closed tab
+  const LONG = 8;                     // more photos than this take too long in one question (Supabase stops at 150 seconds)
+  const GROUP = 5;                    // photos in a group; the last one of a group is also the first one of the next
+  const AT_ONCE = 3;                  // receipts at the same time; photo by photo makes that up to 24 questions
   const RUNS = 2;                     // read everything twice: a good model gives the same answer again
   const TIMEOUT_MS = 360000;
 
-  // Round 3. In round 2 Mistral was best, but on 12 photos at once it used up its whole answer with thinking.
-  // each: one question per photo, all at the same time; the page joins the answers (joinPhotos). No thinking needed.
+  // Round 4: which prompt, and is the small sister (Nano, half the price) good enough?
+  // Receipts with more than LONG photos are read in two ways: all photos in one question, and in groups.
   const MODELS = [
-    { key: 'mistral-each', id: 'mistralai/mistral-5-flash', name: 'Mistral 5 Flash, photo by photo', prices: [0.105, 0.30], each: true, effort: 'none' },
-    { key: 'mistral-none', id: 'mistralai/mistral-5-flash', name: 'Mistral 5 Flash, all at once, no thinking', prices: [0.105, 0.30], effort: 'none' },
-    { key: 'haiku-each', id: 'anthropic/claude-haiku-5.5', name: 'Claude Haiku 5.5, photo by photo', prices: [0.10, 0.50], each: true, effort: 'none' },
-    { key: 'luna-each', id: 'openai/gpt-6-luna', name: 'GPT-6 Luna, photo by photo', prices: [0.10, 0.50], each: true, effort: 'none' }
+    { key: 'flash-2', id: 'mistralai/mistral-5-flash', name: 'Flash, prompt 2', prices: [0.105, 0.30], prompt: 2, on: true },
+    { key: 'nano-2', id: 'mistralai/mistral-5-nano', name: 'Nano, prompt 2', prices: [0.0525, 0.15], prompt: 2, on: true },
+    { key: 'flash-1', id: 'mistralai/mistral-5-flash', name: 'Flash, prompt 1', prices: [0.105, 0.30], prompt: 1 },
+    { key: 'flash-own', id: 'mistralai/mistral-5-flash', name: 'Flash, own prompt', prices: [0.105, 0.30], prompt: 'own' }
   ];
 
   const CATEGORIES = ['fruit_veg', 'bakery', 'dairy_coldcuts', 'meat_fish', 'frozen', 'pantry', 'breakfast', 'snacks', 'coffee_tea', 'drinks', 'alcohol', 'household', 'personal_care', 'baby', 'pets', 'other'];
 
-  // The first and the last part differ: all photos in one question, or one photo that is a part of the receipt
+  // Prompt 1: used in round 3, 6 of 6 readings right. Don't change it, or the comparison is gone.
   const ALL = `You read supermarket receipts from Cyprus. The photos show ONE receipt, in one or more parts, in any order.
 Parts often overlap: the same printed line can be on two photos. Count such a line once. But the same product can also be printed two or more times because the customer bought several: those all count.`;
-
-  const ONE = `You read supermarket receipts from Cyprus. This photo shows ONE PART of a receipt. Other photos show the rest.
-Give the products from top to bottom, every printed product as its own line, also when the same product is printed twice. Never add lines together.
-Leave out a product at the top or bottom edge when its name or its amount is cut off.`;
 
   const RULES = `Read only this receipt. Ignore everything else in the photo, such as a keyboard, a screen, a hand, a card slip or the back of the paper.
 
@@ -139,7 +148,58 @@ Answer with JSON only: {"store","date","time","printed_total","printed_items","l
   const TOGETHER = `Put lines with the same barcode and the same price in one line, with the quantity and the discounts added up. Different barcodes are different products, also when the text is the same. Never do that with weighed products: each weighing stays its own line.
 At the end, check that all "paid" together make printed_total, and that the pieces make printed_items (a weighed product counts as 1). If not, look at the photos again. Never invent or change a line to make it fit.`;
 
-  const prompt = each => each ? `${ONE}\n${RULES}` : `${ALL}\n${RULES}\n\n${TOGETHER}`;
+  const PROMPT_1 = `${ALL}\n${RULES}\n\n${TOGETHER}`;
+
+  // Prompt 2: the AI only copies and names. Adding up, checking and joining equal products is done by code: that saves its thinking time.
+  const PROMPT_2 = `You read photos of one supermarket receipt from Cyprus and list what was bought.
+
+HOW TO READ
+The photos show the receipt in parts. They can be in any order and they overlap: the end of one part is often the start of the next. Follow the receipt from top to bottom. Where two photos overlap, go on after the last product you already have, so that every printed product is in your list exactly once. A product that is printed twice on the receipt stays two rows.
+Copy what is printed. Don't calculate and don't check totals: the app does that.
+Read only the receipt. Ignore a table, a keyboard, a screen, a hand or another paper.
+Leave empty what you can't see. Never guess a total, a number or a barcode.
+
+NAMES
+Give every product a short English name, the way a shopper would say it: brand, product, and the size only when it is clear. Examples: "Charalambides Christis yoghurt", "Johnson's bath foam", "Barilla linguine 500 g".
+The printed text is often cut off or shortened. Work out the real product. Leave out letters and numbers you can't explain, such as "29X" or "16s".
+Greek on receipts: ΑΦΡΟΝ = bath foam, ΜΑΛΑΚΤ = fabric softener, ΣΕΡΒ or ΣΕΡΒΙΕΤ = sanitary pads, ΧΑΡΤΟΜ = tissues, ΜΩΡΟΜΑΝ = baby wipes, ΡΟΦ.ΣΟ = hot chocolate, ΟΔ/ΤΣΑ = toothpaste, ΡΥΖΟΓΚ = rice cakes, ΕΛΑΙΟΛ = olive oil, ΣΑΚΟΥΛ = bags, ΕΝΤΑΜ = Edam cheese, ΕΙΣ. = imported, H/PRO = high protein, Χ/ΖΑΧ = no sugar, ΞΥ = vinegar. In Latin letters: AYGA = eggs, AMYGDALO = almonds, KANELLA = cinnamon, TYROPITAK = small cheese pies, LOUKANIKOP = sausage pies.
+Brands: ΧΑΡ-ΚΡΙΣΤ or CHARAL/CHRISTIS = Charalambides Christis, LVQR = La Vache Qui Rit, ΧΡΥΣΟΔΑΛΙΑ or XRYSODALIA = Chrysodalia, SN/JACKS = Snack a Jacks, JS = Johnson's, NR = Neutro Roberts, ΜΠΑΡΜΠΑ ΣΤΑΘΗΣ or MPARMPA STATHIS = Barba Stathis (frozen vegetables), ΧΡΥΣΗ ΖΥΜΗ or XRYSH ZYMH = Chrysi Zymi (frozen pastry), OROS MAXAIRA = Oros Machairas (honey).
+The VAT next to the price helps. 19% or C: never ordinary food, but cleaning, paper, cosmetics, soft drinks or alcohol. 0%, 5%, A or D: mostly food, also sanitary pads.
+
+CATEGORIES
+fruit_veg: fresh fruit, vegetables, salads, herbs
+bakery: bread, pitta, tortillas, croissants
+dairy_coldcuts: milk, yoghurt, eggs, all cheese, butter, ham, salami
+meat_fish: fresh chicken, meat, mince, fish
+frozen: frozen food, pizza, ice cream
+pantry: pasta, rice, flour, tins, oils, sauces, spices, stock
+breakfast: cereal, muesli, honey, jam, peanut butter
+snacks: crisps, chocolate, biscuits, nuts, all bars, gum
+coffee_tea: coffee, tea, hot chocolate
+drinks: water, soft drinks, juice, iced tea
+alcohol: wine, beer, spirits
+household: cleaners, laundry, toilet paper, tissues, bags, foil
+personal_care: shampoo, soap, toothpaste, deodorant, sanitary pads
+baby: nappies, baby wipes, baby food
+pets: pet food, litter
+other: anything else
+
+SURE
+Say "no" when you aren't certain what the product is. An honest "no" is better than a wrong name.`;
+
+  // Added under prompt 2 and under the person's own prompt, so nobody can break the form of the answer by accident
+  const FORMAT = `ANSWER
+JSON only: {"store","date","time","printed_total","printed_items","rows"}
+store: the supermarket's name in English letters. date: YYYY-MM-DD (printed as day/month/year). time: HH:MM. printed_total: the amount to pay (ΣΥΝΟΛΟ, Total). printed_items: the number of items sold (ΠΩΛΗΘΕΝΤΑ ΕΙΔΗ, Number of Items). Use "" or 0 for what isn't visible.
+rows: one text for each printed product, with exactly these 10 parts and | between them:
+barcode|printed|name|category|unit|quantity|price|amount|discount|sure
+barcode: the number on the line above the product's name, or nothing. printed: the product text as printed. unit: pcs, or kg for weighed products. quantity: pieces or kilos. price: for one piece or one kilo. amount: the amount printed at the right, before discount. discount: what is taken off this product (a line such as ΕΚΠΤ. under it, or the negative amount under FROM ... TO ...), as a positive number, or 0. sure: yes or no.
+Use a point in numbers. Example: 5292530008471|ΓΑΛΑ H/PRO.1L|High-protein milk 1 L|dairy_coldcuts|pcs|1|2.00|2.00|0.14|yes`;
+
+  const PART = 'These photos show only a part of the receipt; other photos show the rest. Leave out a product at the very top or bottom when its name or its amount is cut off.';
+
+  const ownPrompt = () => localStorage.getItem(OWN) ?? PROMPT_2;
+  const promptText = (model, part) => model.prompt === 1 ? PROMPT_1 : [model.prompt === 2 ? PROMPT_2 : ownPrompt(), part ? PART : '', FORMAT].filter(Boolean).join('\n\n');
 
   const text = { type: 'string' };
   const number = { type: 'number' };
@@ -152,7 +212,10 @@ At the end, check that all "paid" together make printed_total, and that the piec
     }) }
   });
 
-  let receipts = [[], [], []];  // each one a list of photos as data: addresses
+  const ROWS = object({ store: text, date: text, time: text, printed_total: number, printed_items: { type: 'integer' }, rows: { type: 'array', items: text } });
+  const ORDER = object({ order: { type: 'array', items: { type: 'integer' } } });
+
+  let receipts = [[], [], [], []];  // each one a list of photos as data: addresses
   let results = JSON.parse(sessionStorage.getItem(RESULTS) || '[]');
   let busy = false;
 
@@ -204,11 +267,11 @@ At the end, check that all "paid" together make printed_total, and that the piec
   /* ---------- 2. Photos ---------- */
 
   // Smaller, and without the place where the photo was taken
-  async function shrink(file) {
+  async function shrink(file, size = PHOTO_SIZE) {
     const image = new Image();
     image.src = URL.createObjectURL(file);
     await image.decode();
-    const scale = Math.min(1, PHOTO_SIZE / Math.max(image.naturalWidth, image.naturalHeight));
+    const scale = Math.min(1, size / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(image.naturalWidth * scale);
     canvas.height = Math.round(image.naturalHeight * scale);
@@ -230,7 +293,7 @@ At the end, check that all "paid" together make printed_total, and that the piec
         if (!input.files.length) return;
         pick.textContent = 'One moment…';
         try {
-          receipts[i] = await Promise.all([...input.files].map(shrink));
+          receipts[i] = await Promise.all([...input.files].map(file => shrink(file)));
         } catch {
           alert('One of these photos can’t be opened.');
         }
@@ -267,8 +330,9 @@ At the end, check that all "paid" together make printed_total, and that the piec
     const off = new Set(MODELS.filter(model => model.box && !model.box.checked).map(model => model.key));
     $('models').replaceChildren(...MODELS.map(model => {
       const label = element('label', 'model');
-      model.box = Object.assign(element('input'), { type: 'checkbox', checked: !model.missing && !off.has(model.key), disabled: !!model.missing, onchange: showPlan });
+      model.box = Object.assign(element('input'), { type: 'checkbox', checked: !model.missing && (model.shown ? !off.has(model.key) : !!model.on), disabled: !!model.missing, onchange: showPlan });
       const price = model.missing ? 'not available' : model.prices.map(p => `$${+p.toFixed(3)}`).join(' / ');
+      model.shown = true;
       label.append(model.box, element('span', 'grow', model.name), element('small', '', price));
       return label;
     }));
@@ -283,22 +347,23 @@ At the end, check that all "paid" together make printed_total, and that the piec
     const filled = receipts.filter(photos => photos.length).length;
     const count = chosenModels().length;
     $('plan').textContent = !connected ? 'First connect OpenRouter.' : !filled ? 'First choose the photos.'
-      : `${count} ways read ${filled} receipt${filled > 1 ? 's' : ''}, ${RUNS} times each. This takes a few minutes. Keep this page open and don’t switch to another app.`;
+      : `${filled} receipt${filled > 1 ? 's' : ''}, ${count} test${count > 1 ? 's' : ''}, everything ${RUNS} times. This takes a few minutes. Keep this page open and don’t switch to another app.`;
     $('start').disabled = busy || !connected || !filled || !count;
     $('start').textContent = busy ? 'Busy…' : results.length ? 'Run it once more' : 'Start the test';
   }
 
   /* ---------- 4. The test ---------- */
 
-  async function ask(model, photos, strict, effort) {
+  // asked = { content, form }: what to send, and the form of the answer
+  async function ask(model, asked, strict, effort) {
     const body = {
       model: model.id,
-      messages: [{ role: 'user', content: [{ type: 'text', text: prompt(model.each) }, ...photos.map(url => ({ type: 'image_url', image_url: { url } }))] }],
-      max_tokens: model.each ? 16000 : 64000, // a receipt of 150 lines is a long answer, and thinking counts too
+      messages: [{ role: 'user', content: asked.content }],
+      max_tokens: 64000, // a receipt of 150 lines is a long answer, and thinking counts too
       reasoning: { effort },
-      provider: { data_collection: 'deny' }  // leaves out companies that may keep the photos to train on
+      provider: { data_collection: 'deny', zdr: true }  // only where the photos are neither kept nor used to train an AI
     };
-    if (strict) body.response_format = { type: 'json_schema', json_schema: { name: 'receipt', strict: true, schema: SCHEMA } };
+    if (strict) body.response_format = { type: 'json_schema', json_schema: { name: 'receipt', strict: true, schema: asked.form } };
     const started = Date.now();
     const response = await fetch(`${API}/chat/completions`, {
       method: 'POST',
@@ -320,18 +385,17 @@ At the end, check that all "paid" together make printed_total, and that the piec
     while (!navigator.onLine || document.visibilityState !== 'visible') await wait(1000);
   }
 
-  async function read(model, photos, { tries = 3, strict = true, effort = model.effort } = {}) {
+  async function read(model, asked, { tries = 3, strict = true, effort = 'low' } = {}) {
     try {
-      return { answer: await ask(model, photos, strict, effort), strict, effort };
+      return { answer: await ask(model, asked, strict, effort), strict, effort };
     } catch (error) {
       if (tries < 2) throw error;
       const next = { tries: tries - 1, strict, effort };
       if (error instanceof TypeError) await connection();
       else if (error.status === 429 || error.status >= 500) await wait(8000 + Math.random() * 6000); // busy: a little later, and not all at the same moment
-      else if ((error.status === 400 || error.status === 404) && effort === 'none') next.effort = 'low'; // it can't do without thinking
       else if (error.status === 400 || error.status === 404) next.strict = false;                        // it can't do a fixed form
       else throw error;
-      return read(model, photos, next);
+      return read(model, asked, next);
     }
   }
 
@@ -342,14 +406,14 @@ At the end, check that all "paid" together make printed_total, and that the piec
   }
 
   // One question: { data } or { error }, with what it cost
-  async function question(model, photos) {
+  async function question(model, asked) {
     const result = {};
     try {
-      const { answer, strict, effort } = await read(model, photos);
+      const { answer, strict, effort } = await read(model, asked);
       const content = answer.choices[0].message.content || '';
       Object.assign(result, { strict, effort, provider: answer.provider, usage: answer.usage, cost: answer.usage?.cost ?? 0, stopped: answer.choices[0].finish_reason, seconds: answer.seconds });
       try { result.data = parse(content); } catch { /* below */ }
-      if (!Array.isArray(result.data?.lines)) Object.assign(result, { data: undefined, error: result.stopped === 'length' ? 'The answer was cut off' : 'No readable answer', raw: content.slice(0, 2000) });
+      if (!result.data || !Object.values(result.data).some(Array.isArray)) Object.assign(result, { data: undefined, error: result.stopped === 'length' ? 'The answer was cut off' : 'No readable answer', raw: content.slice(0, 2000) });
     } catch (error) {
       result.error = error.name === 'TimeoutError' ? `Too slow: more than ${TIMEOUT_MS / 60000} minutes` : error.message;
       result.status = error.status;
@@ -357,18 +421,44 @@ At the end, check that all "paid" together make printed_total, and that the piec
     return result;
   }
 
-  async function runOne({ model, photos, receipt, run }) {
-    const result = { run, model: model.key, name: model.name, receipt, photos: photos.length };
-    if (!model.each) {
-      Object.assign(result, await question(model, photos));
-    } else {
-      const started = Date.now();
-      const parts = await Promise.all(photos.map(photo => question(model, [photo])));
-      const bad = parts.find(part => part.error);
-      Object.assign(result, { parts, cost: parts.reduce((sum, part) => sum + (part.cost || 0), 0), seconds: Math.round((Date.now() - started) / 100) / 10 });
-      if (bad) Object.assign(result, { error: `Photo ${parts.indexOf(bad) + 1}: ${bad.error}`, status: bad.status });
-      else result.data = joinPhotos(parts.map(part => part.data));
-    }
+  const picture = url => ({ type: 'image_url', image_url: { url } });
+
+  async function readPhotos(model, photos, part = false) {
+    const result = await question(model, { content: [{ type: 'text', text: promptText(model, part) }, ...photos.map(picture)], form: model.prompt === 1 ? SCHEMA : ROWS });
+    if (result.data?.rows) Object.assign(result, { rows: result.data.rows, data: fromRows(result.data) });
+    return result;
+  }
+
+  // Which photo comes first? The photos of the gallery can be in any order. Small copies are enough for this.
+  async function inOrder(model, photos) {
+    const small = await Promise.all(photos.map(async photo => shrink(await (await fetch(photo)).blob(), 1000)));
+    const content = [{ type: 'text', text: `These ${photos.length} photos show parts of one receipt, and the parts overlap. In which order do they come, from the top of the receipt to the bottom? Look at the first and the last product of every photo. Answer with JSON only: {"order": [the numbers of the photos]}` }];
+    small.forEach((photo, i) => content.push({ type: 'text', text: `Photo ${i + 1}` }, picture(photo)));
+    const result = await question(model, { content, form: ORDER });
+    const order = (result.data?.order || []).map(n => n - 1);
+    result.found = new Set(order).size === photos.length && order.every(i => photos[i]);
+    return { ...result, data: undefined, order, photos: result.found ? order.map(i => photos[i]) : photos };
+  }
+
+  async function inGroups(model, photos) {
+    const first = await inOrder(model, photos);
+    const groups = [];
+    for (let i = 0; i < photos.length - 1; i += GROUP - 1) groups.push(first.photos.slice(i, i + GROUP));
+    const parts = await Promise.all(groups.map(group => readPhotos(model, group, true)));
+    const bad = parts.find(part => part.error);
+    const all = [first, ...parts];
+    const result = { order: first.order, orderFound: first.found, orderSeconds: first.seconds, parts, cost: all.reduce((sum, part) => sum + (part.cost || 0), 0) };
+    if (bad) return { ...result, error: `Group ${parts.indexOf(bad) + 1}: ${bad.error}`, status: bad.status };
+    return { ...result, data: joinPhotos(parts.map(part => part.data)) };
+  }
+
+  async function runOne({ model, photos, receipt, run, groups }) {
+    const started = Date.now();
+    const result = { run, model: model.key + (groups ? '-groups' : ''), way: model.key, groups, name: model.name + (groups ? ', in groups' : ''), receipt, photos: photos.length };
+    if (model.prompt === 'own') result.ownPrompt = ownPrompt();
+    Object.assign(result, groups ? await inGroups(model, photos) : await readPhotos(model, photos));
+    if (!groups && result.data && model.prompt !== 1) result.data.lines = combine(result.data.lines);
+    if (groups) result.seconds = Math.round((Date.now() - started) / 100) / 10;
     results.push(result);
     try { sessionStorage.setItem(RESULTS, JSON.stringify(results)); } catch { /* full: they are still on the screen */ }
   }
@@ -461,6 +551,36 @@ At the end, check that all "paid" together make printed_total, and that the piec
     return seen.sort((a, b) => seen.filter(value => value === b).length - seen.filter(value => value === a).length)[0];
   };
 
+  // "barcode|printed|name|category|unit|quantity|price|amount|discount|sure" -> a line. What is paid is worked out here, not by the AI.
+  function fromRows({ rows, ...receipt }) {
+    const amount = value => Math.abs(parseFloat(String(value).replace(',', '.').replace(/[^\d.-]/g, ''))) || 0;
+    const lines = [];
+    let broken = 0;
+    for (const row of rows) {
+      const parts = String(row).split('|').map(part => part.trim());
+      if (parts.length !== 10) { broken += 1; continue; }
+      const [barcode, printed, name, category, unit, quantity, price, total, discount, sure] = parts;
+      const line = { barcode, printed, name, category: CATEGORIES.includes(category) ? category : 'other', unit: unit === 'kg' ? 'kg' : 'pcs', quantity: amount(quantity) || 1, price: amount(price), discount: amount(discount), sure: sure.toLowerCase() !== 'no' };
+      line.paid = Math.round((amount(total) - line.discount) * 100) / 100;
+      if (Math.abs(line.quantity * line.price - amount(total)) > 0.02) line.differs = true; // quantity, price and amount don't agree: one of them is misread
+      lines.push(line);
+    }
+    return { ...receipt, broken, lines };
+  }
+
+  // Add up the lines of the same product. Every weighing stays its own line: the store counts it as an item.
+  function combine(all) {
+    const lines = [];
+    for (const { edge, ...line } of all) {
+      const same = line.unit === 'pcs' && lines.find(other => other.unit === 'pcs' && Math.abs(other.price - line.price) < 0.005
+        && (goodBarcode(line.barcode) && goodBarcode(other.barcode) ? other.barcode === line.barcode : plain(other.printed) === plain(line.printed)));
+      if (!same) { lines.push({ ...line }); continue; }
+      for (const amount of ['quantity', 'discount', 'paid']) same[amount] = Math.round((same[amount] + line[amount]) * 100) / 100;
+      if (!goodBarcode(same.barcode)) same.barcode = line.barcode;
+    }
+    return lines;
+  }
+
   function joinPhotos(photos) {
     let parts = photos.map(photo => photo.lines.map((line, i, all) => ({ ...line, barcode: String(line.barcode).replace(/\D/g, ''), edge: i === 0 || (i === all.length - 1 && !photo.printed_total) }))).filter(lines => lines.length);
     // Join the two parts that share most, again and again. So it doesn't matter in which order the photos were taken.
@@ -477,20 +597,11 @@ At the end, check that all "paid" together make printed_total, and that the piec
       parts = parts.filter((_, i) => i !== best.a && i !== best.b);
       parts.push(joined);
     }
-    // Now add up the lines of the same product. Every weighing stays its own line: the store counts it as an item.
-    const lines = [];
-    for (const { edge, ...line } of parts.flat()) {
-      const same = line.unit === 'pcs' && lines.find(other => other.unit === 'pcs' && Math.abs(other.price - line.price) < 0.005
-        && (goodBarcode(line.barcode) && goodBarcode(other.barcode) ? other.barcode === line.barcode : plain(other.printed) === plain(line.printed)));
-      if (!same) { lines.push({ ...line }); continue; }
-      for (const amount of ['quantity', 'discount', 'paid']) same[amount] = Math.round((same[amount] + line[amount]) * 100) / 100;
-      if (!goodBarcode(same.barcode)) same.barcode = line.barcode;
-    }
     return {
       store: mostSeen(photos.map(photo => photo.store)) || '', date: mostSeen(photos.map(photo => photo.date)) || '', time: mostSeen(photos.map(photo => photo.time)) || '',
       printed_total: mostSeen(photos.map(photo => photo.printed_total)) || 0, printed_items: mostSeen(photos.map(photo => photo.printed_items)) || 0,
       separate_parts: parts.length, // more than 1: photos that don't overlap, so something can be missing between them
-      lines
+      lines: combine(parts.flat())
     };
   }
 
@@ -498,14 +609,17 @@ At the end, check that all "paid" together make printed_total, and that the piec
 
   function start() {
     const run = Math.max(0, ...results.map(result => result.run)) + 1;
-    const jobs = n => chosenModels().flatMap(model => receipts.map((photos, i) => ({ model, photos, receipt: i + 1, run: run + n })).filter(job => job.photos.length));
+    const jobs = n => chosenModels().flatMap(model => receipts.flatMap((photos, i) => {
+      const job = { model, photos, receipt: i + 1, run: run + n };
+      return !photos.length ? [] : photos.length > LONG && model.prompt !== 1 ? [job, { ...job, groups: true }] : [job];
+    }));
     return work(Array.from({ length: RUNS }, (_, n) => jobs(n)).flat());
   }
 
   const failed = () => results.filter(result => !result.data && receipts[result.receipt - 1]?.length);
 
   function again() {
-    const jobs = failed().map(({ model, receipt, run }) => ({ model: MODELS.find(({ key }) => key === model), photos: receipts[receipt - 1], receipt, run }));
+    const jobs = failed().map(({ way, receipt, run, groups }) => ({ model: MODELS.find(({ key }) => key === way), photos: receipts[receipt - 1], receipt, run, groups }));
     results = results.filter(result => !failed().includes(result));
     return work(jobs);
   }
@@ -612,7 +726,7 @@ At the end, check that all "paid" together make printed_total, and that the piec
   }
 
   async function save() {
-    const content = JSON.stringify({ made: new Date().toISOString(), photoSize: PHOTO_SIZE, round: 3, results }, null, 1);
+    const content = JSON.stringify({ made: new Date().toISOString(), photoSize: PHOTO_SIZE, round: 4, results }, null, 1);
     const file = new File([content], 'ai-test-results.txt', { type: 'text/plain' }); // phones share .txt, but not .json
     if (navigator.canShare?.({ files: [file] })) {
       try { await navigator.share({ files: [file] }); return; } catch (error) { if (error.name === 'AbortError') return; }
@@ -621,6 +735,16 @@ At the end, check that all "paid" together make printed_total, and that the piec
     link.click();
   }
 
+  $('prompt-1').textContent = PROMPT_1;
+  $('prompt-2').textContent = `${PROMPT_2}\n\n${FORMAT}`;
+  $('own-prompt').value = ownPrompt();
+  $('own-prompt').oninput = () => {
+    localStorage.setItem(OWN, $('own-prompt').value);
+    const own = MODELS.find(model => model.prompt === 'own');
+    if (own.box && !own.missing) own.box.checked = true; // changed it: then it should be tested
+    showPlan();
+  };
+  $('own-reset').onclick = () => { if (!confirm('Replace your text with prompt 2?')) return; localStorage.removeItem(OWN); $('own-prompt').value = PROMPT_2; };
   $('connect').onclick = connect;
   $('forget').onclick = () => { sessionStorage.removeItem(KEY); showPlan(); };
   $('add').onclick = () => { receipts.push([]); showReceipts(); };
