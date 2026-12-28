@@ -1,6 +1,6 @@
 # Receipts — the agreed design
 
-Agreed with Panos on 27 December 2026; the photo steps (R2, R3, R4, R18) changed on 28 December 2026. **Designed, not built.** In the app, Receipts is still the "Coming soon" page.
+Agreed with Panos on 27 December 2026; the photo steps (R2, R3, R4, R18) changed, and the limits and messages (R22 to R25) were added, on 28 December 2026. **Designed, not built.** In the app, Receipts is still the "Coming soon" page.
 His goal: as simple, clean and tidy as possible; adding a receipt must take no effort.
 
 The screens are in `mockups/` (`R-….dc.html`). The receipts in them are made up. `DESIGN.md` still counts for everything else
@@ -29,6 +29,10 @@ The screens are in `mockups/` (`R-….dc.html`). The receipts in them are made u
 | R19 | Delete receipt | `R-Delete` |
 | R20 | Only the unclear names | `R-OnlyUnclear` |
 | R21 | Incomplete, the other reasons (three cards on one mockup) | `R-Reasons` |
+| R22 | The limits, behind the "i" of R2 | `R-Limits` |
+| R23 | More than 10 receipts in a day | `R-TooMany` |
+| R24 | More than 30 photos for one receipt | `R-TooManyPhotos` |
+| R25 | Reading failed on our side | `R-NotRead` |
 
 ## The rule behind everything
 
@@ -50,6 +54,20 @@ the receipt. Month totals always count the printed total, also for an incomplete
 6. While reading, the person can go on using the app. The bar is honest where it can be: uploading is real, reading is an estimate,
    because the AI doesn't report how far it is.
 7. The receipt is saved by itself. Nothing to confirm, also when it's incomplete.
+
+## Limits and messages (R22 to R25)
+
+At most **10 receipts a day** for the whole household and **30 photos for one receipt**. A small "i" next to "Add receipt" on the sheet (R2) shows both (R22); a tap anywhere closes it.
+Messages show only when somebody goes over a limit.
+
+- **Receipts** (R23): "Add receipt" doesn't open the sheet, only the message shows: "Limit of 10 receipts per day was reached. You can add more tomorrow."
+  The phone counts the household's receipts with `read_started_at` today (the day in Cyprus), without the failed ones. The server has the last word (429), for example when two
+  phones add number 10 and 11 at the same moment. Then the photos stay, with the same text on the card of R25.
+- **Photos** (R24): the first 30 stay, the rest isn't added: "Max 30 photos per receipt. 4 photos were not added." With 30 photos already there, "Take next part" and "Add from gallery" only
+  show "Max 30 photos per receipt."
+- **Reading failed on our side** (R25): a card at the top of the list, for `too_slow`, `failed`, and a reading that was stopped halfway. The app first tries again once by itself.
+  R12 ("too dark or blurry") is only for `no_receipt`. If the receipt was read before (new photos on an incomplete one), it keeps what it had, and there is no "Delete" on the card.
+- No message in the app about AI: see `PRIVACY-RECEIPTS.md`, step 5.
 
 ## Statuses
 
@@ -171,13 +189,6 @@ stays until somebody corrects it.
 - **Small additions to the prompt, not tested yet.** Try them with the first real receipts, and leave out what doesn't help:
   - "A barcode has 13 digits, sometimes 8. Copy every digit, also when the same digit is printed twice in a row." (In groups it often left one out.)
   - ΦΑΡΙΝ ΛΑΚΤΕ = baby cereal (it said flour), ΠΕΡΛΕΣ = scent beads for the laundry (it said fabric softener).
-- **Limits and messages (R22 to R25): drawn on 28 December 2026, waiting for Panos's OK.** Not in `mockups/` yet. Agreed: at most **10 receipts a day** and **30 photos for one receipt**, shown behind
-  a small "i" on the sheet of R2, and messages only when somebody goes over them. Still his to confirm: the drawings and the texts.
-  - Receipts: "Add receipt" doesn't open the sheet, only the message shows. The phone counts the receipts of the household with `read_started_at` today (day in Cyprus), without the failed ones.
-    The server has the last word (429), for example when two phones add number 10 and 11 at the same moment. Then the photos stay, with the same text on the card of R25.
-  - Photos: the first 30 stay, the rest isn't added.
-  - R25 is for `too_slow` and `failed`, and for a reading that was stopped halfway. The app first tries again once by itself. R12 ("too dark or blurry") is only for `no_receipt`.
-    If the receipt was read before (new photos on an incomplete one), it keeps what it had, and there is no "Delete" on the card.
 - **Old photos:** 1 GB in the free plan is about 10 households for a year. Later choice for Panos: delete old photos and keep the data, or the paid plan.
 - **Idea for later:** match the products on a receipt with the items in the Grocery list. The person confirms once, the app remembers.
 - **Privacy policy:** the new text is ready, see `PRIVACY-RECEIPTS.md`.

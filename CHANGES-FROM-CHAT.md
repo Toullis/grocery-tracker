@@ -69,7 +69,7 @@ the same numbers as in `design/`), and only after his yes the design comes into 
 
 ## Designed, not built: Receipts
 
-Nothing in the app yet: Receipts is still "Coming soon" there. `design/RECEIPTS.md` has everything agreed with Panos (screens R1 to R21, statuses,
+Nothing in the app yet: Receipts is still "Coming soon" there. `design/RECEIPTS.md` has everything agreed with Panos (screens R1 to R25, statuses,
 texts, rules and what is still to decide), and the screens are in `design/mockups/R-….dc.html`. He confirmed it on 27 December 2026
 (the reason "Too many items" was added right after).
 The database, the server code and the privacy text were written on 28 December 2026 (see "Receipts: database and server code"). Putting them live and the AI key
@@ -186,7 +186,7 @@ every version on his Android phone (Brave), on the `dev` address and with the re
 
 ## Still open
 
-- Receipts: see "Still to decide or do" in `design/RECEIPTS.md`. The limits and three messages (R22 to R25) wait for his OK.
+- Receipts: see "Still to decide or do" in `design/RECEIPTS.md`.
 - From the v22 checklist, waiting for the laptop: the three web pages in a browser, feedback without name and household after deleting
   an account (this also shows whether `supabase/008_feedback_household.sql` was run), and the × buttons and the privacy policy on an iPhone.
 - Google brand verification, and retiring Netlify after a few weeks: its addresses also go out of Supabase, Google and `CLAUDE.md` (Panos does both).
