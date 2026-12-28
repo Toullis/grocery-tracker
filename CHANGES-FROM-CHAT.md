@@ -81,6 +81,21 @@ account and stays in the browser tab; the photos come from his phone. The instru
   The instructions are better: barcode, VAT rate, ignore what isn't the receipt. The chat has an answer key of all lines, checked against the
   printed totals, numbers of items, VAT amounts and barcodes. It's private, so it isn't in this repo.
 
+**Round 2** (28 December 2026, 4 models, the same 3 receipts with all photos, scored line by line with the answer key):
+- Mistral 5 Flash read both short receipts perfectly, barcodes too, for 0.3 and 0.5 US cents. On the long one it used its whole answer (32,000 tokens)
+  for thinking and was cut off after 152 seconds.
+- Gemini 3.8 Flash: two receipts perfect, one with 2 items too many; 1.2 to 5.2 cents, so above the limit. Claude Haiku 5.5 read less than half of the long receipt and
+  put some barcodes at the wrong product. GPT-6 Luna had wrong totals on all three.
+- Supabase stops a function after 150 seconds on the free plan. So all photos in one question can't work for long receipts.
+
+**Round 3** (waiting for Panos to run it): **each photo is its own question**, all at the same time and without thinking, and code joins the photos
+(`joinPhotos` in `ai-test/index.html`): it finds the lines that two photos share, by barcode, amounts and text. Tested with the real lines of the three
+receipts, in random order and with mistakes put in. If this works well, it's how the app should do it:
+- fast, and no time limit in the way; the % while reading is real ("photo 3 of 12");
+- reading can already start while the person takes the next photo;
+- the AI never has to decide whether a line is a repeat; that was behind most mistakes in rounds 1 and 2;
+- a photo that can't be read, or that doesn't overlap with the others (`separate_parts`), can be named.
+
 ## Not changed
 
 - The stored data: no change to `groceryTracker:v1`, the sync or anything in Supabase.
