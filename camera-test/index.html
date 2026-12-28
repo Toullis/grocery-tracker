@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Camera test · Grocery Tracker</title>
+<!-- Temporary page, not part of the app: is the camera inside the app sharp enough for reading receipts?
+     Delete this folder before dev goes to main. Nothing is sent anywhere: the photos stay on the phone. -->
+<style>
+  @font-face { font-family: 'Plus Jakarta Sans'; src: url('../fonts/plus-jakarta-sans-latin.woff2') format('woff2'); font-weight: 200 800; }
+  :root { --bg: #FFF6EA; --ink: #3A2E25; --muted: #7A6555; --accent: #F2A93B; --line: #F0E0CA; --danger: #B42318; --ok: #4E6B26; --dark: #1F1813; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 560px; padding: 20px 16px 60px; background: var(--bg); color: var(--ink); font: 16px/1.45 'Plus Jakarta Sans', system-ui, sans-serif; }
+  h1 { margin: 0; font-size: 28px; font-weight: 800; }
+  h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
+  h3 { margin: 16px 0 0; font-size: 16px; font-weight: 800; }
+  p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  section { margin-top: 14px; padding: 16px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 2px 10px rgba(120, 80, 30, .07); }
+  button { min-height: 48px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--accent); color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
+  button:disabled { opacity: .45; }
+  .wide { width: 100%; margin-top: 12px; }
+  .link { min-height: 44px; padding: 0 4px; background: none; font-size: 14px; text-decoration: underline; }
+  .count { margin-top: 10px; font-weight: 800; }
+  .ok { color: var(--ok); }
+  .error { color: var(--danger); font-weight: 700; }
+  figure { margin: 10px 0 0; }
+  /* A piece of the photo in its real size, so the letters can be compared */
+  figure button { display: block; width: 100%; height: 170px; padding: 0; border-radius: 14px; overflow: hidden; border: 1.5px solid var(--line); background: var(--bg) no-repeat 25% 50%; }
+  figcaption { margin-top: 4px; font-size: 14px; }
+  small { color: var(--muted); font-size: 13px; }
+  b { font-weight: 800; }
+  [hidden] { display: none !important; }
+
+  #camera { position: fixed; inset: 0; z-index: 1; background: var(--dark); color: #FFFFFF; }
+  #video { position: absolute; inset: 0 0 168px; width: 100%; height: calc(100% - 168px); object-fit: cover; }
+  .round { position: absolute; top: calc(14px + env(safe-area-inset-top)); width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 999px; background: rgba(31, 24, 19, .62); color: #FFFFFF; font-size: 13px; }
+  #close { left: 12px; font-size: 26px; font-weight: 400; line-height: 1; }
+  #light { right: 12px; }
+  #light.on { background: var(--accent); color: var(--ink); }
+  #hint { position: absolute; left: 64px; right: 64px; top: calc(14px + env(safe-area-inset-top)); margin: 0; padding: 7px 14px; border-radius: 16px; background: rgba(31, 24, 19, .62); color: #FFFFFF; font-size: 13px; font-weight: 600; line-height: 1.35; text-align: center; }
+  #shutter { position: absolute; left: 50%; bottom: 45px; width: 78px; height: 78px; margin-left: -39px; padding: 0; border: 5px solid var(--dark); border-radius: 999px; background: #FFFFFF; box-shadow: 0 0 0 4px #FFFFFF; }
+
+  #viewer { position: fixed; inset: 0; z-index: 2; overflow: auto; background: var(--dark); }
+  #viewer img { display: block; }
+  #viewer button { position: fixed; left: 16px; right: 16px; bottom: 24px; }
+</style>
+</head>
+<body>
+<h1>Camera test</h1>
+<p>Is the camera inside the app as sharp as your phone’s own camera?</p>
+
+<section>
+  <h2>1. The camera inside the app</h2>
+  <p>Put a receipt flat on a table and fill the screen with about 25 lines. Hold still when you tap. Do this twice: the camera closes after each photo.</p>
+  <button type="button" id="open" class="wide">Open the camera</button>
+  <p class="error" id="camera-error" role="alert" hidden></p>
+  <p class="count" id="count-app"></p>
+</section>
+
+<section>
+  <h2>2. Your phone’s own camera</h2>
+  <p>Now the same part of the same receipt, from the same distance. Also twice.</p>
+  <button type="button" id="phone" class="wide">Take a photo</button>
+  <input type="file" id="phone-input" accept="image/*" capture="environment" hidden>
+  <p class="error" id="phone-error" role="alert" hidden></p>
+  <p class="count" id="count-phone"></p>
+</section>
+
+<section id="compare" hidden>
+  <h2>Look at the letters</h2>
+  <p>Each picture shows a piece of a photo, in the size the AI gets. Tap one to see all of it.</p>
+  <div id="photos"></div>
+</section>
+
+<section>
+  <h2>3. Send me the results</h2>
+  <p>This saves one file with the photos and what your phone can do. Nothing is sent by itself: you add the file to our chat.</p>
+  <button type="button" id="save" class="wide" disabled>Save the results</button>
+  <button type="button" id="again" class="link">Delete the photos and start again</button>
+</section>
+
+<div id="camera" hidden>
+  <video id="video" autoplay playsinline muted></video>
+  <button type="button" id="close" class="round" aria-label="Close">×</button>
+  <p id="hint" role="status"></p>
+  <button type="button" id="light" class="round" hidden>Light</button>
+  <button type="button" id="shutter" aria-label="Take the photo" disabled></button>
+</div>
+<div id="viewer" hidden><img alt="The whole photo"><button type="button">Close</button></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const SIZE = 2000;         // the longest side that the AI gets, the same as planned for the app
+  const QUALITY = 0.85;
+  const WAIT_MS = 8000;      // a photo that takes longer than this has failed
+  const STORE = 'camera-test'; // Cache Storage. Not "grocery-…": the app deletes those
+  const HINT = 'Make sure you capture all items of the receipt and its totals.';
+  const WAYS = { photo: 'Inside the app: photo', video: 'Inside the app: picture from the video', phone: 'Your phone’s own camera' };
+
+  let shots = [];            // { way, turn, width, height, bytes, ms, sentWidth, sentHeight, sent (data URL) }
+  let openings = [];         // every time the camera was opened: did the phone ask, how long did it take, what can it do
+  let stream = null;
+
+  /* ---------- Keeping the photos ---------- */
+  // Opening the phone's own camera can make the phone close this page. Then the first photos must still be there.
+  const keep = async () => {
+    try { await (await caches.open(STORE)).put('/__camera-test', new Response(JSON.stringify({ shots, openings }))); } catch { /* then only in memory */ }
+  };
+  async function restore() {
+    try {
+      const saved = await (await caches.open(STORE)).match('/__camera-test');
+      if (saved) ({ shots, openings } = await saved.json());
+    } catch { /* nothing saved */ }
+    show();
+  }
+
+  /* ---------- The camera inside the app ---------- */
+  const PROBLEMS = {
+    NotAllowedError: 'The camera isn’t allowed for this page. Allow it in your browser’s settings for this site, then try again.',
+    NotFoundError: 'No camera found on this device.',
+    NotReadableError: 'Another app is using the camera. Close it, then try again.'
+  };
+  const permission = async () => { try { return (await navigator.permissions.query({ name: 'camera' })).state; } catch { return 'unknown'; } };
+
+  async function openCamera() {
+    $('camera-error').hidden = true;
+    $('open').disabled = true;
+    const opening = { permission: await permission(), installed: matchMedia('(display-mode: standalone)').matches || !!navigator.standalone };
+    const started = performance.now();
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('No camera for web pages'), { name: 'NotSupported' });
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } }
+      });
+      $('hint').textContent = HINT;
+      $('camera').hidden = false;
+      $('video').srcObject = stream;
+      await $('video').play();
+      opening.ms = Math.round(performance.now() - started);
+      await learnCamera(opening);
+      $('shutter').disabled = false;
+    } catch (error) {
+      opening.error = `${error.name}: ${error.message}`;
+      closeCamera();
+      $('camera-error').textContent = PROBLEMS[error.name] || `The camera didn’t open (${error.name}). Save the results and send them to me anyway.`;
+      $('camera-error').hidden = false;
+    }
+    $('open').disabled = false;
+    openings.push(opening);
+    await keep();
+    show();
+  }
+
+  async function learnCamera(opening) {
+    const track = stream.getVideoTracks()[0];
+    const can = track.getCapabilities?.() || {};
+    opening.camera = track.label;
+    opening.settings = track.getSettings?.();
+    opening.can = can;
+    // Without this some phones focus once, and then stay blurry when the phone moves
+    if (can.focusMode?.includes?.('continuous')) await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+    if ('ImageCapture' in window) {
+      try { opening.photo = JSON.parse(JSON.stringify(await inTime(new ImageCapture(track).getPhotoCapabilities(), ['imageWidth', 'imageHeight', 'fillLightMode']))); }
+      catch (error) { opening.photo = String(error); }
+    } else opening.photo = 'no ImageCapture';
+    $('light').hidden = !can.torch;
+    $('light').classList.remove('on');
+  }
+
+  // The browser's own objects don't turn into text by themselves, so the values are copied one by one
+  async function inTime(promise, names) {
+    const answer = await Promise.race([promise, new Promise((_, fail) => setTimeout(() => fail(new Error('too slow')), WAIT_MS))]);
+    if (!names) return answer;
+    return Object.fromEntries(names.map(name => {
+      const value = answer[name];
+      return [name, value && typeof value === 'object' && 'max' in value ? { min: value.min, max: value.max } : value];
+    }));
+  }
+
+  function closeCamera() {
+    stream?.getTracks().forEach(track => track.stop()); // or the camera stays on, with its light in the phone's bar
+    stream = null;
+    $('video').srcObject = null;
+    $('camera').hidden = true;
+    $('shutter').disabled = true;
+  }
+
+  // One tap, two photos: a picture from the video and a real photo. So both show the same thing from the same place.
+  async function takePhoto() {
+    const track = stream.getVideoTracks()[0];
+    const turn = nextTurn('video');
+    $('shutter').disabled = true;
+    $('hint').textContent = 'Hold still…';
+    const errors = [];
+    try {
+      const started = performance.now();
+      const video = $('video');
+      const canvas = document.createElement('canvas');
+      Object.assign(canvas, { width: video.videoWidth, height: video.videoHeight });
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.95));
+      await add('video', turn, blob, performance.now() - started);
+    } catch (error) { errors.push(`video: ${error}`); }
+    if ('ImageCapture' in window) {
+      try {
+        const started = performance.now();
+        const blob = await inTime(new ImageCapture(track).takePhoto());
+        await add('photo', turn, blob, performance.now() - started);
+      } catch (error) { errors.push(`photo: ${error}`); }
+    }
+    if (errors.length) openings.at(-1).errors = errors;
+    closeCamera();
+    show();
+    await keep();
+  }
+
+  /* ---------- Photos ---------- */
+  const nextTurn = way => Math.max(0, ...shots.filter(shot => shot.way === way).map(shot => shot.turn)) + 1;
+
+  async function add(way, turn, blob, ms) {
+    const image = await createImageBitmap(blob);
+    const scale = Math.min(1, SIZE / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    Object.assign(canvas, { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    shots.push({ way, turn, width: image.width, height: image.height, bytes: blob.size, type: blob.type, ms: Math.round(ms), sentWidth: canvas.width, sentHeight: canvas.height, sent: canvas.toDataURL('image/jpeg', QUALITY) });
+    image.close();
+  }
+
+  async function fromPhone(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    $('phone-error').hidden = true;
+    try { await add('phone', nextTurn('phone'), file, 0); }
+    catch { $('phone-error').textContent = 'This photo couldn’t be opened. Try again.'; $('phone-error').hidden = false; }
+    await keep();
+    show();
+  }
+
+  function show() {
+    const count = way => new Set(shots.filter(shot => shot.way === way).map(shot => shot.turn)).size;
+    for (const [id, number] of [['count-app', count('video')], ['count-phone', count('phone')]]) {
+      $(id).textContent = `${number >= 2 ? '✓ ' : ''}${number} of 2 taken`;
+      $(id).classList.toggle('ok', number >= 2);
+    }
+    $('compare').hidden = !shots.length;
+    $('save').disabled = !shots.length && !openings.length;
+    $('photos').replaceChildren(...Object.keys(WAYS).flatMap(way => shots.filter(shot => shot.way === way)).map(shot => {
+      const figure = document.createElement('figure');
+      const piece = document.createElement('button');
+      piece.type = 'button';
+      piece.style.backgroundImage = `url(${shot.sent})`;
+      piece.setAttribute('aria-label', 'See the whole photo');
+      piece.onclick = () => { $('viewer').querySelector('img').src = shot.sent; $('viewer').hidden = false; $('viewer').scrollTo(0, 0); };
+      const caption = document.createElement('figcaption');
+      const title = document.createElement('b');
+      title.textContent = `${WAYS[shot.way]} ${shot.turn}`;
+      const size = document.createElement('small');
+      size.textContent = ` · ${shot.width} × ${shot.height}`;
+      caption.append(title, size);
+      figure.append(piece, caption);
+      return figure;
+    }));
+  }
+
+  /* ---------- Results ---------- */
+  function save() {
+    const result = { test: 'camera', at: new Date().toISOString(), phone: navigator.userAgent, screen: `${screen.width} × ${screen.height} at ${devicePixelRatio}`, openings, shots };
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(result)], { type: 'text/plain' }));
+    link.download = 'camera-test-results.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  }
+
+  $('open').onclick = openCamera;
+  $('close').onclick = closeCamera;
+  $('shutter').onclick = takePhoto;
+  $('light').onclick = async () => {
+    const on = !$('light').classList.contains('on');
+    try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on }] }); $('light').classList.toggle('on', on); openings.at(-1).lightUsed = true; }
+    catch (error) { openings.at(-1).lightError = String(error); $('hint').textContent = 'The light doesn’t work here.'; }
+  };
+  $('phone').onclick = () => $('phone-input').click();
+  $('phone-input').onchange = fromPhone;
+  $('viewer').querySelector('button').onclick = () => { $('viewer').hidden = true; };
+  $('save').onclick = save;
+  $('again').onclick = async () => {
+    if (!confirm('Delete all photos of this test?')) return;
+    shots = []; openings = [];
+    await caches.delete(STORE).catch(() => {});
+    show();
+  };
+  // The phone turns the camera off when another app is opened: better to close it properly
+  document.addEventListener('visibilitychange', () => { if (document.hidden && stream) closeCamera(); });
+  restore();
+})();
+</script>
+</body>
+</html>

@@ -14,7 +14,7 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
    - Is `CLAUDE.md` right and complete?
 4. **Only report.** Give Panos a short list: must fix, nice to have, fine. Change nothing before he answers.
 5. The live app (`main`) is still on v21. Panos merges `dev` into `main` after this review, not before.
-6. **Delete the folder `ai-test/` before `dev` goes to `main`** (see "AI test page").
+6. **Delete the folders `ai-test/` and `camera-test/` before `dev` goes to `main`** (see "AI test page" and "Camera test page").
 7. After the review, Claude Code is responsible for development again. This file then stays as a record; nothing is added to it.
 
 ## The changes
@@ -27,6 +27,7 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
 | v23 | New app icon and logo (basket with bread, milk and apple). Start animation of 1.3 seconds. | The old icon was from the first version, in other colours |
 | v23.1 | The icon on Android's home screen isn't cut off any more. | Panos's test of v23: his phone (Brave) shows only the middle two thirds |
 | v23.2 | The start animation begins with the small, full basket that Android shows first: the food jumps up and falls back in. After signing in from an item that the account doesn't have, a message says so. | Panos's test of v23: the full basket suddenly became empty, and Grocery list opened without a reason |
+| v23.3 | The app's description (manifest and page) is "The grocery list for your whole household, on every phone." | The old one was about scanning receipts, which the app doesn't do yet. Panos may change it again later |
 
 ### v22.1: back after Google
 - `leaveForGoogle`, `takeGoogleReturn`, `stepsBackToStart`, `useGoogleAnswer`, `lookForAnswer`, `thisWindow`.
@@ -128,6 +129,12 @@ second choice. Switching = the address, the model's name and the privacy setting
 **No training of our own model** (Panos asked): an AI doesn't learn from the receipts we send. What gets better with use is the app's own memory: the
 name that somebody confirmed for a barcode.
 
+## Camera test page (temporary)
+
+`camera-test/index.html`, only on `dev`. **Question:** is a camera inside the app (R2, R3) sharp enough for the AI? A web app can take a picture from the video (every phone, often less sharp)
+or ask for a real photo (`ImageCapture.takePhoto`, not on every phone). One tap takes both, and then the same part with the phone's own camera. The page also notes what the phone's camera can do,
+how long it takes to open, and whether the phone asks for permission again. Nothing is sent: Panos saves a file and gives it to the chat. **Result:** waiting for his test.
+
 ## Receipts: database and server code (written, not used yet)
 
 Asked for by Panos on 28 December 2026. Nothing of this is live, and the app doesn't call it. How it works: `design/RECEIPTS.md`, "How it's built on the server".
@@ -161,7 +168,7 @@ has 1 GB. Later choice for Panos: delete old photos, or the paid plan.
 
 In Chrome, with a pretend Supabase and a pretend Google page, both with and without Chrome keeping pages in memory. Panos tested
 every version on his Android phone (Brave), on the `dev` address and with the real Google sign-in: all his checks up to v23.2 passed on
-27 December 2026. Not tested: iPhone.
+27 December 2026. v23.3 changes only the description text. Not tested: iPhone.
 
 ## Still open
 
