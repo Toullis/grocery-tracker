@@ -116,7 +116,8 @@ Receipts belong to the household: everyone sees the same ones. Signed out there 
 - **Sklavenitis and Alphamega both print the barcode, on the line above the product.** It's the most reliable way to recognise a product: the two
   stores print other names for the same product (Greek and English), but the barcode is the same. And one printed name can be two products
   (two sizes of a yoghurt). So keep the barcode with every line, and remember confirmed names and categories by barcode first, by text second.
-  - The last digit is a check digit, so the app can see when a barcode was misread.
+  - The last digit is a check digit, so the app can see when a barcode was misread. In the test it caught every one.
+  - The AI doesn't always give the same product the same name. So a name that the household already has for a barcode always goes first.
   - Codes that start with 2 belong to the store itself (weighed products), and for some of them the weight is part of the code. Remember those by text.
 - The VAT rate next to the price tells food from the rest (19% is never ordinary food). It helps to work out a cut-off name.
 - Photos show more than the receipt: a keyboard with a clock, a hand, a card slip. In the test an AI took the date from the keyboard's screen.
@@ -129,7 +130,9 @@ Receipts belong to the household: everyone sees the same ones. Signed out there 
 
 ## Still to decide or do, before building
 
-- Which AI reads the receipts: compare price and quality with real receipts. The key only as an Edge Function secret.
+- Which AI reads the receipts: tested with real ones, Mistral 5 Flash recommended (see `CHANGES-FROM-CHAT.md`, "AI test page"). At most 1.5 US cents a
+  receipt. The key only as an Edge Function secret.
+- Receipts with more than about 8 photos take longer than Supabase's 150 seconds.
 - Tables for receipts and their lines, with RLS per household, money as `numeric(10,2)`, and who added it. The bucket `receipts` exists.
 - The camera inside the app: test on Panos's Android phone and on an iPhone. If it isn't allowed or doesn't work, use the phone's own camera.
 - The privacy policy must say that receipt photos go to an AI provider. Panos approves the text first.

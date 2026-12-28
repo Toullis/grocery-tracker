@@ -88,13 +88,17 @@ account and stays in the browser tab; the photos come from his phone. The instru
   put some barcodes at the wrong product. GPT-6 Luna had wrong totals on all three.
 - Supabase stops a function after 150 seconds on the free plan. So all photos in one question can't work for long receipts.
 
-**Round 3** (waiting for Panos to run it): **each photo is its own question**, all at the same time and without thinking, and code joins the photos
-(`joinPhotos` in `ai-test/index.html`): it finds the lines that two photos share, by barcode, amounts and text. Tested with the real lines of the three
-receipts, in random order and with mistakes put in. If this works well, it's how the app should do it:
-- fast, and no time limit in the way; the % while reading is real ("photo 3 of 12");
-- reading can already start while the person takes the next photo;
-- the AI never has to decide whether a line is a repeat; that was behind most mistakes in rounds 1 and 2;
-- a photo that can't be read, or that doesn't overlap with the others (`separate_parts`), can be named.
+**Round 3** (28 December 2026, the same 3 receipts, everything read twice): **recommended: Mistral 5 Flash, all photos in one question.** Waiting for Panos's yes.
+- 6 of 6 readings were exactly right: every line, amount, total and number of items, also the receipt of 150 lines. Cost: 0.3 and 0.4 US cents for the
+  short receipts, 1.0 to 1.2 for the long one. Give it room to answer: `max_tokens` 64000 (32000 was too little in round 2). Its thinking can't be switched off.
+- Barcodes: 95% right. Every misread one was caught by its check digit, so a wrong barcode never looks right.
+- Names: good, but only 6 in 10 were word for word the same the second time. So the app must remember names by barcode; the AI alone isn't consistent.
+- Time: 29 to 57 seconds for 5 or 8 photos, but 188 and 209 seconds for 12. Supabase's free plan stops at 150.
+- Each photo as its own question, joined by code (`joinPhotos`), was fast but worse: the AI misread more without the other photos next to it, and Mistral
+  thought too long about single photos. Not recommended, for any of the three models.
+
+**Still to solve:** receipts with more than about 8 photos. Idea: groups of 4 or 5 photos, at the same time, joined by code. Not tested yet.
+Otherwise: Supabase Pro (400 seconds), or a Cloudflare Worker.
 
 ## Not changed
 
