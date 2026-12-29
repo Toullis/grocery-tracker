@@ -1,0 +1,39 @@
+# Analytics — what is decided so far
+
+Started with Panos on 29 December 2026. **Not designed yet, nothing to build.** Purpose: people save money through insight into their own purchases. Every graph has to help with that.
+Products matter more than categories (Panos).
+
+## Which ideas (his answers, 29 December 2026)
+
+| Idea | Question | Answer |
+|---|---|---|
+| Spending per month | More or less than usual? | Yes |
+| Why did this month cost more? | Did prices go up, or did we buy more? | Yes |
+| Products that cost you most | Which products take most of the money? | Yes |
+| Price changes | What got more expensive, what cheaper? | Yes |
+| Price history of a product | Is this a good price? | Yes |
+| Expected cost of the Basket | What will this shopping cost? With the average price from earlier receipts | Yes |
+| Bought, but not on your list | What did we buy without planning it? | Yes, how it works comes later |
+| Basket optimization (his own idea) | For the products they buy regularly: what to buy in which supermarket, to pay least | Yes, his own idea |
+| Your best savings this month | What should we do now? Tips with an amount | Maybe: he wants to see how it works |
+
+**No:** where the money goes (categories), spending per supermarket, a graph of what is cheaper elsewhere (basket optimization does that work), big or small packs, cost in a year,
+discounts, shopping trips. **Budget:** a later phase of the app.
+
+## Is it the same product? (his main concern)
+
+Names on receipts can't be used for this. Tested with the six test receipts (two supermarkets, 194 different products):
+- 92% of the money went to products with a real barcode. The barcode is the same in both shops, while the printed text was different for all 14 products that were bought in both.
+- The same text can be several products (9 times), such as two sizes of a yoghurt with very different prices. So never compare by text alone.
+- On normal receipts the AI read 121 of 122 barcodes right, and the check digit shows a wrong one.
+
+Proposed rule, **not confirmed yet**: same barcode = same product. Weighed products (own code of the shop, starts with 2) and shops that print no barcode: the app asks once
+"Is this the same as …?" and remembers it. Not sure = no comparison.
+
+## Known limits
+
+- Average price or last price: no real difference. For one receipt the known products were guessed 2% too high with the average, 3% with the last price. But only 16 of its 26 products had been
+  bought before, so the expected cost must say how many items it knows.
+- Basket optimization needs prices from more than one shop. With only their own receipts, half of the regular products had a price in both shops, and the saving on those was about 3%.
+  More prices could come from other households' receipts (without who; needs a line in the privacy text) or from the government's e-kalathi prices. **Panos decides.**
+- Not known yet: do other supermarkets print barcodes? Only Sklavenitis and Alphamega were seen.
