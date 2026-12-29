@@ -172,6 +172,16 @@ has 1 GB. Later choice for Panos: delete old photos, or the paid plan.
    the chat or the repo.
 3. Deploy `read-receipt` (Verify JWT off) and `delete-account` again.
 
+## Analytics: started, nothing decided yet
+
+Panos on 29 December 2026: receipts and analytics are what the app stands out with. **The purpose: people save money through insight into their own purchases.** A few simple graphs are fine, but
+every other one must help to save.
+- How we work: first graph by graph, only "relevant or not". Then the details of each, and how they fit together on the screen (also: one month or a period). Then mockups, then code.
+- **Budget: a later phase**, not now.
+- 15 ideas are waiting for his answers. What the six test receipts showed: prices of the same product do change within weeks (7 of 19 products bought twice at Sklavenitis), and 14 products were in
+  both supermarkets, but neither shop was cheaper for all of them together. So the app must also be honest when a saving is small.
+- Barcodes make this possible: the same product in two shops has the same code.
+
 ## Not changed
 
 - The stored data: no change to `groceryTracker:v1`, the sync or anything in Supabase (the new SQL waits for Panos).
