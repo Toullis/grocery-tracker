@@ -27,13 +27,20 @@ Names on receipts can't be used for this. Tested with the six test receipts (two
 - The same text can be several products (9 times), such as two sizes of a yoghurt with very different prices. So never compare by text alone.
 - On normal receipts the AI read 121 of 122 barcodes right, and the check digit shows a wrong one.
 
-Proposed rule, **not confirmed yet**: same barcode = same product. Weighed products (own code of the shop, starts with 2) and shops that print no barcode: the app asks once
-"Is this the same as …?" and remembers it. Not sure = no comparison.
+Proposed rule, **waiting for Panos's OK** (he asked how it works, 29 December 2026):
+1. **Same barcode = same product.** The maker prints it on the pack, so it's the same in every supermarket. No question to the person.
+2. **Sold by weight** (fruit, vegetables, meat, cheese from the counter): every shop has its own code (starts with 2), so the app asks "Is this the same product?" (canvas R26). Only when the person
+   bought something like it in another shop before, once for each product. Same rule as "Is this right?" (R11): behind a tap on the line, never by itself. Six receipts would give 4 questions.
+   In the same shop nothing is asked: its code stays the same there. Compared by price for a kilo.
+3. **Another brand, or a shop's own brand, is another product.** Not compared. "A similar one is cheaper" could be a later idea, shown as something else.
+4. Not sure, or no answer: no comparison. Everything else keeps working.
 
 ## Known limits
 
 - Average price or last price: no real difference. For one receipt the known products were guessed 2% too high with the average, 3% with the last price. But only 16 of its 26 products had been
   bought before, so the expected cost must say how many items it knows.
 - Basket optimization needs prices from more than one shop. With only their own receipts, half of the regular products had a price in both shops, and the saving on those was about 3%.
-  More prices could come from other households' receipts (without who; needs a line in the privacy text) or from the government's e-kalathi prices. **Panos decides.**
-- Not known yet: do other supermarkets print barcodes? Only Sklavenitis and Alphamega were seen.
+- **Prices from other households' receipts: yes** (Panos, 29 December 2026: "the more the better"). Only product, shop, price and date; never who bought it. It needs a line in the privacy text
+  (`PRIVACY-RECEIPTS.md`), waiting for his OK: "Prices from receipts: the product, shop, price and date, without who bought it. Why: to show all users where a product costs less."
+  The government's e-kalathi prices could be added later.
+- Not known yet: do other supermarkets print barcodes? Only Sklavenitis and Alphamega were seen. Receipts from others: later (Panos).
