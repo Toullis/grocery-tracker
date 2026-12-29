@@ -69,7 +69,7 @@ the same numbers as in `design/`), and only after his yes the design comes into 
 
 ## Designed, not built: Receipts
 
-Nothing in the app yet: Receipts is still "Coming soon" there. `design/RECEIPTS.md` has everything agreed with Panos (screens R1 to R25, statuses,
+Nothing in the app yet: Receipts is still "Coming soon" there. `design/RECEIPTS.md` has everything agreed with Panos (screens R1 to R26, statuses,
 texts, rules and what is still to decide), and the screens are in `design/mockups/R-….dc.html`. He confirmed it on 27 December 2026
 (the reason "Too many items" was added right after).
 The database, the server code and the privacy text were written on 28 December 2026 (see "Receipts: database and server code"). Putting them live and the AI key
@@ -172,13 +172,14 @@ has 1 GB. Later choice for Panos: delete old photos, or the paid plan.
    the chat or the repo.
 3. Deploy `read-receipt` (Verify JWT off) and `delete-account` again.
 
-## Analytics: the ideas are chosen, not designed yet
+## Analytics: the ideas are chosen, the first screens are drawn
 
 Panos on 29 December 2026: receipts and analytics are what the app stands out with. **The purpose: people save money through insight into their own purchases.** A few simple graphs are fine, but
 every other one must help to save.
 - How we work: first graph by graph, only "relevant or not". Then the details of each, and how they fit together on the screen (also: one month or a period). Then mockups, then code.
 - **Budget: a later phase**, not now.
-- He chose from 15 ideas and added his own, "basket optimization". Everything decided so far is in `design/ANALYTICS.md`.
+- He chose from 15 ideas and added his own, "basket optimization". Everything decided so far is in `design/ANALYTICS.md`. The first screens (A1 to A6) wait for his comments, so they aren't in
+  `design/mockups/` yet.
 
 ## Not changed
 

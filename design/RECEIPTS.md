@@ -33,6 +33,7 @@ The screens are in `mockups/` (`R-….dc.html`). The receipts in them are made u
 | R23 | More than 10 receipts in a day | `R-TooMany` |
 | R24 | More than 30 photos for one receipt | `R-TooManyPhotos` |
 | R25 | Reading failed on our side | `R-NotRead` |
+| R26 | "Is this the same product?", only for things sold by weight | `R-Same` |
 
 ## The rule behind everything
 
@@ -109,6 +110,12 @@ all lines show.
 - After an answer the next one follows ("1 of 2"). × and Later close the window; the line keeps its yellow "Unclear" label, and a tap on it asks again.
   Nothing is remembered then, so the next receipt with that product asks too.
 - The biggest text is the name (22px/800), then quantity and price (16px/600), then the category (13px).
+
+## Is it the same product? (R26)
+
+To compare prices between supermarkets (Analytics needs it). Same barcode = same product, without a question. Things sold by weight have a code of the shop itself, so the app asks once:
+when a receipt has something like what the household bought by weight in another shop. The line gets the same "Unclear" label and opens with a tap, never by itself; one count for both kinds of question.
+"Yes, the same" is remembered for the household, "No" too. "Later" or no answer: not compared, and nothing else changes. The rule and the tests: `ANALYTICS.md`.
 
 ## Editing
 

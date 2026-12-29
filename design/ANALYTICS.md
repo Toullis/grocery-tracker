@@ -1,6 +1,6 @@
 # Analytics — what is decided so far
 
-Started with Panos on 29 December 2026. **Not designed yet, nothing to build.** Purpose: people save money through insight into their own purchases. Every graph has to help with that.
+Started with Panos on 29 December 2026. **First version drawn (A1 to A6 on the canvas), waiting for his comments. Nothing to build yet.** Purpose: people save money through insight into their own purchases. Every graph has to help with that.
 Products matter more than categories (Panos).
 
 ## Which ideas (his answers, 29 December 2026)
@@ -27,7 +27,7 @@ Names on receipts can't be used for this. Tested with the six test receipts (two
 - The same text can be several products (9 times), such as two sizes of a yoghurt with very different prices. So never compare by text alone.
 - On normal receipts the AI read 121 of 122 barcodes right, and the check digit shows a wrong one.
 
-Proposed rule, **waiting for Panos's OK** (he asked how it works, 29 December 2026):
+The rule, **agreed with Panos on 29 December 2026**:
 1. **Same barcode = same product.** The maker prints it on the pack, so it's the same in every supermarket. No question to the person.
 2. **Sold by weight** (fruit, vegetables, meat, cheese from the counter): every shop has its own code (starts with 2), so the app asks "Is this the same product?" (canvas R26). Only when the person
    bought something like it in another shop before, once for each product. Same rule as "Is this right?" (R11): behind a tap on the line, never by itself. Six receipts would give 4 questions.
@@ -40,7 +40,18 @@ Proposed rule, **waiting for Panos's OK** (he asked how it works, 29 December 20
 - Average price or last price: no real difference. For one receipt the known products were guessed 2% too high with the average, 3% with the last price. But only 16 of its 26 products had been
   bought before, so the expected cost must say how many items it knows.
 - Basket optimization needs prices from more than one shop. With only their own receipts, half of the regular products had a price in both shops, and the saving on those was about 3%.
-- **Prices from other households' receipts: yes** (Panos, 29 December 2026: "the more the better"). Only product, shop, price and date; never who bought it. It needs a line in the privacy text
-  (`PRIVACY-RECEIPTS.md`), waiting for his OK: "Prices from receipts: the product, shop, price and date, without who bought it. Why: to show all users where a product costs less."
+- **Prices from other households' receipts: yes** (Panos, 29 December 2026: "the more the better"). Only product, shop, price and date; never who bought it. The line in the privacy text is in `privacy-with-receipts.html`.
+  Prices belong to their receipt: when a receipt or household is deleted, its prices are gone too.
   The government's e-kalathi prices could be added later.
 - Not known yet: do other supermarkets print barcodes? Only Sklavenitis and Alphamega were seen. Receipts from others: later (Panos).
+
+## First version (drawn 29 December 2026, **not confirmed**)
+
+A1 Analytics: spending per month, best savings, price changes, what cost you most. A2 Why did it cost more. A3 A tip with its sum. A4 All price changes. A5 One product. A6 After the first receipt.
+Signed out, no receipts and "See all" of the products come after he agrees on these. Rules behind the drawings, also not confirmed:
+- **The bars choose the month**: a tap on November shows November on the whole page. No other filter, except Month / Year at "What cost you most".
+- **The month that is still running** says "so far" and is compared with the same days of the month before. Otherwise it always looks cheap.
+- **Why** has three reasons that add up exactly: prices (new price − old price) × how many now; more of the same (how many now − then) × old price; different products (new − not bought again).
+- **Price changes** compare the price before discount with the last time they bought it. Otherwise the end of every offer looks like a price rise. Price history shows what they really paid, with offers marked.
+- **Usual price** = the price they paid most often in the last 12 months.
+- **Tips**: at most 3, each worth at least €0.50 a month, only the same product (see the rule above), prices not older than 30 days. Nothing to say = the card isn't there.
