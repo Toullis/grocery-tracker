@@ -97,7 +97,7 @@ internet" (the photos wait on the phone), or "Couldn’t read this receipt" (Del
 
 - Card: date as "Thu, 17 December 2026, 17:40", the total, Items, Discount, Status, and the photos on the right.
 - Products by category, in the household's category order. Each line: name, "Q: 2 • P: €3.95 • D: €1.00", and what was paid.
-  Always two decimals. D only when there is a discount. Weighed items: "Q: 1.120 kg".
+  Always two decimals. D only when there is a discount. D is everything below the original price P, whatever the reason; Analytics calls it "(disc.)". Weighed items: "Q: 1.120 kg".
 - "Edit" at the top right looks like the one on the Household page and opens R9. A tap on a line opens R8.
 
 **Show all / Show unclear (2)**: only on a receipt that has unclear names (R17, R20). They look like the chips of the List tab.
