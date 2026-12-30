@@ -179,7 +179,12 @@ has 1 GB. Later choice for Panos: delete old photos, or the paid plan.
 1. **The AI sees the list** and chooses the item for every product.
 2. **The AI sees only the receipt.** It gives each product a simple word in English and Greek (and a wider word), and code looks in the list: the same word links by itself, a word that partly fits is a reason to ask (`findItem`).
 Both are one short question of only text, after the reading. So the tested instructions for reading (prompt 2) stay as they are. The page reads the list that the app keeps on the phone, but never changes it. People mark the wrong answers and can save a file.
-Tested with a pretend AI, not with the real one: that is what Panos does. Which idea it becomes isn't decided yet.
+**First test with the real AI** (Panos, 30 December 2026: one receipt, 26 products, the starter list). The same answer for 23 products. Linked by itself: idea 1 23, idea 2 22. Asks: 0 and 3. Nothing found: 3 and 1.
+- Idea 1 never asked: it said "nothing" where a question was useful. Panos marked two of those as wrong.
+- Two products got a wrong item with both ideas, because the name from the reading step was already wrong (probably a toothbrush read as toothpaste, and a baby cereal as flour).
+- The words of idea 2 on the Greek list, worked out afterwards: only 17 of 26 linked, because of other words and spelling for the same thing ("χαρτί υγείας" and "χαρτί τουαλέτας", "χαρτομάντηλα" and "χαρτομάντιλα").
+**Second version of the page:** one tap tests three lists (starter, own names, Greek). Idea 1 may ask when something is only close. Idea 2 gives up to 4 words in each language, its code ignores Greek spelling that sounds the same, and it offers up to 3 items.
+The second version is tested with a pretend AI only. Which idea it becomes isn't decided yet.
 
 ## Analytics: designed, not built
 

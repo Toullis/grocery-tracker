@@ -67,7 +67,7 @@
 </head>
 <body>
 <h1>Linking test</h1>
-<p>Your list says “Milk”, the receipt says “ΓΑΛΑ ΧΑΡ-ΚΡΙΣ Χ/Λ”. Two ideas try to link them, with the same receipt and the same list. Which one is better?</p>
+<p>Your list says “Milk”, the receipt says “ΓΑΛΑ ΧΑΡ-ΚΡΙΣ Χ/Λ”. Two ideas try to link them, with the same receipt and the same lists. Which one is better?</p>
 
 <section>
   <h2>1. Connect OpenRouter</h2>
@@ -78,13 +78,9 @@
 </section>
 
 <section>
-  <h2>2. The grocery list</h2>
-  <p>One item on each line. Change it to try things: your own names (“Kids’ snack”), or Greek.</p>
-  <div class="choices">
-    <button type="button" class="light" data-list="mine">My list</button>
-    <button type="button" class="light" data-list="starter">Starter list</button>
-    <button type="button" class="light" data-list="greek">Greek list</button>
-  </div>
+  <h2>2. The three lists</h2>
+  <p>The test runs with all three, so you don’t have to do anything here. Tap one to see it or to change it.</p>
+  <div class="choices" id="lists"></div>
   <p id="list-note"></p>
   <textarea id="items" spellcheck="false" aria-label="Items in the list"></textarea>
 </section>
@@ -105,11 +101,12 @@
 
 <section id="results" hidden>
   <h2>Results</h2>
+  <div class="choices" id="tabs"></div>
   <table id="score"></table>
   <p><b>Tap an answer that is wrong.</b> Tap it again if it was right after all. The table counts them.</p>
   <div id="answers"></div>
   <button type="button" id="save" class="wide">Save the results</button>
-  <p>Send this file to Claude in the chat. It holds the products, your list and the answers, not the photos and not the key.</p>
+  <p>Send this file to Claude in the chat. It holds the products, the three lists and the answers, not the photos and not the key.</p>
 </section>
 
 <section>
@@ -124,7 +121,7 @@
   const API = 'https://openrouter.ai/api/v1';
   const KEY = 'aiTest:key';            // the same as on the other test page: sessionStorage, gone when the tab closes
   const VERIFIER = 'aiTest:verifier';
-  const STATE = 'aiTest:linking1';     // sessionStorage: what was read, the list and the answers, for when the phone loads the page again
+  const STATE = 'aiTest:linking2';     // sessionStorage: what was read, the lists and the answers, for when the phone loads the page again
   const PHOTO_SIZE = 2000;
   const LONG = 8;
   const GROUP = 5;
@@ -140,6 +137,11 @@
     'Τυρί κρέμα', 'Τυρί τριμμένο', 'Ζαμπόν', 'Σαλάμι', 'Φιλέτο κοτόπουλο', 'Κιμάς', 'Ψάρι', 'Κατεψυγμένα λαχανικά', 'Παγωτό', 'Μακαρόνια', 'Ρύζι', 'Αλεύρι', 'Ζάχαρη', 'Τόνος', 'Ελαιόλαδο', 'Ξύδι', 'Κέτσαπ', 'Αλάτι', 'Δημητριακά', 'Μέλι',
     'Μαρμελάδα', 'Πατατάκια', 'Σοκολάτα', 'Μπισκότα', 'Ρυζογκοφρέτες', 'Ξηροί καρποί', 'Καφές', 'Τσάι', 'Ρόφημα σοκολάτας', 'Νερό', 'Χυμός', 'Χαρτί υγείας', 'Χαρτί κουζίνας', 'Χαρτομάντηλα', 'Σακούλες σκουπιδιών', 'Λαδόκολλα',
     'Υγρό πιάτων', 'Απορρυπαντικό ρούχων', 'Μαλακτικό', 'Χλωρίνη', 'Καθαριστικό τουαλέτας', 'Σφουγγάρια', 'Σαμπουάν', 'Αφρόλουτρο', 'Σαπούνι', 'Οδοντόκρεμα', 'Οδοντόβουρτσα', 'Αποσμητικό', 'Σερβιέτες', 'Μωρομάντηλα', 'Πάνες'];
+
+  // The starter list again, with words that a household could use: short names, brands and names of its own
+  const OWN_WORDS = { 'Toilet paper': 'Loo roll', Tissues: 'Kleenex', 'Kitchen roll': 'Kitchen paper', 'Chicken fillet': 'Chicken', Coffee: 'Nescafe', 'Surface cleaner': 'Dettol spray', Yoghurt: 'Breakfast yoghurt', 'Rice cakes': 'Kids’ snack',
+    'Baby wipes': 'Wipes', Ham: 'Ham for toast', 'Shower gel': 'Bubble bath', Nuts: 'Almonds', 'Fabric softener': 'Lenor', 'Sanitary pads': 'Carefree', 'Grated cheese': 'Cheese for pasta', 'Cheese slices': 'Toast cheese', Tortillas: 'Wraps',
+    Water: 'Bottles of water', 'Bin bags': 'Black bags', 'Soft drinks': 'Coke', Crisps: 'Party snacks', 'Washing-up liquid': 'Fairy', 'Tinned tuna': 'Tuna', 'Toilet cleaner': 'WC duck' };
 
   const PROMPT_2 = `You read photos of one supermarket receipt from Cyprus and list what was bought.
 
@@ -241,25 +243,25 @@ Use a point in numbers. Example: 5292530008471|ΓΑΛΑ H/PRO.1L|High-protein mi
 
   /* ---------- 2. The list ---------- */
 
-  // The app on this address keeps its list on the phone. Only read here, never changed.
-  function listInApp() {
-    try {
-      return JSON.parse(localStorage.getItem('groceryTracker:v1')).items.filter(item => !item.deleted_at).map(item => item.name);
-    } catch { return []; }
+  const byName = list => [...list].sort((a, b) => a.localeCompare(b));
+  const NAMES = { starter: 'Starter', own: 'Own names', greek: 'Greek' };
+  const saved = JSON.parse(sessionStorage.getItem(STATE) || sessionStorage.getItem('aiTest:linking1') || 'null'); // the first version of this page kept the receipts there
+  const lists = saved?.lists || { starter: byName(STARTER), own: byName(STARTER.map(item => OWN_WORDS[item] || item)), greek: byName(GREEK) };
+  let shownList = 'own';
+  const typed = () => [...new Set($('items').value.split('\n').map(line => line.trim()).filter(Boolean))];
+
+  function choices(box, chosen, choose) {
+    box.replaceChildren(...Object.entries(NAMES).map(([key, name]) => {
+      const button = Object.assign(element('button', 'light', name), { type: 'button', onclick: () => choose(key) });
+      button.setAttribute('aria-pressed', key === chosen);
+      return button;
+    }));
   }
 
-  const byName = list => [...list].sort((a, b) => a.localeCompare(b));
-  const LISTS = { mine: byName(listInApp()), starter: byName(STARTER), greek: byName(GREEK) };
-  const items = () => [...new Set($('items').value.split('\n').map(line => line.trim()).filter(Boolean))];
-
   function showList() {
-    const now = items().join('\n');
-    const chosen = Object.keys(LISTS).find(key => LISTS[key].length && LISTS[key].join('\n') === now);
-    for (const button of document.querySelectorAll('[data-list]')) {
-      button.setAttribute('aria-pressed', button.dataset.list === chosen);
-      button.disabled = !LISTS[button.dataset.list].length;
-    }
-    $('list-note').textContent = `${items().length} items.${LISTS.mine.length ? ' Changing them here doesn’t change your real list.' : ' “My list” works after you opened the app on this address.'}`;
+    choices($('lists'), shownList, key => { shownList = key; showList(); showTexts(); });
+    $('items').value = lists[shownList].join('\n');
+    $('list-note').textContent = `${lists[shownList].length} items. Your real list isn’t used and isn’t changed.`;
   }
 
   /* ---------- 3. Receipts ---------- */
@@ -279,13 +281,13 @@ Use a point in numbers. Example: 5292530008471|ΓΑΛΑ H/PRO.1L|High-protein mi
   }
 
   // receipts: { photos, read } with read = { store, date, lines }
-  const saved = JSON.parse(sessionStorage.getItem(STATE) || 'null');
   let receipts = saved?.receipts.length ? saved.receipts.map(read => ({ photos: [], read })) : [{ photos: [] }];
-  let test = saved?.test || null;       // { items, products, one, two, wrong }
+  let tests = saved?.tests || null;     // one for each list: { items, products, one, two, wrong }
+  let shown = 'starter';                // the results on the screen
   let busy = false;
 
   function remember() {
-    try { sessionStorage.setItem(STATE, JSON.stringify({ receipts: receipts.filter(r => r.read).map(r => r.read), test, items: $('items').value })); } catch { /* full: it is still on the screen */ }
+    try { sessionStorage.setItem(STATE, JSON.stringify({ receipts: receipts.filter(r => r.read).map(r => r.read), tests, lists })); } catch { /* full: it is still on the screen */ }
   }
 
   const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -330,11 +332,11 @@ Use a point in numbers. Example: 5292530008471|ΓΑΛΑ H/PRO.1L|High-protein mi
     $('connected').hidden = !connected;
     const ready = receipts.some(receipt => receipt.read);
     const count = waiting().length;
-    $('plan').textContent = !connected ? 'First connect OpenRouter.' : !items().length ? 'The list is empty.' : !ready && !count ? 'First choose the photos of a receipt.'
-      : count ? `First the AI reads ${count === 1 ? 'the receipt' : `${count} receipts`} (about half a minute), then both ideas link the products. Keep this page open.`
-        : 'The receipts are read already. Only the linking runs again, with the list above.';
-    $('start').disabled = busy || !connected || !items().length || (!ready && !count);
-    $('start').textContent = busy ? 'Busy…' : count || !test ? 'Start the test' : 'Link again';
+    $('plan').textContent = !connected ? 'First connect OpenRouter.' : !Object.values(lists).every(list => list.length) ? 'One of the lists is empty.' : !ready && !count ? 'First choose the photos of a receipt.'
+      : count ? `First the AI reads ${count === 1 ? 'the receipt' : `${count} receipts`} (about half a minute), then both ideas link the products, with all three lists. Keep this page open.`
+        : 'The receipts are read already. Only the linking runs, with all three lists.';
+    $('start').disabled = busy || !connected || !Object.values(lists).every(list => list.length) || (!ready && !count);
+    $('start').textContent = busy ? 'Busy…' : count || !tests ? 'Start the test' : 'Link again';
   }
 
   /* ---------- Asking the AI: the same as on the other test page ---------- */
@@ -588,8 +590,9 @@ Use a point in numbers. Example: 5292530008471|ΓΑΛΑ H/PRO.1L|High-protein mi
   const LINK_1 = (list, products) => `A household keeps a grocery list. Link the products on their supermarket receipt from Cyprus to the items in that list.
 An item is what they call something, whatever the brand, the size or the kind: "Milk" is every milk, also lactose-free milk. Items can be in English, in Greek or in the household's own words.
 Choose the item that says it best: Philadelphia belongs to "Cream cheese" and not to "Cheese slices".
-No item fits: write 0. Don't force it: a box of chocolates is not "Chocolate spread".
-Say "no" for sure when you don't know what the product is, or when two items fit equally well. Then also give the second item, or 0.
+The English name is a translation and can be wrong. The printed text is what counts.
+Say "no" for sure when you don't know what the product is, when two items fit equally well, or when no item is right but one or two are close enough that the household could mean them. Then give the best item, and the second one or 0.
+Nothing is even close: write 0 and 0. Don't force it: a box of chocolates is not "Chocolate spread".
 
 ITEMS (number|item)
 ${list.map((item, i) => `${i + 1}|${item}`).join('\n')}
@@ -619,48 +622,58 @@ Example: 1|14|0|yes`;
 
   const LINK_2 = products => `These are products on a supermarket receipt from Cyprus. Say for each one what people call it on a shopping list: a simple word without the brand, the size or the kind. Lactose-free milk is just "Milk".
 Be as precise as a shopping list is: Philadelphia is "Cream cheese", not "Cheese".
-Give the word in English and in Greek. Also give a wider word that some people write instead, or nothing: for "Cream cheese" that is "Cheese" (Τυρί).
-Use one of these English words when it fits: ${STARTER.join(', ')}.
+The English name is a translation and can be wrong. The printed text is what counts.
+Give the word in English and in Greek. People have more than one word for the same thing: give up to 4 in each language, the most common one first, with ; between them. Only words for exactly the same thing.
+Also give a wider word that some people write instead, or nothing: for "Cream cheese" that is "Cheese" (Τυρί).
+Start with one of these English words when it fits: ${STARTER.join(', ')}.
 
 PRODUCTS (number|name|as printed|category)
 ${productRows(products)}
 
 ANSWER
-JSON only: {"rows"}: one text for each product, with exactly these 5 parts: product number|English|wider English|Greek|wider Greek
-Example: 1|Cream cheese|Cheese|Τυρί κρέμα|Τυρί`;
+JSON only: {"rows"}: one text for each product, with exactly these 5 parts: product number|English words|wider English|Greek words|wider Greek
+Example: 1|Washing-up liquid;Dish soap|Soap|Υγρό πιάτων;Σαπούνι πιάτων|Σαπούνι`;
 
-  // The same comparison as for names in the app (normaliseName), and one word for "tomato" and "tomatoes", "ντομάτα" and "ντομάτες"
+  // The same comparison as for names in the app (normaliseName), and one word for "tomato" and "tomatoes", "ντομάτα" and "ντομάτες".
+  // In Greek also letters that sound the same: people write both "χαρτομάντηλα" and "χαρτομάντιλα".
   const SMALL_WORDS = new Set(['of', 'the', 'and', 'for', 'με', 'για', 'και', 'του', 'τησ', 'των']);
+  const SOUNDS = [[/ου/g, 'ȣ'], [/([αε])υ/g, '$1β'], [/αι/g, 'ε'], [/ει|οι|υι|η|υ/g, 'ι'], [/ω/g, 'ο'], [/(.)\1/g, '$1']];
   function stems(name) {
     const letters = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ς/g, 'σ').replace(/[’']s\b/g, '').replace(/yogh/g, 'yog');
     return new Set((letters.match(/\p{L}+/gu) || []).filter(word => word.length > 1 && !SMALL_WORDS.has(word)).map(word => {
       if (/[a-z]/.test(word)) return word.length < 4 ? word : word.replace(/ies$/, 'y').replace(/(s|x|z|ch|sh|o)es$/, '$1').replace(/([^s])s$/, '$1');
-      return word.length < 4 ? word : word.replace(/(ουσ|ων|εσ|ασ|οσ|ησ|ια|ιο|ι|α|ο|η|ε|υ)$/, '');
+      const sound = SOUNDS.reduce((text, [from, to]) => text.replace(from, to), word);
+      return word.length < 4 ? sound : sound.replace(/(ȣσ|ȣ|ον|εσ|ασ|οσ|ισ|ια|ιο|ι|α|ο|ε)$/, '');
     }));
   }
   const inside = (small, large) => small.size > 0 && [...small].every(word => large.has(word));
   const same = (a, b) => a.size === b.size && inside(a, b);
 
-  // Only the same word links by itself. A word that partly fits, or the wider word, is a reason to ask.
-  function findItem(list, [english, widerEnglish, greek, widerGreek]) {
-    const words = [english, greek].filter(Boolean).map(stems);
-    const wider = [widerEnglish, widerGreek].filter(Boolean).map(stems);
+  // Only the same word links by itself, and the most common word goes first. A word that partly fits, the wider word or the brand is a reason to ask.
+  function findItem(list, [english, widerEnglish, greek, widerGreek], name = '') {
+    const split = text => (text || '').split(';').map(stems).filter(word => word.size);
+    const [first, second] = [split(english), split(greek)];
+    const words = [0, 1, 2, 3].flatMap(i => [first[i], second[i]]).filter(Boolean);
+    const wider = [...split(widerEnglish), ...split(widerGreek)];
     const all = list.map(item => ({ item, stems: stems(item) }));
-    const exact = all.filter(one => words.some(word => same(word, one.stems)));
+    const exact = words.map(word => all.filter(one => same(word, one.stems))).find(found => found.length) || [];
     if (exact.length === 1) return { kind: 'linked', items: [exact[0].item] };
-    const close = (options) => all.filter(one => options.some(word => inside(word, one.stems) || inside(one.stems, word)));
-    const found = exact.length ? exact : [...new Set([...close(words), ...all.filter(one => wider.some(word => same(word, one.stems))), ...close(wider)])];
-    return found.length ? { kind: 'asks', items: found.slice(0, 2).map(one => one.item) } : { kind: 'nothing' };
+    const close = options => all.filter(one => options.some(word => inside(word, one.stems) || inside(one.stems, word)));
+    let found = exact.length ? exact : [...new Set([...close(words), ...all.filter(one => wider.some(word => same(word, one.stems))), ...close(wider)])];
+    if (!found.length) found = all.filter(one => inside(one.stems, stems(name))); // the brand: "Lenor"
+    return found.length ? { kind: 'asks', items: found.slice(0, 3).map(one => one.item) } : { kind: 'nothing' };
   }
 
-  async function ideaTwo(list, products) {
+  // The words don't depend on the list: one question is enough for all three
+  async function ideaTwo(everyList, products) {
     const result = await question(FLASH, { content: [{ type: 'text', text: LINK_2(products) }], form: LINKS });
     const rows = splitRows(result.data, 5);
-    const answers = products.map((_, i) => {
-      const words = rows.get(i + 1);
-      return words ? { ...findItem(list, words), words } : { kind: 'nothing' };
-    });
-    return { answers, seconds: result.seconds, cost: result.cost, error: result.error, raw: result.data?.rows };
+    return Object.fromEntries(Object.entries(everyList).map(([key, list]) => [key, {
+      answers: products.map((product, i) => {
+        const words = rows.get(i + 1);
+        return words ? { ...findItem(list, words, product.name), words } : { kind: 'nothing' };
+      }), seconds: result.seconds, cost: result.cost, error: result.error, raw: result.data?.rows
+    }]));
   }
 
   /* ---------- 4. The test ---------- */
@@ -702,13 +715,13 @@ Example: 1|Cream cheese|Cheese|Τυρί κρέμα|Τυρί`;
       const products = allProducts();
       if (!products.length) { say('No products to link.', true); return; }
       say(`Linking ${plural(products.length, 'product')}…`);
-      const list = items();
-      const [one, two] = await Promise.all([ideaOne(list, products), ideaTwo(list, products)]);
-      test = { items: list, products, one, two, wrong: {} };
-      const bad = [one, two].findIndex(result => result.error);
-      say(bad < 0 ? 'Done. See the results below.' : `Idea ${bad + 1} got no answer: ${[one, two][bad].error}. Tap “Link again”.`, bad >= 0);
+      const keys = Object.keys(NAMES);
+      const [two, ...one] = await Promise.all([ideaTwo(lists, products), ...keys.map(key => ideaOne(lists[key], products))]);
+      tests = Object.fromEntries(keys.map((key, i) => [key, { items: lists[key], products, one: one[i], two: two[key], wrong: {} }]));
+      const bad = [...one, two.starter].map(result => result.error).find(Boolean);
+      say(bad ? `One of the questions got no answer: ${bad}. Tap “Link again”.` : 'Done. Save the results below and send them.', !!bad);
       showResults();
-      if (bad < 0) $('results').scrollIntoView({ behavior: 'smooth' });
+      if (!bad) $('results').scrollIntoView({ behavior: 'smooth' });
     } catch (error) {
       say(`Something went wrong: ${error.message}`, true);
     } finally {
@@ -726,6 +739,7 @@ Example: 1|Cream cheese|Cheese|Τυρί κρέμα|Τυρί`;
   const sameAnswer = (a, b) => a.kind === b.kind && (a.items || []).join() === (b.items || []).join();
 
   function showScore() {
+    const test = tests[shown];
     const count = (idea, kind) => test[idea].answers.filter((answer, i) => answer.kind === kind && (kind !== 'linked' || !test.wrong[`${idea} ${i}`])).length;
     const wrong = idea => Object.keys(test.wrong).filter(key => key.startsWith(idea)).length;
     const rows = [['Linked by itself', idea => count(idea, 'linked')], ['Asks you', idea => count(idea, 'asks')], ['Nothing found', idea => count(idea, 'nothing')], ['Wrong (your taps)', wrong],
@@ -744,12 +758,13 @@ Example: 1|Cream cheese|Cheese|Τυρί κρέμα|Τυρί`;
   }
 
   function showAnswer(idea, i) {
+    const test = tests[shown];
     const answer = test[idea].answers[i];
     const key = `${idea} ${i}`;
     const button = element('button', `answer ${answer.kind}${test.wrong[key] ? ' wrong' : ''}`, answer.kind === 'nothing' ? 'Nothing found' : answer.kind === 'linked' ? answer.items[0] : `${answer.items.join(' or ')}?`);
     button.type = 'button';
     button.setAttribute('aria-pressed', !!test.wrong[key]);
-    const notes = [test.wrong[key] ? 'Wrong' : answer.kind === 'asks' ? 'Asks you' : '', answer.words ? `AI: ${[answer.words[0], answer.words[2]].filter(Boolean).join(' / ')}` : ''].filter(Boolean);
+    const notes = [test.wrong[key] ? 'Wrong' : answer.kind === 'asks' ? 'Asks you' : '', answer.words ? `AI: ${[answer.words[0], answer.words[2]].filter(Boolean).join(' / ').replaceAll(';', ', ')}` : ''].filter(Boolean);
     button.append(...notes.map(note => element('small', '', note)));
     button.onclick = () => {
       if (test.wrong[key]) delete test.wrong[key]; else test.wrong[key] = true;
@@ -761,6 +776,7 @@ Example: 1|Cream cheese|Cheese|Τυρί κρέμα|Τυρί`;
   }
 
   function showProducts(numbers) {
+    const test = tests[shown];
     const box = element('div');
     const heads = element('div', 'heads');
     heads.append(element('span', '', 'Idea 1: AI sees your list'), element('span', '', 'Idea 2: only the receipt'));
@@ -775,8 +791,10 @@ Example: 1|Cream cheese|Cheese|Τυρί κρέμα|Τυρί`;
   }
 
   function showResults() {
-    $('results').hidden = !test;
-    if (!test) return;
+    $('results').hidden = !tests;
+    if (!tests) return;
+    const test = tests[shown];
+    choices($('tabs'), shown, key => { shown = key; showResults(); });
     showScore();
     const numbers = test.products.map((_, i) => i);
     const different = numbers.filter(i => !sameAnswer(test.one.answers[i], test.two.answers[i]));
@@ -792,13 +810,13 @@ Example: 1|Cream cheese|Cheese|Τυρί κρέμα|Τυρί`;
   }
 
   function showTexts() {
-    const products = test?.products || [{ name: 'Charalambides Christis lactose-free milk', printed: 'ΓΑΛΑ ΧΑΡ-ΚΡΙΣ Χ/Λ', category: 'dairy_coldcuts' }];
-    $('text-1').textContent = LINK_1(items(), products);
+    const products = tests?.starter.products || [{ name: 'Charalambides Christis lactose-free milk', printed: 'ΓΑΛΑ ΧΑΡ-ΚΡΙΣ Χ/Λ', category: 'dairy_coldcuts' }];
+    $('text-1').textContent = LINK_1(lists[shownList], products);
     $('text-2').textContent = LINK_2(products);
   }
 
   async function save() {
-    const content = JSON.stringify({ made: new Date().toISOString(), page: 'linking 1', ...test }, null, 1);
+    const content = JSON.stringify({ made: new Date().toISOString(), page: 'linking 2', products: tests.starter.products, tests: Object.fromEntries(Object.entries(tests).map(([key, { products, ...test }]) => [key, test])) }, null, 1);
     const file = new File([content], 'linking-test-results.txt', { type: 'text/plain' }); // phones share .txt, but not .json
     if (navigator.canShare?.({ files: [file] })) {
       try { await navigator.share({ files: [file] }); return; } catch (error) { if (error.name === 'AbortError') return; }
@@ -807,9 +825,7 @@ Example: 1|Cream cheese|Cheese|Τυρί κρέμα|Τυρί`;
     link.click();
   }
 
-  $('items').value = saved?.items ?? (LISTS.mine.length ? LISTS.mine : LISTS.starter).join('\n');
-  $('items').oninput = () => { showList(); showPlan(); showTexts(); remember(); };
-  for (const button of document.querySelectorAll('[data-list]')) button.onclick = () => { $('items').value = LISTS[button.dataset.list].join('\n'); $('items').oninput(); };
+  $('items').oninput = () => { lists[shownList] = typed(); $('list-note').textContent = `${lists[shownList].length} items.`; showPlan(); showTexts(); remember(); };
   $('connect').onclick = connect;
   $('forget').onclick = () => { sessionStorage.removeItem(KEY); showPlan(); };
   $('add').onclick = () => { receipts.push({ photos: [] }); showReceipts(); };
