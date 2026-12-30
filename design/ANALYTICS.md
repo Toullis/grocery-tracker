@@ -1,6 +1,6 @@
 # Analytics — what is decided so far
 
-Started with Panos on 29 December 2026. **The first screens are confirmed (A1 to A8). A9 to A15 are drawn and wait for his OK; basket optimization still has to be designed. Built after Receipts.** Purpose: people save money through insight into their own purchases. Every graph has to help with that.
+Started with Panos on 29 December 2026. **A1 to A15 are confirmed. A16 to A20 (changing the link on the product page, and basket optimization) are drawn and wait for his choice. Built after Receipts.** Purpose: people save money through insight into their own purchases. Every graph has to help with that.
 Products matter more than categories (Panos).
 
 ## Which ideas (his answers, 29 December 2026)
@@ -64,7 +64,7 @@ Still to draw: signed out, no receipts yet, no internet.
 - **Chart**: six months, very light grid lines, a line under the bars, the average only as a dotted line, without amount or legend.
 - **A list that opens on the same page** (Cost by Product, the two groups of A6, Unplanned purchases): "Show all (n)" with an arrow down, then "Show less" with an arrow up, which goes back to the title of the list. An arrow to the right always means another page.
 - **Price changes** on A1: 4 products, only the name and the %, then "Show all (n)". A6: "More expensive" and "Cheaper", 5 products in each, then "Show all (n)".
-- **Cost by Product**: 5 products with Cost and Qty, lines between the columns, both in normal weight and centred under their title. Under it how much of the month they are, then "Show all (n)". No average price, no bars: it looked squeezed.
+- **Cost by Product**: 5 products with Cost and Qty, lines between the columns, both in normal weight and centred under their title. Under it how much of the month they are (not when the list is open), then "Show all (n)". No average price, no bars: it looked squeezed.
 - **Monthly comparison** compares with the month before, not with the average. At the top: both months and the difference. Then the parts, the one that explains most first, all closed at the start; a tap opens one.
   - You bought more / less · Higher / Lower prices · More / Fewer discounts · Different products. A part without products isn't shown.
   - A product says "+1", not "2 instead of 1". No text under the names of the parts. 5 products; with more, 4 and "Other products".
@@ -83,16 +83,18 @@ Still to draw: signed out, no receipts yet, no internet.
 - Monthly comparison shows after two full months, Price changes when a product is bought again.
 - Shared prices are normal prices, like everything else.
 
-## Linking a product to an item in the list (decided by Panos on 30 December 2026)
+## Linking a product to an item in the list (confirmed: A11 `An-Which`, A12 `An-Pick`, A13 `An-Link`)
 
 The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost and Unplanned purchases only work when the app knows that these belong together.
 - The app links each product to an item in the household's list when it reads a receipt. One item can have several products.
 - Not sure: it asks once, behind the same yellow "Unclear" label as the other questions, and remembers the answer for the household. A11: one or two items the app thinks of, "Another item" and "Not in my list".
   - "Another item" opens the list (A12): search, first the category of the product, and "Add “Bread rolls” to my list", which makes the item (count 0) and links it.
-  - "Not in my list": the app never asks again for this product. It counts in all costs, but not in Expected cost. A wrong answer can be changed in Edit product (A13).
+  - "Not in my list": the app never asks again for this product. It counts in all costs, but not in Expected cost. 
+  - **People can always link or change it themselves** (Panos asked for this): "Item in your list" in Edit product (A13), also after "Not in my list". One change counts for the product on every receipt, old and new.
+    Proposed, waits for his OK: the same row at the bottom of the product page (A16), because after weeks nobody looks for the receipt.
 - Tested by hand on three real receipts: with linking the app knew a price for 16 of 18, 22 of 24 and 18 of 22 items; looking only for the exact same product 8, 12 and 13. How often the AI is unsure isn't known yet.
 
-## Expected cost of the Basket (screens A9 and A10 wait for his OK)
+## Expected cost of the Basket (confirmed: A9 `An-Basket`, A10 `An-Expected`)
 
 - **Normal prices, never discounts**: a discount can be there only once. So with a personal discount the bill is a bit lower than expected.
 - The price of the product that was bought last for that item, in any supermarket. Tested on the same receipts: 7% too high, 1% too low, 1% too high. Averages and "bought most often" were worse.
@@ -102,7 +104,7 @@ The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost and Unpla
 - Why the last price and not the usual one: the last one is what's on the shelf now; the usual one is an average of up to a year and runs behind when prices go up. On the test receipts the difference was cents.
 - All items in the Basket count, ticked or not, so the amount doesn't change while shopping. Not shown when no item has a price, or signed out.
 
-## Unplanned purchases (A14 and A15, wait for his OK)
+## Unplanned purchases (confirmed: A14 `An-Planned`, A15 `An-PlannedOpen`)
 
 - The goal: see what was bought without planning it. That is the one cost people can change themselves; prices they can't.
 - A card at the end of A1: 4 products with their cost, "Show all (n)", and at the bottom "Total cost: €22.28 (15%)", of the month. An "i" at the right of the title opens a bubble like the one of the limits (R22):
@@ -112,6 +114,16 @@ The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost and Unpla
   A receipt with nothing from the Basket is skipped: they shopped without the app.
 - Needs something new in the data: when an item left the Basket, because Finish shopping sets the counts to 0. To decide when building; ask Panos first (data rules).
 
+## Basket optimization (A17 to A20, wait for his choice)
+
+- Panos chose option a: which **one** supermarket is cheapest for the whole Basket. Not: how to split it between two.
+- A card on the Expected cost page: the supermarkets, cheapest first, how much more the others are, and "for 9 of 13 items". "Compare items" opens a table with every item, the cheapest in green.
+- **Only items with a price in every supermarket shown count**, or the totals can't be compared. The same product only (see the rule above): each shop's own bread isn't compared.
+- Rules, not confirmed one by one: a price is at most 3 months old; at least 5 items, or the card isn't shown; at most 3 supermarkets, the ones with the most prices, always with the person's own.
+- **The question: normal prices only (A17, A18), or with a discount the person always gets (A19, A20)?** It changes the answer. 13 products bought in both shops: Sklavenitis €44.68, Alphamega €44.43, but €41.55 at Sklavenitis with the
+  7% that is on every line of all four receipts. A discount on every line isn't an offer that comes and goes. If yes: the app sees it on the receipts, asks once, and uses it only here. Everywhere else prices stay normal prices.
+- Known limit: with only their own receipts few products can be compared (on four receipts 9 of 23, 6 of 26, 6 of 20 and 3 of 11). It gets useful when more people add receipts.
+
 ## Not designed yet
 
-Basket optimization. And the screens for signed out, no receipts yet and no internet.
+The screens for signed out, no receipts yet and no internet.

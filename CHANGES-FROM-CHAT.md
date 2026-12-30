@@ -26,7 +26,7 @@ the same numbers as in `design/`), and only after his yes the design comes into 
 2. What waits for the laptop (see "Still open"), and Google brand verification.
 3. He shares the app with family and friends, with Receipts and Analytics as "Coming soon". Fix what they report.
 4. Build Receipts from `design/RECEIPTS.md`, with its database, server code and privacy text.
-5. Build Analytics from `design/ANALYTICS.md`. The first screens (A1 to A8) are confirmed; the rest is being designed.
+5. Build Analytics from `design/ANALYTICS.md`. A1 to A15 are confirmed; the rest is being designed.
 6. Very last: his decision about the Play Store.
 
 ## The changes
@@ -181,8 +181,9 @@ every other one must help to save.
 - He chose from 15 ideas and added his own, "basket optimization". Everything decided so far is in `design/ANALYTICS.md`. He confirmed the screens A1 to A8 on 30 December 2026, after five rounds:
   `design/mockups/An-….dc.html`, with the calculations in `design/analytics-calc.js`.
 - **One rule in the whole app** (his decision): a cost is what was paid, a price is always the normal price without any discount.
-- Drawn on 30 December 2026, waiting for his OK (A9 to A15): Expected cost of the Basket, linking a receipt's products to the list, and Unplanned purchases (was "Bought, but not on your list").
-- Still to design: basket optimization; and the screens for signed out, no receipts yet and no internet.
+- Also confirmed on 30 December 2026 (A9 to A15): Expected cost of the Basket, linking a receipt's products to the list, and Unplanned purchases (was "Bought, but not on your list").
+- Waiting for his choice (A16 to A20): changing the link on the product page, and basket optimization (which supermarket is cheapest for the Basket).
+- Still to design: the screens for signed out, no receipts yet and no internet.
 
 ## Not changed
 

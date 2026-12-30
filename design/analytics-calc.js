@@ -69,3 +69,17 @@ function explain(products, month) {
   });
   return { difference, blocks: inOrder(blocks, way) };
 }
+
+// Expected cost of the Basket. item = { name, count, product, usual }: product = the last one bought for this item (null = no price yet),
+// usual = how many kilos they usually buy at once. For things sold by weight the count says nothing: "1 Tomatoes" isn't one kilo.
+// Normal prices, so discounts never make it look cheaper than it will be.
+function expectedCost(basket, month) {
+  const known = basket.filter(i => i.product?.months[month]).map(i => {
+    const quantity = i.product.kg ? i.usual : i.count, price = i.product.months[month].price;
+    return { ...i, quantity, price, cost: Math.round(quantity * price) };
+  }).sort((a, b) => b.cost - a.cost);
+  return { known, unknown: basket.filter(i => !known.some(k => k.name === i.name)), cost: sum(known.map(i => i.cost)) };
+}
+
+// What was bought without being in the Basket that day. wasPlanned says that for a product in a month.
+const notInBasket = (products, month, wasPlanned) => costByProduct(products, month).filter(r => !wasPlanned(r.product, month));
