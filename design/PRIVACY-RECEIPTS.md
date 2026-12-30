@@ -6,7 +6,13 @@ The complete new text is `privacy-with-receipts.html`: the current `privacy/inde
 Added on 29 December 2026, wording approved by Panos: "Prices from receipts" (shared between households, without who bought it; the line about the legal basis is new and follows the other sections).
 
 **Not complete any more** (30 December 2026): the design of Analytics needs two more things, which the text doesn't mention yet. Panos approves the new lines.
-- Linking products to the list: which product belongs to which item. If names from the list go to the AI, "How AI reads your receipts" must say so.
+- Linking products to the list. Proposed to Panos on 30 December 2026, **not approved yet**:
+  - "How AI reads your receipts", a new paragraph after the photos: "When a receipt has a product that the app doesn’t know yet, we also send the names of the items in your list, without your notes. AI uses them to say which item the product belongs to. The same rules apply: they aren’t kept there, and they aren’t used to train AI."
+  - The names the app remembers: "…and the name and category you gave it" becomes "…, the name and category you gave it, and which item in your list it belongs to".
+  - The short version at the top: "AI reads your receipt photos and the item names in your list. It doesn’t keep them or learn from them."
+  - OpenRouter and Mistral: "read your receipt photos and the item names in your list with AI, as described above".
+  - No profile: "AI only reads your receipts" becomes "AI only reads your receipts and links the products to your list".
+  - Sensitive details: "…in notes, photos or feedback" becomes "…in item names, notes, photos or feedback".
 - Unplanned purchases: the app remembers when an item was in the Basket.
 
 **When Receipts goes live, in the same version (not before):**

@@ -26,7 +26,7 @@ the same numbers as in `design/`), and only after his yes the design comes into 
 1. This review and the fixes he chooses. Then delete `ai-test/`, and he merges `dev` into `main`: v22 to v23.3 go live.
 2. What waits for the laptop (see "Still open"), and Google brand verification.
 3. He shares the app with family and friends, with Receipts and Analytics as "Coming soon". Fix what they report.
-4. Build Receipts from `design/RECEIPTS.md`, with its database, server code and privacy text. **First** the linking of products to the list must be in all three (see "Analytics").
+4. Build Receipts from `design/RECEIPTS.md`, with its database, server code and privacy text. The linking of products to the list is in the database and the server code since 30 December; the lines for the privacy text wait for Panos (`design/PRIVACY-RECEIPTS.md`).
 5. Build Analytics from `design/ANALYTICS.md`: all screens (A1 to A19) are confirmed.
 6. Very last: his decision about the Play Store.
 
@@ -168,7 +168,7 @@ about 0.01 seconds. They stay in Supabase; the phone never loads them. Photos fi
 has 1 GB. Later choice for Panos: delete old photos, or the paid plan.
 
 **For Claude Code:** review these files too. **For Panos, when Receipts is built** (not before, nothing uses it):
-1. SQL Editor: run `009_receipts.sql`. The last line shows 5 | 4 | 3 | true.
+1. SQL Editor: run `009_receipts.sql`. The last line shows 6 | 5 | 3 | true.
 2. OpenRouter: the privacy settings (see `design/PRIVACY-RECEIPTS.md`), a new key with a credit limit, and put it in Supabase as the secret `OPENROUTER_API_KEY`. Never in
    the chat or the repo.
 3. Deploy `read-receipt` (Verify JWT off) and `delete-account` again.
@@ -192,10 +192,14 @@ Both are one short question of only text, after the reading. So the tested instr
 | Own names | 25 | 0 | 9 | 14 |
 | Greek list | 23 | 2 | 21 | 3 |
 
-- Both linked one product wrong in every list: the toothbrush, because the reading step calls "ΟΔ/ΤΣΑ COLGATE" a toothpaste (Panos confirmed that it's a toothbrush). The instructions for reading need a hint for this. Not changed yet.
+- Both linked one product wrong in every list: the toothbrush, because the reading step calls "ΟΔ/ΤΣΑ COLGATE" a toothpaste (Panos confirmed that it's a toothbrush).
+  The cause was a mistake in the instructions for reading: they said "ΟΔ/ΤΣΑ = toothpaste". Corrected on 30 December in `read-receipt` and both test pages; not tested with the real AI yet.
 - With own names, idea 2 also offered only wrong items three times and found nothing twice.
 - One receipt only, and Claude made up the own names.
-- **Claude's advice: idea 1.** Panos hasn't decided yet.
+- **Panos chose idea 1** on 30 December 2026, also that the names in the list go to the AI. Its instructions are in `read-receipt`, word for word as tested (`LINK`).
+
+**Built for it on 30 December** (not in Supabase yet, like the rest of Receipts): the table `product_items` and the functions `set_product_item`, `products_to_link` and `save_links` in `009_receipts.sql`, and `linkProducts` in `read-receipt`.
+How it works and the rules: `design/ANALYTICS.md`, "Linking". Tested on a real Postgres with a pretend AI: 41 checks for linking, and the 77 older ones still pass.
 
 ## Analytics: designed, not built
 
@@ -203,7 +207,7 @@ Panos on 29 December 2026: receipts and analytics are what the app stands out wi
 every other one must help to save. We went graph by graph: first "relevant or not", then the details, then the screens.
 - He confirmed all screens (A1 to A19) on 30 December 2026: `design/ANALYTICS.md`, `design/mockups/An-….dc.html`, and the calculations in `design/analytics-calc.js`.
 - **One rule in the whole app** (his decision): a cost is what was paid, a price is always the normal price without any discount.
-- **Linking** (his decision): every product on a receipt belongs to an item in the list, or to none. The app links by itself, asks once when it isn't sure, and people can always change it.
+- **Linking** (his decision): every product on a receipt belongs to an item in the list, or to none. The AI sees the names in the list and links by itself, the app asks once when the AI isn't sure, and people can always change it.
 - Taken out by him: basket optimization and savings tips. **Budget: a later phase**, not now.
 - The small gaps that were found, and the list of what is missing in the database, the AI's instructions and the privacy text: at the end of `design/ANALYTICS.md`.
 

@@ -95,14 +95,24 @@ Why: with discounts in the prices, a yogurt that went from €3.80 to €3.95 wa
 
 The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost and Unplanned purchases only work when the app knows that these belong together.
 - The app links each product to an item in the household's list when it reads a receipt. One item can have several products.
-- **How the app links is not decided yet.** Panos tests two ideas next to each other on his phone (`ai-test/linking.html`, see `CHANGES-FROM-CHAT.md`). The AI, the prompt and the database don't know it yet (see "What is missing before building").
+- **How** (Panos chose this on 30 December 2026, after testing two ideas with the real AI): the AI sees the names in the household's list and chooses the item.
+  1. The receipt is read, saved and on the screen. Linking comes after that, as a second question with only text, so nobody waits for it (about 10 seconds; the phone hears about it through live updates).
+  2. The AI gets only the products that have no item yet, with the names in the list: no notes, no counts, no deleted items. When the app knows all products, the AI isn't asked and the list goes nowhere.
+  3. Sure → linked. Not sure → the app asks, with one or two items. Nothing fits → no link and no question ("–"); the AI looks again the next time the product is bought, because the list may have changed.
+  4. The app remembers the link for the household. What a person chose always wins and is never changed by the AI.
+  - When the name of the product is unclear itself, the AI's item is always a question, never a link.
+  - All items of a link or a question are deleted from the list → "–", without a question. The AI looks again the next time the product is bought.
+  - Linking fails → the receipt is fine, only without links; people can link by hand.
+- **In the database** (`supabase/009_receipts.sql`): the table `product_items`, one row for a product (`product_key`) in a household. The phone reads it (RLS) and listens to it (live updates), and changes it only with
+  `set_product_item(p_household, p_key, p_item)`; without an item it means "Not in my list". A new item must be sent to Supabase first. `unclear` in `receipt_overview` counts these questions too.
 - Not sure: it asks once, behind the same yellow "Unclear" label as the other questions, and remembers the answer for the household. A11: one or two items the app thinks of, "Another item" and "Not in my list".
   - "Another item" opens the list (A12): search, first the category of the product, and "Add “Bread rolls” to my list", which makes the item (count 0) and links it.
   - "Not in my list": the app never asks again for this product. It counts in all costs, but not in Expected cost.
   - **People can always link or change it themselves** (Panos asked for this): "Item in your list" in Edit product (A13), also after "Not in my list". One change counts for the product on every receipt, old and new.
     The same row is at the bottom of every product page (A7, and A16 `An-ProductItem`), because after weeks nobody looks for the receipt. Not in the list: "–", on both pages.
     "Change" opens the list (A12), which then also has "Not in my list" at the top.
-- Tested by hand on three real receipts: with linking the app knew a price for 16 of 18, 22 of 24 and 18 of 22 items; looking only for the exact same product 8, 12 and 13. How often the AI is unsure isn't known yet.
+- Tested by hand on three real receipts: with linking the app knew a price for 16 of 18, 22 of 24 and 18 of 22 items; looking only for the exact same product 8, 12 and 13.
+- Tested with the real AI on one receipt (26 products) and three lists: right by itself 22 (starter list), 25 (own names) and 23 (Greek); it asked 2, 0 and 2 times. **Test it with more receipts when it is built.**
 
 ## Expected cost of the Basket (confirmed: A9 `An-Basket`, A10 `An-Expected`)
 
@@ -141,8 +151,8 @@ Confirmed by Panos on the same day:
 
 ## What is missing before building
 
-Nothing of this exists yet, in the database (`supabase/009_receipts.sql`), the AI's instructions (`supabase/functions/read-receipt/`) or the privacy text:
-1. **The link** between a product and an item, for each household, with "not in my list" as an answer too. It has to work with item names in Greek and names people make up.
+1 is done, except its privacy lines. The others don't exist yet, in the database (`supabase/009_receipts.sql`) or the privacy text:
+1. ~~The link between a product and an item~~: in the database and the server code since 30 December 2026.
 2. **The answers to "Is this the same product?"** (R26), for each household.
 3. **Prices from other households**: a function that gives the newest normal price of a product in each supermarket, with its date and without who.
 4. **What was in the Basket on a day** (Unplanned purchases): Finish shopping sets the counts to 0. It needs a new field or table: ask Panos first (data rules).

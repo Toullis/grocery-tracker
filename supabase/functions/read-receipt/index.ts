@@ -7,6 +7,8 @@
 //   Up to 8 photos: one question to the AI with all photos.
 //   More: first "in which order?", then groups of 5 photos at the same time. Every group is a call of this function to itself,
 //   because Supabase stops everything after 150 seconds. The last group that is ready joins them.
+//   Then, when there are products the app doesn't know yet: a question with only text, which item of the household's list each
+//   one is ("Fresh milk 2 L" is "Milk"). Also a call of its own, so the receipt is on the screen already.
 //
 // Deploy with "Verify JWT" OFF: this function checks the sign-in itself, like delete-account.
 // Secret to add: OPENROUTER_API_KEY. (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are built in.)
@@ -57,10 +59,17 @@ Deno.serve(async request => {
   const token = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   const body = await request.json().catch(() => ({}));
 
-  // One group of a long receipt: only this function itself knows the service key
+  // A group of a long receipt, or the links: only this function itself knows the service key
   if (token && token === SERVICE_KEY && body.group) {
     goOn(readGroup(body, started), body);
     return reply(202, { reading: true });
+  }
+
+  // Links that go wrong do no harm: the receipt is saved already, and the app looks again the next time
+  if (token && token === SERVICE_KEY && body.link) {
+    const work = linkProducts(body, started).catch(problem => console.error('Links', body.receipt, problem.message));
+    (globalThis as any).EdgeRuntime?.waitUntil(work);
+    return reply(202, { linking: true });
   }
 
   const { data: { user }, error } = token ? await admin.auth.getUser(token) : { data: { user: null }, error: null };
@@ -202,6 +211,27 @@ async function save(task: any, receipt: any) {
   await db('note_reading', { p_reading: task.reading, p_cost: 0, p_result: result.complete ? 'complete' : 'incomplete' });
   // Complete: the large photos aren't needed for a second reading any more. The small copies stay, and they are easy to read.
   if (result.complete) await removeLarge(task.photos);
+  await fetch(URL_SELF, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ link: true, receipt: task.receipt, reading: task.reading })
+  }).catch(problem => console.error('Links not started:', problem.message));
+}
+
+/* ---------- Which item of the list is it? ---------- */
+
+async function linkProducts(task: any, started: number) {
+  const job = await db('products_to_link', { p_receipt: task.receipt });
+  if (!job) return; // the app knows all products already, or the list is empty
+  const { rows } = await askAI(task, [{ type: 'text', text: LINK(job.items, job.products) }], LINKS, started);
+  const links = new Map(); // by product, because an answer can hold the same one twice
+  for (const row of rows) {
+    const [product, first, second, sure, ...more] = String(row).split('|').map(part => part.trim());
+    const key = job.products[Number(product) - 1]?.key;
+    const items = [...new Set([first, second].map(n => job.items[Number(n) - 1]?.id).filter(Boolean))];
+    if (key && items.length && sure && !more.length) links.set(key, { key, items, sure: sure.toLowerCase() === 'yes' });
+  }
+  if (links.size) await db('save_links', { p_receipt: task.receipt, p_links: [...links.values()] });
 }
 
 // Only when the small copy is really there: a receipt must never lose its photo
@@ -238,7 +268,8 @@ const text = { type: 'string' };
 const ROWS = object({ store: text, date: text, time: text, printed_total: { type: 'number' }, printed_items: { type: 'integer' }, rows: { type: 'array', items: text } });
 const ORDER = object({ order: { type: 'array', items: { type: 'integer' } } });
 
-// Tested on 28 December 2026 with five real receipts, everything twice (CHANGES-FROM-CHAT.md, "AI test page").
+// Tested on 28 December 2026 with five real receipts, everything twice (CHANGES-FROM-CHAT.md, "AI test page"). Changed after that:
+// ΟΔ/ΤΣΑ is a toothbrush, not toothpaste (30 December, not tested yet).
 // Test it with real receipts again after every change: a small change can make other things worse.
 const PROMPT = `You read photos of one supermarket receipt from Cyprus and list what was bought.
 
@@ -251,7 +282,7 @@ Leave empty what you can't see. Never guess a total, a number or a barcode.
 NAMES
 Give every product a short English name, the way a shopper would say it: brand, product, and the size only when it is clear. Examples: "Charalambides Christis yoghurt", "Johnson's bath foam", "Barilla linguine 500 g".
 The printed text is often cut off or shortened. Work out the real product. Leave out letters and numbers you can't explain, such as "29X" or "16s".
-Greek on receipts: ΑΦΡΟΝ = bath foam, ΜΑΛΑΚΤ = fabric softener, ΣΕΡΒ or ΣΕΡΒΙΕΤ = sanitary pads, ΧΑΡΤΟΜ = tissues, ΜΩΡΟΜΑΝ = baby wipes, ΡΟΦ.ΣΟ = hot chocolate, ΟΔ/ΤΣΑ = toothpaste, ΡΥΖΟΓΚ = rice cakes, ΕΛΑΙΟΛ = olive oil, ΣΑΚΟΥΛ = bags, ΕΝΤΑΜ = Edam cheese, ΕΙΣ. = imported, H/PRO = high protein, Χ/ΖΑΧ = no sugar, ΞΥ = vinegar. In Latin letters: AYGA = eggs, AMYGDALO = almonds, KANELLA = cinnamon, TYROPITAK = small cheese pies, LOUKANIKOP = sausage pies.
+Greek on receipts: ΑΦΡΟΝ = bath foam, ΜΑΛΑΚΤ = fabric softener, ΣΕΡΒ or ΣΕΡΒΙΕΤ = sanitary pads, ΧΑΡΤΟΜ = tissues, ΜΩΡΟΜΑΝ = baby wipes, ΡΟΦ.ΣΟ = hot chocolate, ΟΔ/ΤΣΑ = toothbrush, ΡΥΖΟΓΚ = rice cakes, ΕΛΑΙΟΛ = olive oil, ΣΑΚΟΥΛ = bags, ΕΝΤΑΜ = Edam cheese, ΕΙΣ. = imported, H/PRO = high protein, Χ/ΖΑΧ = no sugar, ΞΥ = vinegar. In Latin letters: AYGA = eggs, AMYGDALO = almonds, KANELLA = cinnamon, TYROPITAK = small cheese pies, LOUKANIKOP = sausage pies.
 Brands: ΧΑΡ-ΚΡΙΣΤ or CHARAL/CHRISTIS = Charalambides Christis, LVQR = La Vache Qui Rit, ΧΡΥΣΟΔΑΛΙΑ or XRYSODALIA = Chrysodalia, SN/JACKS = Snack a Jacks, JS = Johnson's, NR = Neutro Roberts, ΜΠΑΡΜΠΑ ΣΤΑΘΗΣ or MPARMPA STATHIS = Barba Stathis (frozen vegetables), ΧΡΥΣΗ ΖΥΜΗ or XRYSH ZYMH = Chrysi Zymi (frozen pastry), OROS MAXAIRA = Oros Machairas (honey).
 The VAT next to the price helps. 19% or C: never ordinary food, but cleaning, paper, cosmetics, soft drinks or alcohol. 0%, 5%, A or D: mostly food, also sanitary pads.
 
@@ -285,6 +316,27 @@ rows: one text for each printed product, with exactly these 10 parts and | betwe
 barcode|printed|name|category|unit|quantity|price|amount|discount|sure
 barcode: the number on the line above the product's name, or nothing. printed: the product text as printed. unit: pcs, or kg for weighed products. quantity: pieces or kilos. price: for one piece or one kilo. amount: the amount printed at the right, before discount. discount: what is taken off this product (a line such as ΕΚΠΤ. under it, or the negative amount under FROM ... TO ...), as a positive number, or 0. sure: yes or no.
 Use a point in numbers. Example: 5292530008471|ΓΑΛΑ H/PRO.1L|High-protein milk 1 L|dairy_coldcuts|pcs|1|2.00|2.00|0.14|yes`;
+
+// Tested on 30 December 2026 with one real receipt and three lists: English names, made-up names and Greek (CHANGES-FROM-CHAT.md,
+// "Linking test page"). Test it again after every change, like the other one.
+const LINKS = object({ rows: { type: 'array', items: text } });
+const oneRow = (value: string) => String(value).replace(/[|\s]+/g, ' ').trim(); // | and new lines would break the rows
+const LINK = (items: any[], products: any[]) => `A household keeps a grocery list. Link the products on their supermarket receipt from Cyprus to the items in that list.
+An item is what they call something, whatever the brand, the size or the kind: "Milk" is every milk, also lactose-free milk. Items can be in English, in Greek or in the household's own words.
+Choose the item that says it best: Philadelphia belongs to "Cream cheese" and not to "Cheese slices".
+The English name is a translation and can be wrong. The printed text is what counts.
+Say "no" for sure when you don't know what the product is, when two items fit equally well, or when no item is right but one or two are close enough that the household could mean them. Then give the best item, and the second one or 0.
+Nothing is even close: write 0 and 0. Don't force it: a box of chocolates is not "Chocolate spread".
+
+ITEMS (number|item)
+${items.map((item, i) => `${i + 1}|${oneRow(item.name)}`).join('\n')}
+
+PRODUCTS (number|name|as printed|category)
+${products.map((product, i) => `${i + 1}|${[product.name, product.printed, product.category].map(oneRow).join('|')}`).join('\n')}
+
+ANSWER
+JSON only: {"rows"}: one text for each product, with exactly these 4 parts: product number|item number|second item number|sure
+Example: 1|14|0|yes`;
 
 /* ---------- From the AI's answer to the lines of the receipt ---------- */
 

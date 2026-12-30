@@ -6,6 +6,7 @@
 --   1. the phone uploads the photos and calls set_receipt_photos()
 --   2. the phone calls the Edge Function read-receipt; that one reads the photos with AI and saves the result here
 --   3. the phone hears about it through live updates on "receipts"
+--   4. read-receipt then links new products to the items in the household's list, and the phone hears about that too
 -- Amounts and names are only changed through the functions below, so the rules are the same for everybody.
 
 -- ===== RECEIPTS =====
@@ -65,6 +66,24 @@ create table if not exists public.product_names (
   primary key (household_id, product_key)
 );
 create index if not exists product_names_shared_idx on public.product_names (product_key) where confirmed;
+
+-- ===== WHICH ITEM OF THE LIST A PRODUCT BELONGS TO =====
+-- "Fresh milk 2 L" on the receipt is "Milk" in the list. An item can have many products, a product has one item.
+--   item_id                 linked. confirmed = a person chose it, and then the AI never changes it
+--   only options            the AI wasn't sure: the app asks "Which item is this?" and shows these one or two items
+--   confirmed, no item_id   "Not in my list": never asked again
+--   no row                  nothing in the list fits. The AI looks again the next time the product is bought.
+-- A row whose items are all deleted from the list counts as no row.
+create table if not exists public.product_items (
+  household_id uuid not null references public.households(id) on delete cascade,
+  product_key text not null,
+  item_id uuid references public.items(id) on delete cascade,
+  options uuid[] not null default '{}' check (cardinality(options) <= 2),
+  confirmed boolean not null default false,
+  updated_at timestamptz not null default now(),
+  primary key (household_id, product_key),
+  check (item_id is not null or confirmed or cardinality(options) > 0)
+);
 
 -- ===== WHAT EACH READING COST, AND HOW MANY A DAY =====
 -- Only numbers, nothing about what was bought. Also the brake: every reading costs money.
@@ -166,6 +185,12 @@ language sql security definer set search_path = public as $$
     where excluded.confirmed;                                  -- an AI name never replaces anything
 $$;
 
+-- Is at least one of these items still in the list?
+create or replace function public.any_item_left(p_items uuid[]) returns boolean
+language sql stable set search_path = public as $$
+  select exists (select 1 from public.items where id = any (p_items) and deleted_at is null);
+$$;
+
 -- ===== CALLED BY THE APP =====
 -- A new receipt, or more photos for one that is there. The photos are uploaded first:
 --   {household_id}/{receipt_id}/{number}-{random}.jpg        for the AI, longest side 2000 px
@@ -220,6 +245,27 @@ begin
   end if;
   perform public.remember_product(v_household, v_line.product_key, v_name, p_category, true, v_line.printed, v_line.ai_name);
   update public.receipts set updated_at = now() where id = v_line.receipt_id;
+end $$;
+
+-- The answer to "Which item is this?", and "Change" at "Item in your list". Without an item: "Not in my list".
+-- It counts for the product on every receipt, old and new. A new item must be in Supabase first (sync_items).
+create or replace function public.set_product_item(p_household uuid, p_key text, p_item uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_member(p_household) then
+    raise exception 'Not a member';
+  end if;
+  if p_key = 'text:' or not exists (select 1 from public.receipt_lines l join public.receipts r on r.id = l.receipt_id
+                                    where r.household_id = p_household and l.product_key = p_key) then
+    raise exception 'Product not found';
+  end if;
+  if p_item is not null and not exists (select 1 from public.items
+                                        where id = p_item and household_id = p_household and deleted_at is null) then
+    raise exception 'Item not found';
+  end if;
+  insert into public.product_items (household_id, product_key, item_id, confirmed) values (p_household, p_key, p_item, true)
+  on conflict (household_id, product_key) do update
+    set item_id = excluded.item_id, options = '{}', confirmed = true, updated_at = now();
 end $$;
 
 create or replace function public.delete_receipt_line(p_line uuid) returns void
@@ -297,7 +343,7 @@ language sql security definer set search_path = public as $$
   update public.receipt_readings
      set cost_usd = cost_usd + coalesce(p_cost, 0),
          result = coalesce(p_result, result),
-         seconds = extract(epoch from now() - started_at)
+         seconds = case when result is null then extract(epoch from now() - started_at) else seconds end  -- linking comes later
    where id = p_reading;
 $$;
 
@@ -385,6 +431,61 @@ begin
   );
 end $$;
 
+-- After the receipt is saved: the products that have no item yet, and the names in the household's list for the AI.
+-- Only names: no notes and no counts. Null = nothing to link, so the AI isn't asked and the list goes nowhere.
+create or replace function public.products_to_link(p_receipt uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_household uuid;
+  v_products jsonb;
+  v_items jsonb;
+begin
+  select household_id into v_household from public.receipts where id = p_receipt and state in ('ready', 'twice');
+  select jsonb_agg(jsonb_build_object('key', product_key, 'name', name, 'printed', printed, 'category', category_id) order by position)
+    into v_products
+    from (select distinct on (l.product_key) l.* from public.receipt_lines l
+          where l.receipt_id = p_receipt and l.product_key <> 'text:'
+            and not exists (select 1 from public.product_items p
+                            where p.household_id = v_household and p.product_key = l.product_key
+                              and ((p.confirmed and p.item_id is null) or public.any_item_left(p.options || p.item_id)))
+          order by l.product_key, l.position) as new;
+  select jsonb_agg(jsonb_build_object('id', id, 'name', name) order by name) into v_items
+    from public.items where household_id = v_household and deleted_at is null;
+  if v_products is null or v_items is null then
+    return null;
+  end if;
+  return jsonb_build_object('products', v_products, 'items', v_items);
+end $$;
+
+-- p_links: [{ key, items: [ids, the best first], sure }], only products for which the AI found something.
+-- An answer that a person gave meanwhile stays.
+create or replace function public.save_links(p_receipt uuid, p_links jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  v_household uuid;
+begin
+  select household_id into v_household from public.receipts where id = p_receipt;
+  if v_household is null then
+    return;                                                    -- deleted meanwhile
+  end if;
+  with given as (
+    select l.key,
+           -- When the name itself is unclear, the item can't be sure either: then it's always a question
+           l.sure and not exists (select 1 from public.receipt_lines x
+                                  where x.receipt_id = p_receipt and x.product_key = l.key and x.unclear) as sure,
+           (select array_agg(i.id order by o.n) from unnest(l.items) with ordinality as o(id, n)
+            join public.items i on i.id = o.id and i.household_id = v_household and i.deleted_at is null) as items
+    from jsonb_to_recordset(p_links) as l(key text, items uuid[], sure boolean)
+  )
+  insert into public.product_items as p (household_id, product_key, item_id, options)
+  select v_household, key, case when sure then items[1] end, case when sure then '{}' else items[1:2] end
+  from given where items is not null
+  on conflict (household_id, product_key) do update
+    set item_id = excluded.item_id, options = excluded.options, confirmed = false, updated_at = now()
+    where not (p.confirmed and p.item_id is null) and not public.any_item_left(p.options || p.item_id);
+  update public.receipts set updated_at = now() where id = p_receipt;
+end $$;
+
 -- A receipt that was read before keeps what it had
 create or replace function public.fail_reading(p_receipt uuid, p_reading bigint, p_reason text) returns void
 language sql security definer set search_path = public as $$
@@ -424,7 +525,11 @@ from public.receipts r
 cross join lateral (
   select coalesce(sum(paid), 0) as paid, coalesce(sum(discount), 0) as discount,
          coalesce(sum(case when unit = 'kg' then 1 else quantity end), 0)::int as items,  -- every weighing is one item
-         count(*) filter (where unclear)::int as unclear
+         -- a question about its name, or about its item in the list: a product counts once
+         count(*) filter (where unclear or exists (
+           select 1 from public.product_items p
+           where p.household_id = r.household_id and p.product_key = receipt_lines.product_key
+             and p.item_id is null and not p.confirmed and public.any_item_left(p.options)))::int as unclear
   from public.receipt_lines where receipt_id = r.id
 ) l;
 
@@ -443,14 +548,15 @@ order by count(*) desc, max(updated_at) desc;
 alter table public.receipts enable row level security;
 alter table public.receipt_lines enable row level security;
 alter table public.product_names enable row level security;     -- no rules: only the functions use it
+alter table public.product_items enable row level security;
 alter table public.receipt_readings enable row level security;  -- no rules: you read it in the dashboard
 alter table public.receipt_parts enable row level security;     -- no rules: only the functions use it
 
-revoke all on public.receipts, public.receipt_lines, public.product_names, public.receipt_readings, public.receipt_parts,
+revoke all on public.receipts, public.receipt_lines, public.product_names, public.product_items, public.receipt_readings, public.receipt_parts,
   public.receipt_overview, public.ai_mistakes from anon, authenticated;
 grant select, delete on public.receipts to authenticated;
 grant update (store, bought_on, bought_at, printed_total, printed_items) on public.receipts to authenticated;  -- Edit receipt
-grant select on public.receipt_lines, public.receipt_overview to authenticated;
+grant select on public.receipt_lines, public.receipt_overview, public.product_items to authenticated;
 
 drop policy if exists "receipts: members can view" on public.receipts;
 create policy "receipts: members can view" on public.receipts
@@ -468,6 +574,10 @@ create policy "receipts: members can delete" on public.receipts
 drop policy if exists "receipt lines: members can view" on public.receipt_lines;
 create policy "receipt lines: members can view" on public.receipt_lines
   for select to authenticated using (exists (select 1 from public.receipts r where r.id = receipt_id));
+
+drop policy if exists "product items: members can view" on public.product_items;
+create policy "product items: members can view" on public.product_items
+  for select to authenticated using (public.is_member(household_id));
 
 -- After Edit receipt: the time of the change, for the other phones
 create or replace function public.touch_receipt() returns trigger
@@ -504,9 +614,13 @@ create policy "receipt photos: members can delete" on storage.objects
   using (bucket_id = 'receipts' and public.is_member_path(name));
 
 -- ===== LIVE UPDATES =====
--- Only "receipts": every change of a line also changes updated_at there
+-- "receipts": every change of a line also changes updated_at there. "product_items": which item a product belongs to.
 do $$
 begin
+  if not exists (select 1 from pg_publication_tables
+                 where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'product_items') then
+    alter publication supabase_realtime add table public.product_items;
+  end if;
   if not exists (select 1 from pg_publication_tables
                  where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'receipts') then
     alter publication supabase_realtime add table public.receipts;
@@ -517,23 +631,25 @@ end $$;
 revoke all on function
   public.product_key(text, text), public.known_products(uuid, text[], text[]), public.remember_product(uuid, text, text, text, boolean, text, text),
   public.set_receipt_photos(uuid, uuid, text[]), public.save_receipt_line(uuid, text, text, numeric, numeric, numeric),
-  public.delete_receipt_line(uuid), public.keep_receipt(uuid),
+  public.delete_receipt_line(uuid), public.keep_receipt(uuid), public.set_product_item(uuid, text, uuid), public.any_item_left(uuid[]),
+  public.products_to_link(uuid), public.save_links(uuid, jsonb),
   public.start_reading(uuid, uuid, int), public.note_reading(bigint, numeric, text),
   public.finish_part(uuid, bigint, int, int, jsonb), public.save_receipt(uuid, bigint, jsonb, jsonb),
   public.fail_reading(uuid, bigint, text), public.account_receipt_photos(uuid)
   from public, anon, authenticated;
 grant execute on function
   public.set_receipt_photos(uuid, uuid, text[]), public.save_receipt_line(uuid, text, text, numeric, numeric, numeric),
-  public.delete_receipt_line(uuid), public.keep_receipt(uuid) to authenticated;
+  public.delete_receipt_line(uuid), public.keep_receipt(uuid), public.set_product_item(uuid, text, uuid), public.any_item_left(uuid[]) to authenticated;
 grant execute on function
   public.start_reading(uuid, uuid, int), public.note_reading(bigint, numeric, text),
   public.finish_part(uuid, bigint, int, int, jsonb), public.save_receipt(uuid, bigint, jsonb, jsonb),
-  public.fail_reading(uuid, bigint, text), public.account_receipt_photos(uuid) to service_role;
+  public.fail_reading(uuid, bigint, text), public.account_receipt_photos(uuid),
+  public.products_to_link(uuid), public.save_links(uuid, jsonb) to service_role;
 
 -- ===== CHECK =====
--- Should show one row: 5 | 4 | 3 | true
+-- Should show one row: 6 | 5 | 3 | true
 select (select count(*) from pg_tables where schemaname = 'public' and rowsecurity
-          and tablename in ('receipts', 'receipt_lines', 'product_names', 'receipt_readings', 'receipt_parts')) as tables_locked,
-       (select count(*) from pg_policies where schemaname = 'public' and tablename in ('receipts', 'receipt_lines')) as rules,
+          and tablename in ('receipts', 'receipt_lines', 'product_names', 'product_items', 'receipt_readings', 'receipt_parts')) as tables_locked,
+       (select count(*) from pg_policies where schemaname = 'public' and tablename in ('receipts', 'receipt_lines', 'product_items')) as rules,
        (select count(*) from pg_policies where schemaname = 'storage' and policyname like 'receipt photos:%') as photo_rules,
        not has_function_privilege('authenticated', 'public.save_receipt(uuid, bigint, jsonb, jsonb)', 'execute') as server_only;

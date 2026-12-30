@@ -161,7 +161,7 @@ Like the list, they are also saved on the phone, so they show offline. Signing o
 ## How it's built on the server
 
 Written and tested on 28 December 2026, **not in Supabase yet** (Panos runs it): `supabase/009_receipts.sql` and `supabase/functions/read-receipt/`.
-The prompt and the code that joins photos are in that function, word for word as tested. The app part isn't built.
+The prompt and the code that joins photos are in that function, word for word as tested, except one word: ΟΔ/ΤΣΑ is a toothbrush, not toothpaste (corrected on 30 December). The app part isn't built.
 
 1. The phone makes two JPEG copies of every photo: 2000 px for the AI (quality 0.85) and 1000 px to look at (quality 0.75, about 80 KB, easy to read). It uploads
    both (paths: see `set_receipt_photos` in the SQL) and then calls `set_receipt_photos(receipt, household, photos)` with the paths of the large ones. The same function adds photos later.
@@ -169,7 +169,8 @@ The prompt and the code that joins photos are in that function, word for word as
 3. The result arrives through Realtime on `receipts`. Then fetch `receipt_overview` (list) and `receipt_lines` (one receipt).
    `state`: new, reading, failed (`failed_reason`: too_slow, no_receipt, failed), twice (R13; `twin_id` = the first one), ready.
    `status` in the view: complete, items_missing, too_many_items, amounts_differ, total_missing. `total` is what is shown and counted.
-4. Editing: `save_receipt_line` (also for "Yes, it's right"), `delete_receipt_line`, `keep_receipt` ("Proceed anyway"), and a normal update of
+4. A few seconds later new products are linked to items in the list (`product_items`, see `ANALYTICS.md`, "Linking"). The receipt's `updated_at` changes again then.
+5. Editing: `save_receipt_line` (also for "Yes, it's right"), `delete_receipt_line`, `keep_receipt` ("Proceed anyway"), and a normal update of
    `store, bought_on, bought_at, printed_total, printed_items`.
 
 **The app's memory** (`product_names`): an AI doesn't learn from the receipts it reads, so the app remembers. Order: the name this household confirmed; then a name
@@ -200,4 +201,4 @@ stays until somebody corrects it.
 - **Old photos:** 1 GB in the free plan is about 10 households for a year. Later choice for Panos: delete old photos and keep the data, or the paid plan.
 - **Link each product to an item in the Grocery list** (decided on 30 December 2026): see `ANALYTICS.md`. It adds a question and a field in "Edit product" to these screens (A11 to A13 there). **Must be done before Receipts is built:** the AI, the prompt, `009_receipts.sql` and the privacy text don't know it yet
   ("What is missing before building" there). The answers of R26 have no place in the database yet either.
-- **Privacy policy:** the new text is approved, but must be extended for the linking, see `PRIVACY-RECEIPTS.md`.
+- **Privacy policy:** the new text is approved, but must be extended for the linking (lines proposed on 30 December 2026), see `PRIVACY-RECEIPTS.md`.
