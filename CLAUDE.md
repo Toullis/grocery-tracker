@@ -10,7 +10,7 @@ keep things simple and explain changes in plain English.
 Side menu sections, built one at a time (finish one before starting the next):
 1. **Grocery list** — replaces the paper shopping list. ▶ Building now.
 2. **Receipts** — upload a receipt photo; AI reads it into data. Designed, not built: `design/RECEIPTS.md`.
-3. **Analytics** — spending insights from receipts. The first screens are designed, not built: `design/ANALYTICS.md`.
+3. **Analytics** — spending insights from receipts. Designed, not built: `design/ANALYTICS.md`.
 4. **Settings** — "Reorder categories", "Account and sharing" (sign-in, account, household) and the version.
 
 ## Current phase
@@ -60,7 +60,7 @@ Supabase and on the household's other phones. The screens always read from the l
   Everything in `pages.css` starts with `.web` or `.text`, so it can't change the app, which loads it too.
 - `fonts/` — Plus Jakarta Sans (latin, woff2) and its licence.
 - `ai-test/` — a temporary test page, only on `dev`. Delete it before `dev` goes to `main` (see `CHANGES-FROM-CHAT.md`).
-- `design/` — the agreed design: `DESIGN.md`, `RECEIPTS.md` (Receipts: the app part isn't built yet), `PRIVACY-RECEIPTS.md` with `privacy-with-receipts.html` (its privacy text, not live), `ANALYTICS.md` with `analytics-calc.js` (Analytics: first screens agreed, not built yet) and `mockups/`. Reference only, not part of the app.
+- `design/` — the agreed design: `DESIGN.md`, `RECEIPTS.md` (Receipts: the app part isn't built yet), `PRIVACY-RECEIPTS.md` with `privacy-with-receipts.html` (its privacy text, not live), `ANALYTICS.md` with `analytics-calc.js` (Analytics: designed, not built yet) and `mockups/`. Reference only, not part of the app.
 - `supabase/` — SQL and Edge Function code, kept for the record (run in the Supabase dashboard).
   Not run or deployed yet: `009_receipts.sql`, `read-receipt`, and the newest `delete-account` (they belong to Receipts).
   Panos runs the SQL and deploys the functions; Claude Code doesn't.

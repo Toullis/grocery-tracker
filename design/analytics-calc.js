@@ -7,6 +7,7 @@
 // product = { name, kg, months: { [month]: { quantity, cost, discount, price } } }
 //   cost + discount = the normal price of everything bought in that month
 //   price           = the normal price the last time it was bought in that month ("P" on the Receipts screens)
+// Only receipts with state "ready" count. In this file every receipt is complete; see ANALYTICS.md for one that isn't.
 
 const sum = list => list.reduce((total, n) => total + n, 0);
 const costOf = (products, month) => sum(products.map(p => p.months[month]?.cost ?? 0));
@@ -44,6 +45,7 @@ const costByProduct = (products, month) => products.filter(p => p.months[month])
   .sort((a, b) => b.cost - a.cost);
 
 // Why a month cost more or less than the month before. The parts always add up to the difference, to the cent.
+// Here every month is a whole month. For the month that is still running, the app compares the same days of both months.
 function explain(products, month) {
   const parts = { price: [], quantity: [], discount: [], other: [] };
   const normal = x => (x.cost + x.discount) / x.quantity;               // the normal price of one piece or kilo in that month
@@ -74,8 +76,10 @@ function explain(products, month) {
 // usual = how many kilos they usually buy at once. For things sold by weight the count says nothing: "1 Tomatoes" isn't one kilo.
 // Normal prices, so discounts never make it look cheaper than it will be.
 function expectedCost(basket, month) {
-  const known = basket.filter(i => i.product?.months[month]).map(i => {
-    const quantity = i.product.kg ? i.usual : i.count, price = i.product.months[month].price;
+  // The last time it was bought, also when that was months ago
+  const lastPrice = product => product.months[Math.max(...Object.keys(product.months).filter(m => m <= month))].price;
+  const known = basket.filter(i => i.product).map(i => {
+    const quantity = i.product.kg ? i.usual : i.count, price = lastPrice(i.product);
     return { ...i, quantity, price, cost: Math.round(quantity * price) };
   }).sort((a, b) => b.cost - a.cost);
   return { known, unknown: basket.filter(i => !known.some(k => k.name === i.name)), cost: sum(known.map(i => i.cost)) };

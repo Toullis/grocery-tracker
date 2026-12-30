@@ -5,6 +5,10 @@ The complete new text is `privacy-with-receipts.html`: the current `privacy/inde
 
 Added on 29 December 2026, wording approved by Panos: "Prices from receipts" (shared between households, without who bought it; the line about the legal basis is new and follows the other sections).
 
+**Not complete any more** (30 December 2026): the design of Analytics needs two more things, which the text doesn't mention yet. Panos approves the new lines.
+- Linking products to the list: which product belongs to which item. If names from the list go to the AI, "How AI reads your receipts" must say so.
+- Unplanned purchases: the app remembers when an item was in the Basket.
+
 **When Receipts goes live, in the same version (not before):**
 1. Look at `git log privacy/index.html`: if it changed after 28 December 2026, put that change in the new text too.
 2. Copy `privacy-with-receipts.html` over `privacy/index.html` and fill in the date.

@@ -4,7 +4,7 @@ The agreed look for the whole app. The files in `design/mockups/` are the approv
 (open them in a text editor: every colour, size and icon is written inline). They use a mockup
 format (`<sc-for>`, `{{…}}`, `<x-dc>`): copy the look, NOT that markup. The app stays plain HTML/CSS/JS.
 
-The Receipts section (designed December 2026, not built yet) has its own file: `RECEIPTS.md`.
+The Receipts and Analytics sections (designed December 2026, not built yet) have their own files: `RECEIPTS.md` and `ANALYTICS.md`.
 
 | Screen | Mockup file |
 |---|---|
@@ -189,7 +189,7 @@ Every tap target ≥ 44×44px. Inputs 16px font (stops phone zoom).
   Cancel (outlined) and the action (Delete and Remove = `--danger` white text; Reset = `--accent`).
   A sub-line under the title is optional (Remove photo has none).
 - **Toast:** `--ink` bar radius 16px above the bottom bar (bottom: 96px), white text, optional action
-  in `--accent` (Undo). Auto-hides after ~4s. Without Undo, the icon (if any) and text are centred;
+  in `--accent` (Undo). Auto-hides after 5s. Without Undo, the icon (if any) and text are centred;
   with Undo, text on the left and Undo on the right.
 - **Coming soon pill:** 12px/700 `--muted-2` on `--soon`, radius 999px. Anything marked Coming soon is
   visibly disabled and does nothing when tapped. Never a dead button that looks active.

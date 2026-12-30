@@ -15,7 +15,7 @@ The screens are in `mockups/` (`R-….dc.html`). The receipts in them are made u
 | R5 | Reading, with a progress bar | `R-Reading` |
 | R6 | List of receipts | `R-List` |
 | R7 | One receipt | `R-Receipt` |
-| R8 | Edit product | `R-Item` |
+| R8 | Edit product. **Build A13 (`An-Link`) instead**: the same with "Item in your list" | `R-Item` |
 | R9 | Edit receipt | `R-Edit` |
 | R10 | Incomplete receipt | `R-Missing` |
 | R11 | "Is this right?" for an unclear name | `R-Check` |
@@ -109,12 +109,13 @@ all lines show.
 - Opens with a tap on an unclear line, never by itself. It shows what is printed and what the app thinks it is, with "Yes, it’s right", "Change" (opens R8) and "Later".
 - After an answer the next one follows ("1 of 2"). × and Later close the window; the line keeps its yellow "Unclear" label, and a tap on it asks again.
   Nothing is remembered then, so the next receipt with that product asks too.
+- Since 30 December 2026 there is a second question of the same kind: "Which item is this?" (A11 and A12, see `ANALYTICS.md`, "Linking").
 - The biggest text is the name (22px/800), then quantity and price (16px/600), then the category (13px).
 
 ## Is it the same product? (R26)
 
 To compare prices between supermarkets (Analytics needs it). Same barcode = same product, without a question. Things sold by weight have a code of the shop itself, so the app asks once:
-when a receipt has something like what the household bought by weight in another shop. The line gets the same "Unclear" label and opens with a tap, never by itself; one count for both kinds of question.
+when a receipt has something like what the household bought by weight in another shop. The line gets the same "Unclear" label and opens with a tap, never by itself; one count for all questions (name, item in the list, same product).
 "Yes, the same" is remembered for the household, "No" too. "Later" or no answer: not compared, and nothing else changes. The rule and the tests: `ANALYTICS.md`.
 
 ## Editing
@@ -197,6 +198,6 @@ stays until somebody corrects it.
   - "A barcode has 13 digits, sometimes 8. Copy every digit, also when the same digit is printed twice in a row." (In groups it often left one out.)
   - ΦΑΡΙΝ ΛΑΚΤΕ = baby cereal (it said flour), ΠΕΡΛΕΣ = scent beads for the laundry (it said fabric softener).
 - **Old photos:** 1 GB in the free plan is about 10 households for a year. Later choice for Panos: delete old photos and keep the data, or the paid plan.
-- **Link each product to an item in the Grocery list** (decided on 30 December 2026): see `ANALYTICS.md`. It adds a question and a field in "Edit product" to these screens; the screens are A11 to A13 there. The AI, the prompt and `009_receipts.sql` don't know it yet.
-- **Privacy policy:** the new text is ready, see `PRIVACY-RECEIPTS.md`.
-- The design for Analytics comes after this.
+- **Link each product to an item in the Grocery list** (decided on 30 December 2026): see `ANALYTICS.md`. It adds a question and a field in "Edit product" to these screens (A11 to A13 there). **Must be done before Receipts is built:** the AI, the prompt, `009_receipts.sql` and the privacy text don't know it yet
+  ("What is missing before building" there). The answers of R26 have no place in the database yet either.
+- **Privacy policy:** the new text is approved, but must be extended for the linking, see `PRIVACY-RECEIPTS.md`.

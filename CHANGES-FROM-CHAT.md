@@ -12,6 +12,7 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
    - Does anything break the golden rule (everything that worked must still work the same, signed in or signed out)?
    - Is any code more complicated than it needs to be, or different from how the rest is written?
    - Is `CLAUDE.md` right and complete?
+   - The icons and `.assetsignore` changed too (`git diff --stat 813b65f..dev`).
    - Also review what isn't live yet: `supabase/009_receipts.sql`, `supabase/functions/read-receipt/` and `supabase/functions/delete-account/` (see "Receipts: database and server code").
 4. **Only report.** Give Panos a short list: must fix, nice to have, fine. Change nothing before he answers.
 5. The live app (`main`) is still on v21. Panos merges `dev` into `main` after this review, not before.
@@ -25,8 +26,8 @@ the same numbers as in `design/`), and only after his yes the design comes into 
 1. This review and the fixes he chooses. Then delete `ai-test/`, and he merges `dev` into `main`: v22 to v23.3 go live.
 2. What waits for the laptop (see "Still open"), and Google brand verification.
 3. He shares the app with family and friends, with Receipts and Analytics as "Coming soon". Fix what they report.
-4. Build Receipts from `design/RECEIPTS.md`, with its database, server code and privacy text.
-5. Build Analytics from `design/ANALYTICS.md`. A1 to A16 are confirmed; only two small screens still wait for his OK.
+4. Build Receipts from `design/RECEIPTS.md`, with its database, server code and privacy text. **First** the linking of products to the list must be in all three (see "Analytics").
+5. Build Analytics from `design/ANALYTICS.md`: all screens (A1 to A18) are confirmed.
 6. Very last: his decision about the Play Store.
 
 ## The changes
@@ -71,7 +72,7 @@ the same numbers as in `design/`), and only after his yes the design comes into 
 
 Nothing in the app yet: Receipts is still "Coming soon" there. `design/RECEIPTS.md` has everything agreed with Panos (screens R1 to R26, statuses,
 texts, rules and what is still to decide), and the screens are in `design/mockups/R-….dc.html`. He confirmed it on 27 December 2026
-(the reason "Too many items" was added right after).
+(the reason "Too many items" was added right after), the new photo steps and the messages on 28 December. Edit product (R8) got one more field on 30 December: build A13.
 The database, the server code and the privacy text were written on 28 December 2026 (see "Receipts: database and server code"). Putting them live and the AI key
 need his laptop.
 
@@ -160,7 +161,7 @@ Asked for by Panos on 28 December 2026. Nothing of this is live, and the app doe
 
 Tested with all scripts (001-009) in a real Postgres 16, a pretend Supabase around it, and a pretend AI that gave the exact answers of round 4: five real receipts from
 photo to saved lines, corrections, incomplete and double receipts, an AI that is slow, down or talks nonsense, and what strangers may not see or do.
-Not tested: the real Supabase.
+Not tested: the real Supabase. All these tests ran again on 30 December 2026 with the files as they are now: everything passed.
 
 **Size** (measured with 300 households of 1000 products each): the remembered names take about 0.24 MB for a household, and finding the names for a receipt of 150 lines takes
 about 0.01 seconds. They stay in Supabase; the phone never loads them. Photos fill up first: about 100 MB a year for a household with 20 receipts a month, and the free plan
@@ -172,18 +173,15 @@ has 1 GB. Later choice for Panos: delete old photos, or the paid plan.
    the chat or the repo.
 3. Deploy `read-receipt` (Verify JWT off) and `delete-account` again.
 
-## Analytics: the first screens are designed (not built)
+## Analytics: designed, not built
 
 Panos on 29 December 2026: receipts and analytics are what the app stands out with. **The purpose: people save money through insight into their own purchases.** A few simple graphs are fine, but
-every other one must help to save.
-- How we work: first graph by graph, only "relevant or not". Then the details of each, and how they fit together on the screen (also: one month or a period). Then mockups, then code.
-- **Budget: a later phase**, not now.
-- He chose from 15 ideas and added his own, "basket optimization". Everything decided so far is in `design/ANALYTICS.md`. He confirmed the screens A1 to A8 on 30 December 2026, after five rounds:
-  `design/mockups/An-….dc.html`, with the calculations in `design/analytics-calc.js`.
+every other one must help to save. We went graph by graph: first "relevant or not", then the details, then the screens.
+- He confirmed all screens (A1 to A18) on 30 December 2026: `design/ANALYTICS.md`, `design/mockups/An-….dc.html`, and the calculations in `design/analytics-calc.js`.
 - **One rule in the whole app** (his decision): a cost is what was paid, a price is always the normal price without any discount.
-- Also confirmed on 30 December 2026 (A9 to A15): Expected cost of the Basket, linking a receipt's products to the list, and Unplanned purchases (was "Bought, but not on your list").
-- Basket optimization (which supermarket is cheapest for the Basket): he saw it drawn and took it out completely on 30 December 2026.
-- Waiting for his OK (A17, A18): signed out, and no receipts yet. After that the design of Analytics is complete.
+- **Linking** (his decision): every product on a receipt belongs to an item in the list, or to none. The app links by itself, asks once when it isn't sure, and people can always change it.
+- Taken out by him: basket optimization and savings tips. **Budget: a later phase**, not now.
+- Five small gaps with a proposal each, and the list of what is missing in the database, the AI's instructions and the privacy text: at the end of `design/ANALYTICS.md`.
 
 ## Not changed
 
@@ -195,11 +193,17 @@ every other one must help to save.
 
 In Chrome, with a pretend Supabase and a pretend Google page, both with and without Chrome keeping pages in memory. Panos tested
 every version on his Android phone (Brave), on the `dev` address and with the real Google sign-in: all his checks up to v23.2 passed on
-27 December 2026. v23.3 changes only the description text; he hasn't looked at it yet (the side menu should say v23.3). Not tested: iPhone.
+27 December 2026. v23.3 changes only the description text. On 30 December 2026 the `dev` address had v23.3 and the live app v21, as it should be; Panos hasn't said yet that his phone shows v23.3. Not tested: iPhone.
+
+## The check of 30 December 2026
+
+Panos asked for a check of all instructions. Compared with the real files: versions, all code names in these notes, every mockup in the tables (all exist, and are the same as on his canvas), the prompt (the same as tested), the
+test numbers and the server tests. Corrected: outdated lines in `ANALYTICS.md` and `RECEIPTS.md`, numbers of the test receipts, `supabase/README.md`, and Expected cost in `analytics-calc.js` (it only knew
+products that were bought this month). The app itself wasn't touched: it is still exactly v23.3.
 
 ## Still open
 
-- Receipts: see "Still to decide or do" in `design/RECEIPTS.md`.
+- Receipts: see "Still to decide or do" in `design/RECEIPTS.md`. Analytics: the last two parts of `design/ANALYTICS.md`.
 - From the v22 checklist, waiting for the laptop: the three web pages in a browser, feedback without name and household after deleting
   an account (this also shows whether `supabase/008_feedback_household.sql` was run), and the × buttons and the privacy policy on an iPhone.
 - Google brand verification, and retiring Netlify after a few weeks: its addresses also go out of Supabase, Google and `CLAUDE.md` (Panos does both).
