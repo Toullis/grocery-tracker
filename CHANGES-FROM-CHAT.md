@@ -16,7 +16,7 @@ and pushed to `dev`; before that, the chat only wrote prompts and Claude Code di
    - Also review what isn't live yet: `supabase/009_receipts.sql`, `supabase/functions/read-receipt/` and `supabase/functions/delete-account/` (see "Receipts: database and server code").
 4. **Only report.** Give Panos a short list: must fix, nice to have, fine. Change nothing before he answers.
 5. The live app (`main`) is still on v21. Panos merges `dev` into `main` after this review, not before.
-6. **Delete the folder `ai-test/` before `dev` goes to `main`** (see "AI test page").
+6. **Delete the folder `ai-test/` before `dev` goes to `main`** (two pages, see "AI test page" and "Linking test page").
 7. After the review, Claude Code is responsible for development again. This file then stays as a record; nothing is added to it.
 
 **Who does what, from then on** (as before the trip): new pages and visible changes are designed in the Claude chat. Panos comments on the screens there ("Grocery Tracker UI", his design canvas, with
@@ -29,6 +29,8 @@ the same numbers as in `design/`), and only after his yes the design comes into 
 4. Build Receipts from `design/RECEIPTS.md`, with its database, server code and privacy text. The linking of products to the list is in all three since 30 December.
 5. Build Analytics from `design/ANALYTICS.md`: all screens (A1 to A17) are confirmed.
 6. Very last: his decision about the Play Store.
+
+Also planned, without a fixed place yet: a prompt from the chat with which Claude Code tests the whole app end to end (only test and report, like the one for Gym Tracker), and optimizing the AI that reads receipts.
 
 ## The changes
 
@@ -159,9 +161,11 @@ Asked for by Panos on 28 December 2026. Nothing of this is live, and the app doe
 - `design/PRIVACY-RECEIPTS.md` and `design/privacy-with-receipts.html`: the privacy text, ready for when Receipts goes live. `privacy/index.html` is unchanged.
 - Decided by Panos: OpenRouter for now, and only a small copy of each photo once a receipt is complete.
 
+The linking, the "same product" answers and the prices from other users were added on 30 December 2026: see "Linking test page" and `design/ANALYTICS.md`.
+
 Tested with all scripts (001-009) in a real Postgres 16, a pretend Supabase around it, and a pretend AI that gave the exact answers of round 4: five real receipts from
 photo to saved lines, corrections, incomplete and double receipts, an AI that is slow, down or talks nonsense, and what strangers may not see or do.
-Not tested: the real Supabase. All these tests ran again on 30 December 2026 with the files as they are now: everything passed.
+Not tested: the real Supabase. All tests ran again on 30 December 2026 with the files as they are now: 166 checks (77 for this part, 41 for linking, 48 for the last two pieces), everything passed.
 
 **Size** (measured with 300 households of 1000 products each): the remembered names take about 0.24 MB for a household, and finding the names for a receipt of 150 lines takes
 about 0.01 seconds. They stay in Supabase; the phone never loads them. Photos fill up first: about 100 MB a year for a household with 20 receipts a month, and the free plan
@@ -178,7 +182,7 @@ has 1 GB. Later choice for Panos: delete old photos, or the paid plan.
 `ai-test/linking.html`, only on the `dev` address and just as temporary as the other test page. It compares two ways to link the products on a receipt to the items in the list, with the same photos, the same list and the same AI:
 1. **The AI sees the list** and chooses the item for every product.
 2. **The AI sees only the receipt.** It gives each product a simple word in English and Greek (and a wider word), and code looks in the list: the same word links by itself, a word that partly fits is a reason to ask (`findItem`).
-Both are one short question of only text, after the reading. So the tested instructions for reading (prompt 2) stay as they are. The page reads the list that the app keeps on the phone, but never changes it. People mark the wrong answers and can save a file.
+Both are one short question of only text, after the reading. So the tested instructions for reading (prompt 2) stay as they are. In its first version the page could use the list on the phone; now it has three lists of its own. People can mark wrong answers and save a file, which also has what was read.
 **First test with the real AI** (Panos, 30 December 2026: one receipt, 26 products, the starter list). The same answer for 23 products. Linked by itself: idea 1 23, idea 2 22. Asks: 0 and 3. Nothing found: 3 and 1.
 - Idea 1 never asked: it said "nothing" where a question was useful. Panos marked two of those as wrong.
 - Two products got a wrong item with both ideas, because the name from the reading step was already wrong (probably a toothbrush read as toothpaste, and a baby cereal as flour).
@@ -231,9 +235,13 @@ Panos asked for a check of all instructions. Compared with the real files: versi
 test numbers and the server tests. Corrected: outdated lines in `ANALYTICS.md` and `RECEIPTS.md`, numbers of the test receipts, `supabase/README.md`, and Expected cost in `analytics-calc.js` (it only knew
 products that were bought this month). The app itself wasn't touched: it is still exactly v23.3.
 
+**Again at the end of that day**, after the decisions about linking, Unplanned purchases, "same product" and shared prices. Every decision was compared with these notes and the files, and every line that was removed from the design
+files since 28 December was looked at. Nothing was lost and no decision was wrong. Made clearer: what "Unclear" counts, what the phone keeps, which text is bold on A10, and the description of the linking test page.
+
 ## Still open
 
-- Receipts: see "Still to decide or do" in `design/RECEIPTS.md`. Analytics: the last two parts of `design/ANALYTICS.md`.
+- Receipts: see "Still to decide or do" in `design/RECEIPTS.md`. For Analytics nothing is open.
+- With the real AI, not checked yet: the corrected ΟΔ/ΤΣΑ, linking on more than one receipt, and receipts of other supermarkets.
 - From the v22 checklist, waiting for the laptop: the three web pages in a browser, feedback without name and household after deleting
   an account (this also shows whether `supabase/008_feedback_household.sql` was run), and the × buttons and the privacy policy on an iPhone.
 - Google brand verification, and retiring Netlify after a few weeks: its addresses also go out of Supabase, Google and `CLAUDE.md` (Panos does both).

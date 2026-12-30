@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Linking test · Grocery Tracker</title>
+<title>AI test: reading and linking · Grocery Tracker</title>
 <!-- Temporary page, not part of the app: compares two ways to link the products on a receipt to the items in the grocery list.
      Delete this folder before dev goes to main. No key, no receipt and no list is in this file: they stay on the phone. -->
 <style>
@@ -66,8 +66,8 @@
 </style>
 </head>
 <body>
-<h1>Linking test</h1>
-<p>Your list says “Milk”, the receipt says “ΓΑΛΑ ΧΑΡ-ΚΡΙΣ Χ/Λ”. Two ideas try to link them, with the same receipt and the same lists. Which one is better?</p>
+<h1>AI test: reading and linking</h1>
+<p>Add the photos of a receipt and tap Start. The AI reads it and links the products to three lists. You chose idea 1; idea 2 still runs, to compare.</p>
 
 <section>
   <h2>1. Connect OpenRouter</h2>
@@ -106,7 +106,7 @@
   <p><b>Tap an answer that is wrong.</b> Tap it again if it was right after all. The table counts them.</p>
   <div id="answers"></div>
   <button type="button" id="save" class="wide">Save the results</button>
-  <p>Send this file to Claude in the chat. It holds the products, the three lists and the answers, not the photos and not the key.</p>
+  <p>Send this file to Claude in the chat. It holds what was read from the receipt, the three lists and the answers, not the photos and not the key.</p>
 </section>
 
 <section>
@@ -298,7 +298,7 @@ Use a point in numbers. Example: 5292530008471|ΓΑΛΑ H/PRO.1L|High-protein mi
       const row = element('div', 'row');
       const title = element('b', 'grow', receipt.read ? receipt.read.store || `Receipt ${i + 1}` : `Receipt ${i + 1}`);
       const { read } = receipt;
-      if (read) title.append(element('small', '', ` · ${read.date} · ${plural(read.lines.length, 'product')}, read`));
+      if (read) title.append(element('small', '', ` · ${read.date} · ${plural(read.lines.length, 'product')}, read${read.paid === undefined ? '' : ` · €${read.paid.toFixed(2)} of €${Number(read.printed_total).toFixed(2)}`}`));
       else if (receipt.photos.length) title.append(element('small', '', ` · ${plural(receipt.photos.length, 'photo')}`));
       if (receipt.error) title.append(element('p', 'error', receipt.error));
       const pick = element('label', 'button light', receipt.photos.length || read ? 'Choose again' : 'Choose photos');
@@ -684,8 +684,9 @@ Example: 1|Washing-up liquid;Dish soap|Soap|Υγρό πιάτων;Σαπούνι
     const long = receipt.photos.length > LONG;
     const result = long ? await inGroups(FLASH, receipt.photos) : await readPhotos(FLASH, receipt.photos);
     if (!result.data) { receipt.error = result.status === 402 ? 'Not enough credit at OpenRouter.' : `Couldn’t read it: ${result.error}`; return; }
-    const { store, date, lines } = result.data;
-    receipt.read = { store, date, lines: long ? lines : combine(lines) };
+    const lines = long ? result.data.lines : combine(result.data.lines);
+    const paid = Math.round(lines.reduce((sum, line) => sum + line.paid, 0) * 100) / 100;
+    receipt.read = { ...result.data, lines, paid, photos: receipt.photos.length, seconds: result.seconds, cost: result.cost, rows: result.rows }; // rows: the AI's own words, for Claude
     receipt.photos = []; // read: the phone needs the memory
     delete receipt.error;
   }
@@ -816,7 +817,7 @@ Example: 1|Washing-up liquid;Dish soap|Soap|Υγρό πιάτων;Σαπούνι
   }
 
   async function save() {
-    const content = JSON.stringify({ made: new Date().toISOString(), page: 'linking 2', products: tests.starter.products, tests: Object.fromEntries(Object.entries(tests).map(([key, { products, ...test }]) => [key, test])) }, null, 1);
+    const content = JSON.stringify({ made: new Date().toISOString(), page: 'linking 3', receipts: receipts.map(receipt => receipt.read).filter(Boolean), products: tests.starter.products, tests: Object.fromEntries(Object.entries(tests).map(([key, { products, ...test }]) => [key, test])) }, null, 1);
     const file = new File([content], 'linking-test-results.txt', { type: 'text/plain' }); // phones share .txt, but not .json
     if (navigator.canShare?.({ files: [file] })) {
       try { await navigator.share({ files: [file] }); return; } catch (error) { if (error.name === 'AbortError') return; }

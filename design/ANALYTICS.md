@@ -32,7 +32,7 @@ spending per supermarket, a graph of what is cheaper elsewhere, big or small pac
 
 Names on receipts can't be used for this. Tested with the five test receipts (two supermarkets, 191 different products):
 - 92% of the money went to products with a real barcode. The barcode is the same in both shops, while the printed text was different for all 13 products that were bought in both.
-- The same text can be several products (9 times), such as two sizes of a yoghurt with very different prices. So never compare by text alone.
+- The same text can be several products (9 times), such as two sizes of a yoghurt with very different prices. So never compare by text alone (things sold by weight are the exception, see 2).
 - On normal receipts the AI read 121 of 122 barcodes right, and the check digit shows a wrong one.
 
 The rule, **agreed with Panos on 29 December 2026**:
@@ -92,6 +92,7 @@ Why: with discounts in the prices, a yogurt that went from €3.80 to €3.95 wa
 - Highest and lowest are those of the six months in the chart. Of equal prices the newest one gets the colour. Always the same price: no red or green.
 - Monthly comparison shows after two full months, Price changes when a product is bought again. A card with nothing in it isn't shown.
 - Everything is worked out on the phone, from the receipts that are saved there and are `ready`. A receipt that is being read, failed or may exist twice doesn't count. Only prices from other users come from the server.
+  So the phone also keeps `product_items`, `same_products` and the last answer of `prices_from_others()`. Signing out removes them with the receipts.
 - A receipt belongs to the month of its date; without a date, to the day it was added (see `RECEIPTS.md`).
 - Shared prices are normal prices, like everything else.
 
@@ -100,7 +101,7 @@ Why: with discounts in the prices, a yogurt that went from €3.80 to €3.95 wa
 The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost only works when the app knows that these belong together.
 - The app links each product to an item in the household's list when it reads a receipt. One item can have several products.
 - **How** (Panos chose this on 30 December 2026, after testing two ideas with the real AI): the AI sees the names in the household's list and chooses the item.
-  1. The receipt is read, saved and on the screen. Linking comes after that, as a second question with only text, so nobody waits for it (about 10 seconds; the phone hears about it through live updates).
+  1. The receipt is read, saved and on the screen. Linking comes after that, as a second question with only text, so nobody waits for it (about 10 seconds and 0.06 US cents; the phone hears about it through live updates).
   2. The AI gets only the products that have no item yet, with the names in the list: no notes, no counts, no deleted items. When the app knows all products, the AI isn't asked and the list goes nowhere.
   3. Sure → linked. Not sure → the app asks, with one or two items. Nothing fits → no link and no question ("–"); the AI looks again the next time the product is bought, because the list may have changed.
   4. The app remembers the link for the household. What a person chose always wins and is never changed by the AI.
@@ -124,7 +125,7 @@ The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost only work
 - The price of the product that was bought last for that item, in any supermarket. Tested on the same receipts: 7% too high, 1% too low, 1% too high. Averages and "bought most often" were worse.
 - Things sold by weight: the count says nothing ("1 Tomatoes" isn't one kilo), so the weight they usually buy at once. Use only the times it was weighed for that average.
 - **In the Basket: a small box at the right of the title** ("Expected cost", "€59"), not above the items: there people would tap it by accident while ticking. In whole euros, because it's a guess. A tap opens the details (A10).
-- A10 has the exact amount and **"for 11 of 13 items"**: on one receipt the 4 items without a price cost €17.76. Panos doesn't want that text in the box.
+- A10 has the exact amount and "for **11 of 13** items" (only the numbers are bold): on one receipt the 4 items without a price cost €17.76. Panos doesn't want that text in the box.
 - Why the last price and not the usual one: the last one is what's on the shelf now; the usual one is an average of up to a year and runs behind when prices go up. On the test receipts the difference was cents.
 - All items in the Basket count, ticked or not, so the amount doesn't change while shopping. Not shown when no item has a price, or signed out.
 

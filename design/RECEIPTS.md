@@ -100,7 +100,9 @@ internet" (the photos wait on the phone), or "Couldn’t read this receipt" (Del
   Always two decimals. D only when there is a discount. P is always the normal price. D is everything below it, whatever the reason (the rule for the whole app: `ANALYTICS.md`). Weighed items: "Q: 1.120 kg".
 - "Edit" at the top right looks like the one on the Household page and opens R9. A tap on a line opens R8.
 
-**Show all / Show unclear (2)**: only on a receipt that has unclear names (R17, R20). They look like the chips of the List tab.
+**"Unclear" is any question about a line**: its name (R11), its item in the list (A11) or the same product in another shop (R26), asked in that order. A line counts once. `unclear` in `receipt_overview` counts the same way.
+
+**Show all / Show unclear (2)**: only on a receipt that has unclear lines (R17, R20). They look like the chips of the List tab.
 "Show unclear" keeps only those lines and hides the category amounts. When the last one is answered, the buttons are gone and
 all lines show.
 
@@ -182,6 +184,7 @@ stays until somebody corrects it.
 **Improving the prompt** (by hand, a few times a year): the view `ai_mistakes` shows what the AI said and what people made of it, without who. Panos gives that list to Claude.
 
 **What the app must take care of**
+- Links to the list can arrive a few seconds after the receipt, so "(2 unclear)" can appear or change while somebody looks at it. Never move the page or close a window for that.
 - The phone may close the app while its camera is open. So every photo is kept on the phone at once (Cache Storage, a name that doesn't start with `grocery-`), and the app opens on "Your photos" again.
 - `reading` for more than 160 seconds: it was stopped halfway. Start it again once by itself, then show "Couldn’t read this receipt".
 - `bought_on` can be empty (not in the photos, or impossible). Then count the receipt on the day it was added, and let Edit receipt ask for it.

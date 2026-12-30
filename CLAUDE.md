@@ -59,7 +59,7 @@ Supabase and on the household's other phones. The screens always read from the l
   only change it when Panos asks. A change needs a new date in it and a new app version, or phones keep the old text.
   Everything in `pages.css` starts with `.web` or `.text`, so it can't change the app, which loads it too.
 - `fonts/` — Plus Jakarta Sans (latin, woff2) and its licence.
-- `ai-test/` — a temporary test page, only on `dev`. Delete it before `dev` goes to `main` (see `CHANGES-FROM-CHAT.md`).
+- `ai-test/` — two temporary test pages, only on `dev`. Delete it before `dev` goes to `main` (see `CHANGES-FROM-CHAT.md`).
 - `design/` — the agreed design: `DESIGN.md`, `RECEIPTS.md` (Receipts: the app part isn't built yet), `PRIVACY-RECEIPTS.md` with `privacy-with-receipts.html` (its privacy text, not live), `ANALYTICS.md` with `analytics-calc.js` (Analytics: designed, not built yet) and `mockups/`. Reference only, not part of the app.
 - `supabase/` — SQL and Edge Function code, kept for the record (run in the Supabase dashboard).
   Not run or deployed yet: `009_receipts.sql`, `read-receipt`, and the newest `delete-account` (they belong to Receipts).
