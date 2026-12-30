@@ -1,6 +1,6 @@
 # Analytics — the agreed design
 
-Started with Panos on 29 December 2026, **all screens (A1 to A18) confirmed by him on 30 December 2026. Designed, not built.** In the app, Analytics is still the "Coming soon" page. It's built after Receipts.
+Started with Panos on 29 December 2026, **all screens (A1 to A19) confirmed by him on 30 December 2026. Designed, not built.** In the app, Analytics is still the "Coming soon" page. It's built after Receipts.
 Purpose: people save money through insight into their own purchases. Products matter more than categories (Panos).
 
 | No. | Screen | Mockup |
@@ -23,6 +23,7 @@ Purpose: people save money through insight into their own purchases. Products ma
 | A16 | One product that isn't in the list | `An-ProductItem` |
 | A17 | Signed out | `An-SignedOut` |
 | A18 | No receipts yet | `An-Empty` |
+| A19 | Monthly comparison with an incomplete receipt | `An-WhyUnread` |
 
 The household in the mockups is made up. How every number is worked out: `analytics-calc.js` (reference with comments, not part of the app).
 
@@ -94,7 +95,7 @@ Why: with discounts in the prices, a yogurt that went from €3.80 to €3.95 wa
 
 The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost and Unplanned purchases only work when the app knows that these belong together.
 - The app links each product to an item in the household's list when it reads a receipt. One item can have several products.
-- **How the app links is not decided yet.** The AI, the prompt and the database don't know it (see "What is missing before building").
+- **How the app links is not decided yet.** Panos tests two ideas next to each other on his phone (`ai-test/linking.html`, see `CHANGES-FROM-CHAT.md`). The AI, the prompt and the database don't know it yet (see "What is missing before building").
 - Not sure: it asks once, behind the same yellow "Unclear" label as the other questions, and remembers the answer for the household. A11: one or two items the app thinks of, "Another item" and "Not in my list".
   - "Another item" opens the list (A12): search, first the category of the product, and "Add “Bread rolls” to my list", which makes the item (count 0) and links it.
   - "Not in my list": the app never asks again for this product. It counts in all costs, but not in Expected cost.
@@ -135,9 +136,7 @@ Confirmed by Panos on the same day:
 - **Older months**: only the last six can be tapped. Older receipts stay in Receipts, and still count in the usual price.
 - **An item that is deleted from the list**: its products go back to "–", without a question.
 - **More than one question about a product**: first the name (R11), then the item (A11), then the same product (R26). A line counts once in "(2 unclear)".
-
-Drawn as A19, waits for his OK:
-- **An incomplete receipt** (R17): the month counts the printed total, but the products that were read add up to less. So Monthly comparison gets one more part, "Not read from receipts", only when there is such a receipt.
+- **An incomplete receipt** (R17, screen A19): the month counts the printed total, but the products that were read add up to less. So Monthly comparison gets one more part, "Not read from receipts", only when there is such a receipt.
   Opened, it shows each of these receipts with its date, "10 of 12 items" and the missing amount; a tap opens the receipt, where a photo can be added. A product that wasn't read looks as if it wasn't bought: the app can't know better.
 
 ## What is missing before building

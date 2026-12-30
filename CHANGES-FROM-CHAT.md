@@ -27,7 +27,7 @@ the same numbers as in `design/`), and only after his yes the design comes into 
 2. What waits for the laptop (see "Still open"), and Google brand verification.
 3. He shares the app with family and friends, with Receipts and Analytics as "Coming soon". Fix what they report.
 4. Build Receipts from `design/RECEIPTS.md`, with its database, server code and privacy text. **First** the linking of products to the list must be in all three (see "Analytics").
-5. Build Analytics from `design/ANALYTICS.md`: all screens (A1 to A18) are confirmed.
+5. Build Analytics from `design/ANALYTICS.md`: all screens (A1 to A19) are confirmed.
 6. Very last: his decision about the Play Store.
 
 ## The changes
@@ -173,15 +173,23 @@ has 1 GB. Later choice for Panos: delete old photos, or the paid plan.
    the chat or the repo.
 3. Deploy `read-receipt` (Verify JWT off) and `delete-account` again.
 
+## Linking test page
+
+`ai-test/linking.html`, only on the `dev` address and just as temporary as the other test page. It compares two ways to link the products on a receipt to the items in the list, with the same photos, the same list and the same AI:
+1. **The AI sees the list** and chooses the item for every product.
+2. **The AI sees only the receipt.** It gives each product a simple word in English and Greek (and a wider word), and code looks in the list: the same word links by itself, a word that partly fits is a reason to ask (`findItem`).
+Both are one short question of only text, after the reading. So the tested instructions for reading (prompt 2) stay as they are. The page reads the list that the app keeps on the phone, but never changes it. People mark the wrong answers and can save a file.
+Tested with a pretend AI, not with the real one: that is what Panos does. Which idea it becomes isn't decided yet.
+
 ## Analytics: designed, not built
 
 Panos on 29 December 2026: receipts and analytics are what the app stands out with. **The purpose: people save money through insight into their own purchases.** A few simple graphs are fine, but
 every other one must help to save. We went graph by graph: first "relevant or not", then the details, then the screens.
-- He confirmed all screens (A1 to A18) on 30 December 2026: `design/ANALYTICS.md`, `design/mockups/An-….dc.html`, and the calculations in `design/analytics-calc.js`.
+- He confirmed all screens (A1 to A19) on 30 December 2026: `design/ANALYTICS.md`, `design/mockups/An-….dc.html`, and the calculations in `design/analytics-calc.js`.
 - **One rule in the whole app** (his decision): a cost is what was paid, a price is always the normal price without any discount.
 - **Linking** (his decision): every product on a receipt belongs to an item in the list, or to none. The app links by itself, asks once when it isn't sure, and people can always change it.
 - Taken out by him: basket optimization and savings tips. **Budget: a later phase**, not now.
-- Small gaps (one drawing, A19, waits for his OK), and the list of what is missing in the database, the AI's instructions and the privacy text: at the end of `design/ANALYTICS.md`.
+- The small gaps that were found, and the list of what is missing in the database, the AI's instructions and the privacy text: at the end of `design/ANALYTICS.md`.
 
 ## Not changed
 
