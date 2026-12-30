@@ -26,7 +26,7 @@ the same numbers as in `design/`), and only after his yes the design comes into 
 1. This review and the fixes he chooses. Then delete `ai-test/`, and he merges `dev` into `main`: v22 to v23.3 go live.
 2. What waits for the laptop (see "Still open"), and Google brand verification.
 3. He shares the app with family and friends, with Receipts and Analytics as "Coming soon". Fix what they report.
-4. Build Receipts from `design/RECEIPTS.md`, with its database, server code and privacy text. The linking of products to the list is in the database and the server code since 30 December; the lines for the privacy text wait for Panos (`design/PRIVACY-RECEIPTS.md`).
+4. Build Receipts from `design/RECEIPTS.md`, with its database, server code and privacy text. The linking of products to the list is in all three since 30 December.
 5. Build Analytics from `design/ANALYTICS.md`: all screens (A1 to A19) are confirmed.
 6. Very last: his decision about the Play Store.
 

@@ -151,9 +151,9 @@ Confirmed by Panos on the same day:
 
 ## What is missing before building
 
-1 is done, except its privacy lines. The others don't exist yet, in the database (`supabase/009_receipts.sql`) or the privacy text:
-1. ~~The link between a product and an item~~: in the database and the server code since 30 December 2026.
+1 is done. The others don't exist yet, in the database (`supabase/009_receipts.sql`) or the privacy text:
+1. ~~The link between a product and an item~~: in the database, the server code and the privacy text since 30 December 2026.
 2. **The answers to "Is this the same product?"** (R26), for each household.
 3. **Prices from other households**: a function that gives the newest normal price of a product in each supermarket, with its date and without who.
 4. **What was in the Basket on a day** (Unplanned purchases): Finish shopping sets the counts to 0. It needs a new field or table: ask Panos first (data rules).
-5. **Privacy text**: when names from the list go to the AI, or when the app keeps what was in the Basket, the text in `privacy-with-receipts.html` must say so. Panos approves it.
+5. **Privacy text**: when the app keeps what was in the Basket, the text in `privacy-with-receipts.html` must say so. Panos approves it.
