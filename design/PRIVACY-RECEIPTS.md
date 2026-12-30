@@ -7,7 +7,7 @@ Added on 29 December 2026, wording approved by Panos: "Prices from receipts" (sh
 
 Added on 30 December 2026, wording approved by Panos: linking products to the list. A new paragraph in "How AI reads your receipts" (the names of the items go to the AI, without notes), and five sentences that say the same elsewhere.
 
-**One thing is still missing:** for Unplanned purchases the app remembers when an item was in the Basket. The text doesn't mention that yet. Panos approves the new lines.
+**One small thing is still missing:** the app remembers the answers to "Is this the same product?" (R26). Panos approves the words.
 
 **When Receipts goes live, in the same version (not before):**
 1. Look at `git log privacy/index.html`: if it changed after 28 December 2026, put that change in the new text too.

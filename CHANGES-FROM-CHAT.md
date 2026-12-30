@@ -27,7 +27,7 @@ the same numbers as in `design/`), and only after his yes the design comes into 
 2. What waits for the laptop (see "Still open"), and Google brand verification.
 3. He shares the app with family and friends, with Receipts and Analytics as "Coming soon". Fix what they report.
 4. Build Receipts from `design/RECEIPTS.md`, with its database, server code and privacy text. The linking of products to the list is in all three since 30 December.
-5. Build Analytics from `design/ANALYTICS.md`: all screens (A1 to A19) are confirmed.
+5. Build Analytics from `design/ANALYTICS.md`: all screens (A1 to A17) are confirmed.
 6. Very last: his decision about the Play Store.
 
 ## The changes
@@ -205,10 +205,10 @@ How it works and the rules: `design/ANALYTICS.md`, "Linking". Tested on a real P
 
 Panos on 29 December 2026: receipts and analytics are what the app stands out with. **The purpose: people save money through insight into their own purchases.** A few simple graphs are fine, but
 every other one must help to save. We went graph by graph: first "relevant or not", then the details, then the screens.
-- He confirmed all screens (A1 to A19) on 30 December 2026: `design/ANALYTICS.md`, `design/mockups/An-….dc.html`, and the calculations in `design/analytics-calc.js`.
+- He confirmed all screens (A1 to A17) on 30 December 2026: `design/ANALYTICS.md`, `design/mockups/An-….dc.html`, and the calculations in `design/analytics-calc.js`.
 - **One rule in the whole app** (his decision): a cost is what was paid, a price is always the normal price without any discount.
 - **Linking** (his decision): every product on a receipt belongs to an item in the list, or to none. The AI sees the names in the list and links by itself, the app asks once when the AI isn't sure, and people can always change it.
-- Taken out by him: basket optimization and savings tips. **Budget: a later phase**, not now.
+- Taken out by him: Unplanned purchases (30 December: comparing the Basket with every receipt makes it too complicated), basket optimization and savings tips. **Budget: a later phase**, not now.
 - The small gaps that were found, and the list of what is missing in the database, the AI's instructions and the privacy text: at the end of `design/ANALYTICS.md`.
 
 ## Not changed

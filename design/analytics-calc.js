@@ -91,6 +91,3 @@ function expectedCost(basket, month) {
   }).sort((a, b) => b.cost - a.cost);
   return { known, unknown: basket.filter(i => !known.some(k => k.name === i.name)), cost: sum(known.map(i => i.cost)) };
 }
-
-// What was bought without being in the Basket that day. wasPlanned says that for a product in a month.
-const notInBasket = (products, month, wasPlanned) => costByProduct(products, month).filter(r => !wasPlanned(r.product, month));

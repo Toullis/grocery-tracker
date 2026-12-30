@@ -1,11 +1,11 @@
 # Analytics — the agreed design
 
-Started with Panos on 29 December 2026, **all screens (A1 to A19) confirmed by him on 30 December 2026. Designed, not built.** In the app, Analytics is still the "Coming soon" page. It's built after Receipts.
+Started with Panos on 29 December 2026, **all screens (A1 to A17) confirmed by him on 30 December 2026. Designed, not built.** In the app, Analytics is still the "Coming soon" page. It's built after Receipts.
 Purpose: people save money through insight into their own purchases. Products matter more than categories (Panos).
 
 | No. | Screen | Mockup |
 |---|---|---|
-| A1 | Analytics. **The whole page is A14** (A1 plus Unplanned purchases) | `An-Main` |
+| A1 | Analytics | `An-Main` |
 | A2 | After a tap on November | `An-Less` |
 | A3 | Monthly comparison, all closed | `An-Why` |
 | A4 | Monthly comparison, one open | `An-WhyOpen` |
@@ -18,16 +18,14 @@ Purpose: people save money through insight into their own purchases. Products ma
 | A11 | "Which item is this?" (on a receipt) | `An-Which` |
 | A12 | "Choose an item" | `An-Pick` |
 | A13 | Edit product with "Item in your list". **Replaces R8 of Receipts** | `An-Link` |
-| A14 | Analytics with Unplanned purchases | `An-Planned` |
-| A15 | After "Show all" and a tap on the "i" | `An-PlannedOpen` |
-| A16 | One product that isn't in the list | `An-ProductItem` |
-| A17 | Signed out | `An-SignedOut` |
-| A18 | No receipts yet | `An-Empty` |
-| A19 | Monthly comparison with an incomplete receipt | `An-WhyUnread` |
+| A14 | One product that isn't in the list | `An-ProductItem` |
+| A15 | Signed out | `An-SignedOut` |
+| A16 | No receipts yet | `An-Empty` |
+| A17 | Monthly comparison with an incomplete receipt | `An-WhyUnread` |
 
 The household in the mockups is made up. How every number is worked out: `analytics-calc.js` (reference with comments, not part of the app).
 
-**Taken out by Panos, don't build or suggest:** basket optimization (which supermarket is cheapest for the Basket; he saw it drawn), "best savings this month" (tips with an amount), where the money goes by category,
+**Taken out by Panos, don't build or suggest:** Unplanned purchases (what was bought without being in the Basket: matching the Basket with every receipt makes it too complicated, 30 December 2026), basket optimization (which supermarket is cheapest for the Basket; he saw it drawn), "best savings this month" (tips with an amount), where the money goes by category,
 spending per supermarket, a graph of what is cheaper elsewhere, big or small packs, cost in a year, discounts, shopping trips. **Budget:** a later phase of the app.
 
 ## Is it the same product? (his main concern)
@@ -66,7 +64,7 @@ Why: with discounts in the prices, a yogurt that went from €3.80 to €3.95 wa
 - **A tap on a bar chooses the month.** That bar gets the strong colour, and everything on all Analytics pages is about that month. No other filter.
 - **Total**: compared with the average month ("€8.32 more than usual"). At its right a box: "AVG" and under it the average month.
 - **Chart**: six months, very light grid lines (`#F8F2E8`), pale bars (`#F3DDB8`) with the chosen one in `--accent`, a line under the bars (`#C9B8A4`), the average only as a dotted line, without amount or legend.
-- **A list that opens on the same page** (Cost by Product, the two groups of A6, Unplanned purchases): "Show all (n)" with an arrow down, then "Show less" with an arrow up, which goes back to the title of the list. An arrow to the right always means another page.
+- **A list that opens on the same page** (Cost by Product, the two groups of A6): "Show all (n)" with an arrow down, then "Show less" with an arrow up, which goes back to the title of the list. An arrow to the right always means another page.
 - **Price changes** on A1: 4 products, only the name and the %, then "Show all (n)". A6: "More expensive" and "Cheaper", 5 products in each, then "Show all (n)".
 - **Cost by Product**: 5 products with Cost and Qty, lines between the columns, both in normal weight and centred under their title. Under it how much of the month they are (not when the list is open), then "Show all (n)". No average price, no bars: it looked squeezed.
 - **Monthly comparison** compares with the month before, not with the average. At the top: both months and the difference. Then the parts, the one that explains most first, all closed at the start; a tap opens one.
@@ -93,7 +91,7 @@ Why: with discounts in the prices, a yogurt that went from €3.80 to €3.95 wa
 
 ## Linking a product to an item in the list (confirmed: A11 `An-Which`, A12 `An-Pick`, A13 `An-Link`)
 
-The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost and Unplanned purchases only work when the app knows that these belong together.
+The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost only works when the app knows that these belong together.
 - The app links each product to an item in the household's list when it reads a receipt. One item can have several products.
 - **How** (Panos chose this on 30 December 2026, after testing two ideas with the real AI): the AI sees the names in the household's list and chooses the item.
   1. The receipt is read, saved and on the screen. Linking comes after that, as a second question with only text, so nobody waits for it (about 10 seconds; the phone hears about it through live updates).
@@ -109,7 +107,7 @@ The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost and Unpla
   - "Another item" opens the list (A12): search, first the category of the product, and "Add “Bread rolls” to my list", which makes the item (count 0) and links it.
   - "Not in my list": the app never asks again for this product. It counts in all costs, but not in Expected cost.
   - **People can always link or change it themselves** (Panos asked for this): "Item in your list" in Edit product (A13), also after "Not in my list". One change counts for the product on every receipt, old and new.
-    The same row is at the bottom of every product page (A7, and A16 `An-ProductItem`), because after weeks nobody looks for the receipt. Not in the list: "–", on both pages.
+    The same row is at the bottom of every product page (A7, and A14 `An-ProductItem`), because after weeks nobody looks for the receipt. Not in the list: "–", on both pages.
     "Change" opens the list (A12), which then also has "Not in my list" at the top.
 - Tested by hand on three real receipts: with linking the app knew a price for 16 of 18, 22 of 24 and 18 of 22 items; looking only for the exact same product 8, 12 and 13.
 - Tested with the real AI on one receipt (26 products) and three lists: right by itself 22 (starter list), 25 (own names) and 23 (Greek); it asked 2, 0 and 2 times. **Test it with more receipts when it is built.**
@@ -124,17 +122,7 @@ The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost and Unpla
 - Why the last price and not the usual one: the last one is what's on the shelf now; the usual one is an average of up to a year and runs behind when prices go up. On the test receipts the difference was cents.
 - All items in the Basket count, ticked or not, so the amount doesn't change while shopping. Not shown when no item has a price, or signed out.
 
-## Unplanned purchases (confirmed: A14 `An-Planned`, A15 `An-PlannedOpen`)
-
-- The goal: see what was bought without planning it. That is the one cost people can change themselves; prices they can't.
-- A card at the end of A1: 4 products with their cost, "Show all (n)", and at the bottom "Total cost: €22.28 (15%)", of the month. An "i" at the right of the title opens a bubble like the one of the limits (R22):
-  "Items on your receipts that weren’t in your Basket when you bought them." A tap anywhere closes it.
-- Compared with the Basket, not with the list: the list holds everything the household ever buys, and everything in the Basket comes from the list.
-- Rules, not confirmed one by one: planned = in the Basket at any time on the day of the receipt, ticked or not. A product that isn't linked to an item counts as not planned; one that is still unclear doesn't count yet.
-  A receipt with nothing from the Basket is skipped: they shopped without the app.
-- Needs something new in the data, see "What is missing before building".
-
-## When there is nothing to show (A17 and A18)
+## When there is nothing to show (A15 and A16)
 
 - Signed out: "Sign in to see your analytics" with "Sign in". No receipts yet: "Add your first receipt" with "Add receipt". Both look like the same pages of Receipts.
 - **No internet: no page of its own.** Receipts are saved on the phone, so Analytics works offline. Prices from other users are the ones that were fetched last.
@@ -146,14 +134,12 @@ Confirmed by Panos on the same day:
 - **Older months**: only the last six can be tapped. Older receipts stay in Receipts, and still count in the usual price.
 - **An item that is deleted from the list**: its products go back to "–", without a question.
 - **More than one question about a product**: first the name (R11), then the item (A11), then the same product (R26). A line counts once in "(2 unclear)".
-- **An incomplete receipt** (R17, screen A19): the month counts the printed total, but the products that were read add up to less. So Monthly comparison gets one more part, "Not read from receipts", only when there is such a receipt.
+- **An incomplete receipt** (R17, screen A17): the month counts the printed total, but the products that were read add up to less. So Monthly comparison gets one more part, "Not read from receipts", only when there is such a receipt.
   Opened, it shows each of these receipts with its date, "10 of 12 items" and the missing amount; a tap opens the receipt, where a photo can be added. A product that wasn't read looks as if it wasn't bought: the app can't know better.
 
 ## What is missing before building
 
-1 is done. The others don't exist yet, in the database (`supabase/009_receipts.sql`) or the privacy text:
+1 is done. The others don't exist yet in the database (`supabase/009_receipts.sql`):
 1. ~~The link between a product and an item~~: in the database, the server code and the privacy text since 30 December 2026.
-2. **The answers to "Is this the same product?"** (R26), for each household.
-3. **Prices from other households**: a function that gives the newest normal price of a product in each supermarket, with its date and without who.
-4. **What was in the Basket on a day** (Unplanned purchases): Finish shopping sets the counts to 0. It needs a new field or table: ask Panos first (data rules).
-5. **Privacy text**: when the app keeps what was in the Basket, the text in `privacy-with-receipts.html` must say so. Panos approves it.
+2. **The answers to "Is this the same product?"** (R26), for each household. The privacy text needs a few words about these answers too; Panos approves them.
+3. **Prices from other households**: a function that gives the newest normal price of a product in each supermarket, with its date and without who. The privacy text already has this ("Prices from receipts").
