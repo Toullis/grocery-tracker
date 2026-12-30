@@ -128,13 +128,17 @@ The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost and Unpla
 - Signed out: "Sign in to see your analytics" with "Sign in". No receipts yet: "Add your first receipt" with "Add receipt". Both look like the same pages of Receipts.
 - **No internet: no page of its own.** Receipts are saved on the phone, so Analytics works offline. Prices from other users are the ones that were fetched last.
 
-## Small gaps, found in the check of 30 December 2026 (proposals, Panos hasn't confirmed them yet)
+## Small gaps, found in the check of 30 December 2026
 
-1. **An incomplete receipt**: the month counts the printed total, but the products add up to less. Then the parts of Monthly comparison don't add up. Proposal: one more part, "Not read from receipts", only when there is such a receipt.
-2. **Fewer than six months**: the chart shows from the second month with receipts, with bars from the first month on. "AVG" and "than usual" show after two full months, like Monthly comparison.
-3. **Older months**: only the last six can be tapped. Older receipts stay in Receipts, and still count in the usual price.
-4. **An item that is deleted from the list**: its products go back to "–", without a question.
-5. **Two questions about one product**: first the name (R11), then the item (A11), then the same product (R26). A line counts once in "(2 unclear)".
+Confirmed by Panos on the same day:
+- **Fewer than six months**: the chart shows from the second month with receipts, with bars from the first month on. "AVG" and "than usual" show after two full months, like Monthly comparison.
+- **Older months**: only the last six can be tapped. Older receipts stay in Receipts, and still count in the usual price.
+- **An item that is deleted from the list**: its products go back to "–", without a question.
+- **More than one question about a product**: first the name (R11), then the item (A11), then the same product (R26). A line counts once in "(2 unclear)".
+
+Drawn as A19, waits for his OK:
+- **An incomplete receipt** (R17): the month counts the printed total, but the products that were read add up to less. So Monthly comparison gets one more part, "Not read from receipts", only when there is such a receipt.
+  Opened, it shows each of these receipts with its date, "10 of 12 items" and the missing amount; a tap opens the receipt, where a photo can be added. A product that wasn't read looks as if it wasn't bought: the app can't know better.
 
 ## What is missing before building
 

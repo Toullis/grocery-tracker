@@ -181,7 +181,7 @@ every other one must help to save. We went graph by graph: first "relevant or no
 - **One rule in the whole app** (his decision): a cost is what was paid, a price is always the normal price without any discount.
 - **Linking** (his decision): every product on a receipt belongs to an item in the list, or to none. The app links by itself, asks once when it isn't sure, and people can always change it.
 - Taken out by him: basket optimization and savings tips. **Budget: a later phase**, not now.
-- Five small gaps with a proposal each, and the list of what is missing in the database, the AI's instructions and the privacy text: at the end of `design/ANALYTICS.md`.
+- Small gaps (one drawing, A19, waits for his OK), and the list of what is missing in the database, the AI's instructions and the privacy text: at the end of `design/ANALYTICS.md`.
 
 ## Not changed
 
@@ -193,7 +193,7 @@ every other one must help to save. We went graph by graph: first "relevant or no
 
 In Chrome, with a pretend Supabase and a pretend Google page, both with and without Chrome keeping pages in memory. Panos tested
 every version on his Android phone (Brave), on the `dev` address and with the real Google sign-in: all his checks up to v23.2 passed on
-27 December 2026. v23.3 changes only the description text. On 30 December 2026 the `dev` address had v23.3 and the live app v21, as it should be; Panos hasn't said yet that his phone shows v23.3. Not tested: iPhone.
+27 December 2026. v23.3 changes only the description text. On 30 December 2026 the `dev` address had v23.3 and the live app v21, as it should be, and Panos saw v23.3 on his phone. Not tested: iPhone.
 
 ## The check of 30 December 2026
 
