@@ -30,7 +30,8 @@ the same numbers as in `design/`), and only after his yes the design comes into 
 5. Build Analytics from `design/ANALYTICS.md`: all screens (A1 to A17) are confirmed.
 6. Very last: his decision about the Play Store.
 
-Also planned, without a fixed place yet: a prompt from the chat with which Claude Code tests the whole app end to end (only test and report, like the one for Gym Tracker), and optimizing the AI that reads receipts.
+Also planned: **two full tests of the app, end to end**, with a prompt from the chat (only test and report, like the one for Gym Tracker). The first one before step 3, with everything the app has then; the second after step 5, with Receipts and
+Analytics. So keep the tests of the first one, outside the repo. Without a fixed place yet: optimizing the AI that reads receipts.
 
 ## The changes
 
