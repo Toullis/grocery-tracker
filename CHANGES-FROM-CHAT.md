@@ -184,7 +184,18 @@ Both are one short question of only text, after the reading. So the tested instr
 - Two products got a wrong item with both ideas, because the name from the reading step was already wrong (probably a toothbrush read as toothpaste, and a baby cereal as flour).
 - The words of idea 2 on the Greek list, worked out afterwards: only 17 of 26 linked, because of other words and spelling for the same thing ("χαρτί υγείας" and "χαρτί τουαλέτας", "χαρτομάντηλα" and "χαρτομάντιλα").
 **Second version of the page:** one tap tests three lists (starter, own names, Greek). Idea 1 may ask when something is only close. Idea 2 gives up to 4 words in each language, its code ignores Greek spelling that sounds the same, and it offers up to 3 items.
-The second version is tested with a pretend AI only. Which idea it becomes isn't decided yet.
+**Second test with the real AI** (Panos, 30 December 2026: the same receipt, 26 products, three lists), counted against the right answers:
+
+| | Idea 1: linked right | asks | Idea 2: linked right | asks |
+|---|---|---|---|---|
+| Starter list | 22 | 2 | 21 | 4 |
+| Own names | 25 | 0 | 9 | 14 |
+| Greek list | 23 | 2 | 21 | 3 |
+
+- Both linked one product wrong in every list: the toothbrush, because the reading step calls "ΟΔ/ΤΣΑ COLGATE" a toothpaste (Panos confirmed that it's a toothbrush). The instructions for reading need a hint for this. Not changed yet.
+- With own names, idea 2 also offered only wrong items three times and found nothing twice.
+- One receipt only, and Claude made up the own names.
+- **Claude's advice: idea 1.** Panos hasn't decided yet.
 
 ## Analytics: designed, not built
 
