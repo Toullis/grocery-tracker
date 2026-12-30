@@ -1,6 +1,6 @@
 # Analytics — what is decided so far
 
-Started with Panos on 29 December 2026. **The first screens are confirmed (A1 to A8); three ideas still have to be designed. Built after Receipts.** Purpose: people save money through insight into their own purchases. Every graph has to help with that.
+Started with Panos on 29 December 2026. **The first screens are confirmed (A1 to A8). A9 to A13 are drawn and wait for his OK; basket optimization still has to be designed. Built after Receipts.** Purpose: people save money through insight into their own purchases. Every graph has to help with that.
 Products matter more than categories (Panos).
 
 ## Which ideas (his answers, 29 December 2026)
@@ -82,6 +82,29 @@ Still to draw: signed out, no receipts yet, no internet.
 - Monthly comparison shows after two full months, Price changes when a product is bought again.
 - Shared prices are normal prices, like everything else.
 
+## Linking a product to an item in the list (decided by Panos on 30 December 2026)
+
+The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost and "Not in your Basket" only work when the app knows that these belong together.
+- The app links each product to an item in the household's list when it reads a receipt. One item can have several products.
+- Not sure: it asks once, behind the same yellow "Unclear" label as the other questions, and remembers the answer for the household. The answer can also be "Not in my list".
+- Tested by hand on three real receipts: with linking the app knew a price for 16 of 18, 22 of 24 and 18 of 22 items; looking only for the exact same product 8, 12 and 13. How often the AI is unsure isn't known yet.
+
+## Expected cost of the Basket (decided by Panos, screens A9 and A10 wait for his OK)
+
+- **Normal prices, never discounts**: a discount can be there only once. So with a personal discount the bill is a bit lower than expected.
+- The price of the product that was bought last for that item, in any supermarket. Tested on the same receipts: 7% too high, 1% too low, 1% too high. Averages and "bought most often" were worse.
+- Things sold by weight: the count says nothing ("1 Tomatoes" isn't one kilo), so the weight they usually buy at once. Use only the times it was weighed for that average.
+- **Always say for how many items** ("for 11 of 13 items"): on one receipt the 4 items without a price cost €17.76, so without it the amount looks complete and isn't.
+- All items in the Basket count, ticked or not, so the amount doesn't change while shopping. Not shown when no item has a price, or signed out.
+
+## Not in your Basket (screen A13, waits for his OK)
+
+- The goal: see what was bought without planning it. That is the one cost people can change themselves; prices they can't.
+- Compared with the Basket, not with the list: the list holds everything the household ever buys, and everything in the Basket comes from the list.
+- Rules, not confirmed one by one: planned = in the Basket at any time on the day of the receipt, ticked or not. A product that isn't linked to an item counts as not planned; one that is still unclear doesn't count yet.
+  A receipt with nothing from the Basket is skipped: they shopped without the app.
+- Needs something new in the data: when an item left the Basket, because Finish shopping sets the counts to 0. To decide when building; ask Panos first (data rules).
+
 ## Not designed yet
 
-Expected cost of the Basket, "Bought, but not on your list", and basket optimization.
+Basket optimization. And the screens for signed out, no receipts yet and no internet.
