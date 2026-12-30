@@ -178,7 +178,7 @@ Panos on 29 December 2026: receipts and analytics are what the app stands out wi
 every other one must help to save.
 - How we work: first graph by graph, only "relevant or not". Then the details of each, and how they fit together on the screen (also: one month or a period). Then mockups, then code.
 - **Budget: a later phase**, not now.
-- He chose from 15 ideas and added his own, "basket optimization". Everything decided so far is in `design/ANALYTICS.md`. The third version of the screens (A1 to A8) waits for his OK, so they aren't in
+- He chose from 15 ideas and added his own, "basket optimization". Everything decided so far is in `design/ANALYTICS.md`. The fourth version of the screens (A1 to A11) waits for his choice, so they aren't in
   `design/mockups/` yet.
 
 ## Not changed
