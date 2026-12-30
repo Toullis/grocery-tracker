@@ -1,6 +1,6 @@
 # Analytics — what is decided so far
 
-Started with Panos on 29 December 2026. **A1 to A15 are confirmed. A16 to A20 (changing the link on the product page, and basket optimization) are drawn and wait for his choice. Built after Receipts.** Purpose: people save money through insight into their own purchases. Every graph has to help with that.
+Started with Panos on 29 December 2026. **A1 to A16 are confirmed. A17 and A18 (signed out, no receipts yet) are drawn and wait for his OK; after that the design is complete. Built after Receipts.** Purpose: people save money through insight into their own purchases. Every graph has to help with that.
 Products matter more than categories (Panos).
 
 ## Which ideas (his answers, 29 December 2026)
@@ -14,9 +14,8 @@ Products matter more than categories (Panos).
 | Price history of a product | Is this a good price? | Yes |
 | Expected cost of the Basket | What will this shopping cost? With the average price from earlier receipts | Yes |
 | Bought, but not on your list | What did we buy without planning it? | Yes, how it works comes later |
-| Basket optimization (his own idea) | For the products they buy regularly: what to buy in which supermarket, to pay least | Yes, his own idea |
 
-**No:** your best savings this month (tips with an amount: he saw them drawn; the amounts are small, hard to interpret, and odd next to a month that cost more), where the money goes (categories), spending per supermarket, a graph of what is cheaper elsewhere (basket optimization does that work), big or small packs, cost in a year,
+**No:** basket optimization (his own idea: which supermarket is cheapest for the Basket. He saw it drawn on 30 December 2026 and took it out completely; don't build or suggest it), your best savings this month (tips with an amount: he saw them drawn; the amounts are small, hard to interpret, and odd next to a month that cost more), where the money goes (categories), spending per supermarket, a graph of what is cheaper elsewhere (basket optimization does that work), big or small packs, cost in a year,
 discounts, shopping trips. **Budget:** a later phase of the app.
 
 ## Is it the same product? (his main concern)
@@ -38,7 +37,6 @@ The rule, **agreed with Panos on 29 December 2026**:
 
 - Average price or last price: no real difference. For one receipt the known products were guessed 2% too high with the average, 3% with the last price. But only 16 of its 26 products had been
   bought before, so the expected cost must say how many items it knows.
-- Basket optimization needs prices from more than one shop. With only their own receipts, half of the regular products had a price in both shops, and the saving on those was about 3%.
 - **Prices from other households' receipts: yes** (Panos, 29 December 2026: "the more the better"). Only product, shop, price and date; never who bought it. The line in the privacy text is in `privacy-with-receipts.html`.
   Prices belong to their receipt: when a receipt or household is deleted, its prices are gone too.
   The government's e-kalathi prices could be added later.
@@ -56,7 +54,6 @@ Why: with discounts in the prices, a yogurt that went from €3.80 to €3.95 wa
 
 In `mockups/`: A1 `An-Main` Analytics. A2 `An-Less` after a tap on November. A3 `An-Why` Monthly comparison, all closed. A4 `An-WhyOpen` one open. A5 `An-WhyLess` a month that cost less. A6 `An-Prices` Price changes.
 A7 `An-Product` one product. A8 `An-First` after the first receipt. The household in them is made up. How every number is worked out: `analytics-calc.js` (reference with comments, not part of the app).
-Still to draw: signed out, no receipts yet, no internet.
 
 - **A1 is the first thing people see: as clean and tidy as possible.**
 - **A tap on a bar chooses the month.** That bar gets the strong colour, and everything on all Analytics pages is about that month. No other filter.
@@ -71,7 +68,7 @@ Still to draw: signed out, no receipts yet, no internet.
   - What went the other way is one row at the end: "From products bought less" / "bought more", "From products with lower prices" / "with higher prices", "From products with more discount" / "with less discount".
   - A month can be more than usual, but less than the month before. That's fine: the two months are at the top.
 - **One product**: the price chart has no amounts in it. The highest dot is red, the lowest green, the usual price a dotted line. The boxes under it (Last, Usual, Lowest, Highest) have the colour of their dot and the amount.
-  "prices without disc." under the name. In each supermarket: the newest price of each, the cheapest first, also when yours is cheaper; "from you" / "from other user". "Bought in December": Quantity, Cost, Discount (only when there is one).
+  "prices without disc." under the name. In each supermarket: the newest price of each, the cheapest first, also when yours is cheaper; "from you" / "from other user". "Bought in December": Quantity, Cost, Discount (only when there is one). At the bottom "Item in your list" with "Change" (see "Linking").
 
 **Rules behind it**
 - Average month = the average of the full months in the chart. The month that is still running isn't in it; while it runs and is below the average, the text says "so far".
@@ -91,7 +88,8 @@ The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost and Unpla
   - "Another item" opens the list (A12): search, first the category of the product, and "Add “Bread rolls” to my list", which makes the item (count 0) and links it.
   - "Not in my list": the app never asks again for this product. It counts in all costs, but not in Expected cost. 
   - **People can always link or change it themselves** (Panos asked for this): "Item in your list" in Edit product (A13), also after "Not in my list". One change counts for the product on every receipt, old and new.
-    Proposed, waits for his OK: the same row at the bottom of the product page (A16), because after weeks nobody looks for the receipt.
+    The same row is at the bottom of every product page (A7, and A16 `An-ProductItem`), because after weeks nobody looks for the receipt. Not in the list: "–", on both pages.
+    "Change" opens the list (A12), which then also has "Not in my list" at the top.
 - Tested by hand on three real receipts: with linking the app knew a price for 16 of 18, 22 of 24 and 18 of 22 items; looking only for the exact same product 8, 12 and 13. How often the AI is unsure isn't known yet.
 
 ## Expected cost of the Basket (confirmed: A9 `An-Basket`, A10 `An-Expected`)
@@ -114,16 +112,7 @@ The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost and Unpla
   A receipt with nothing from the Basket is skipped: they shopped without the app.
 - Needs something new in the data: when an item left the Basket, because Finish shopping sets the counts to 0. To decide when building; ask Panos first (data rules).
 
-## Basket optimization (A17 to A20, wait for his choice)
+## When there is nothing to show (A17 and A18, wait for his OK)
 
-- Panos chose option a: which **one** supermarket is cheapest for the whole Basket. Not: how to split it between two.
-- A card on the Expected cost page: the supermarkets, cheapest first, how much more the others are, and "for 9 of 13 items". "Compare items" opens a table with every item, the cheapest in green.
-- **Only items with a price in every supermarket shown count**, or the totals can't be compared. The same product only (see the rule above): each shop's own bread isn't compared.
-- Rules, not confirmed one by one: a price is at most 3 months old; at least 5 items, or the card isn't shown; at most 3 supermarkets, the ones with the most prices, always with the person's own.
-- **The question: normal prices only (A17, A18), or with a discount the person always gets (A19, A20)?** It changes the answer. 13 products bought in both shops: Sklavenitis €44.68, Alphamega €44.43, but €41.55 at Sklavenitis with the
-  7% that is on every line of all four receipts. A discount on every line isn't an offer that comes and goes. If yes: the app sees it on the receipts, asks once, and uses it only here. Everywhere else prices stay normal prices.
-- Known limit: with only their own receipts few products can be compared (on four receipts 9 of 23, 6 of 26, 6 of 20 and 3 of 11). It gets useful when more people add receipts.
-
-## Not designed yet
-
-The screens for signed out, no receipts yet and no internet.
+- Signed out: "Sign in to see your analytics" with "Sign in". No receipts yet: "Add your first receipt" with "Add receipt". Both look like the same pages of Receipts.
+- **No internet: no page of its own.** Receipts are saved on the phone, so Analytics works offline. Prices from other users are the ones that were fetched last.
