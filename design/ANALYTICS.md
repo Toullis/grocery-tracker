@@ -147,7 +147,7 @@ Confirmed by Panos on the same day:
 
 In the database (`supabase/009_receipts.sql`), tested on a real Postgres, not in Supabase yet:
 1. The link between a product and an item: `product_items`, also in the server code and the privacy text.
-2. The answers to "Is this the same product?" (R26): `same_products`. The words for the privacy text wait for Panos (`PRIVACY-RECEIPTS.md`).
+2. The answers to "Is this the same product?" (R26): `same_products`, also in the privacy text.
 3. Prices from other households: `prices_from_others()`. The privacy text already has this ("Prices from receipts").
 
 `product_questions` lists the products with a question about their item or about the same product. `unclear` in `receipt_overview` counts them, a line only once.
