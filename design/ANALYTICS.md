@@ -1,6 +1,6 @@
 # Analytics — what is decided so far
 
-Started with Panos on 29 December 2026. **Fourth version drawn (A1 to A11 on the canvas), waiting for his choice for the product page. Nothing to build yet.** Purpose: people save money through insight into their own purchases. Every graph has to help with that.
+Started with Panos on 29 December 2026. **The first screens are confirmed (A1 to A8); three ideas still have to be designed. Built after Receipts.** Purpose: people save money through insight into their own purchases. Every graph has to help with that.
 Products matter more than categories (Panos).
 
 ## Which ideas (his answers, 29 December 2026)
@@ -44,36 +44,44 @@ The rule, **agreed with Panos on 29 December 2026**:
   The government's e-kalathi prices could be added later.
 - Not known yet: do other supermarkets print barcodes? Only Sklavenitis and Alphamega were seen. Receipts from others: later (Panos).
 
-## Fourth version (drawn 30 December 2026, waiting for his choice)
+## One rule in the whole app: cost and price (Panos, 30 December 2026)
 
-A1 Analytics. A2 The same after a tap on November. A3 Monthly comparison, all parts closed. A4 One part open. A5 A month that cost less. A6 All price changes. A7 One product.
-The same product page three times, for him to choose: A8 as it is now, A9 calmer (no amounts in the chart; Last, Usual, Lowest and Highest in boxes with the colour of their dot), A10 calmer and only with normal prices. A11 After the first receipt.
-Signed out and no receipts at all come after he agrees on these.
+- **A cost is what was paid**, after every discount.
+- **A price is the normal price of one piece or kilo**, without any discount ("P" on the Receipts screens). Discounts come and go and don't show the real price.
+- **Discount** is everything below the normal price, whatever the reason: an offer, a card, a personal discount. It only shows next to a cost, never in a price or a price chart.
 
-**Decided by Panos**
-- A1 is the first thing people see: as clean and tidy as possible.
+Why: with discounts in the prices, a yogurt that went from €3.80 to €3.95 was shown as "Cheaper 8%", and a ham that got 8% more expensive wasn't shown at all. In the four test receipts of Sklavenitis every line has 7% off.
+
+## The screens (confirmed by Panos on 30 December 2026)
+
+In `mockups/`: A1 `An-Main` Analytics. A2 `An-Less` after a tap on November. A3 `An-Why` Monthly comparison, all closed. A4 `An-WhyOpen` one open. A5 `An-WhyLess` a month that cost less. A6 `An-Prices` Price changes.
+A7 `An-Product` one product. A8 `An-First` after the first receipt. The household in them is made up. How every number is worked out: `analytics-calc.js` (reference with comments, not part of the app).
+Still to draw: signed out, no receipts yet, no internet.
+
+- **A1 is the first thing people see: as clean and tidy as possible.**
 - **A tap on a bar chooses the month.** That bar gets the strong colour, and everything on all Analytics pages is about that month. No other filter.
-- Total: compared with the average month ("€8.32 more than usual"). At its right a box: "AVG" and under it the average month. Chart: very light grid lines, a line under the bars, the average only as a dotted line: no amount, no legend.
-- **Monthly comparison** (the link, and the title of its page) compares with the month before, not with the average. At the top: both months and the difference. Then three parts, the one that explains most first, all closed at the start; a tap opens one.
-  A product says "+1", not "2 instead of 1". No text under the names of the parts. Seeming to disagree with "than usual" (more than usual, but less than last month) is fine: the two months are at the top.
-  What went the other way is one row at the end: "From products bought less" / "bought more", "From products with lower prices" / "with higher prices".
-- **Price changes** compare the usual price with the price the last time you bought it. Two groups without a count; 5 products in each, then "Show all (n)". Only the name and the %.
-- **Cost by Product**: 5 products with Cost and Qty, lines between the columns, no bars and no average price (it made everything look squeezed), how much of the month they are, then "Show all (n)".
-- **One product** (A7; he expects it to look messy with all four prices, see A8 to A10): the price chart has the same lines, with the usual price in bold on the left. The highest dot and its price are red, the lowest green. Last, Usual and Lowest share the whole width.
-- **One word for everything below the original price: "(disc.)"**, whatever the reason (an offer, a card, a personal discount), in the chart and under it. "Discount" where there is room, as on the Receipts screens.
-  Every supermarket is shown, also when yours is cheaper. "from you" / "from other user". Bought in the chosen month.
+- **Total**: compared with the average month ("€8.32 more than usual"). At its right a box: "AVG" and under it the average month.
+- **Chart**: six months, very light grid lines, a line under the bars, the average only as a dotted line, without amount or legend.
+- **Price changes** on A1: 4 products, only the name and the %, then "Show all (n)". A6: "More expensive" and "Cheaper", 5 products in each, then "Show all (n)".
+- **Cost by Product**: 5 products with Cost and Qty, lines between the columns, both in normal weight and centred under their title. Under it how much of the month they are, then "Show all (n)". No average price, no bars: it looked squeezed.
+- **Monthly comparison** compares with the month before, not with the average. At the top: both months and the difference. Then the parts, the one that explains most first, all closed at the start; a tap opens one.
+  - You bought more / less · Higher / Lower prices · More / Fewer discounts · Different products. A part without products isn't shown.
+  - A product says "+1", not "2 instead of 1". No text under the names of the parts. 5 products; with more, 4 and "Other products".
+  - What went the other way is one row at the end: "From products bought less" / "bought more", "From products with lower prices" / "with higher prices", "From products with more discount" / "with less discount".
+  - A month can be more than usual, but less than the month before. That's fine: the two months are at the top.
+- **One product**: the price chart has no amounts in it. The highest dot is red, the lowest green, the usual price a dotted line. The boxes under it (Last, Usual, Lowest, Highest) have the colour of their dot and the amount.
+  "prices without disc." under the name. In each supermarket: the newest price of each, the cheapest first, also when yours is cheaper; "from you" / "from other user". "Bought in December": Quantity, Cost, Discount (only when there is one).
 
-**Rules behind it, not confirmed one by one** (worked out in `calc.js` of the drawings; it comes into this folder after his OK)
+**Rules behind it**
 - Average month = the average of the full months in the chart. The month that is still running isn't in it; while it runs and is below the average, the text says "so far".
 - Monthly comparison of the month that is still running: the same days of both months.
-- The three parts add up to the difference, to the cent. Prices: what today's quantity costs more or less than at last month's price paid. More or less: the rest, for products bought in both months.
-  Different products: new ones, minus those that were only bought the month before.
-- **Price = what you paid for one piece or kilo, after every discount.** "(disc.)" when that is less than the original price ("P" on the Receipts screens). So Last, Usual, Lowest, the chart, and the % in Price changes all mean the same.
-- Usual price = the average paid before the chosen month, at most 12 months back. Changes under 2% aren't listed.
-- A product isn't listed as more expensive when only its discount ended (its original price rose less than 2%). Otherwise everything that was once on offer looks more expensive afterwards.
-- Highest and lowest are those of the six months in the chart, so "Lowest" is the green dot. Of equal prices the newest one. Always the same price: no red or green. The last price is also written in the chart, unless it would cover another one.
-- The four test receipts of Sklavenitis have 7% off every line, so on such receipts every price says "(disc.)". Panos knows this.
-- **In each supermarket: normal prices only, also your own** ("without disc." next to the title). Panos, 30 December: discounts come and go and don't show the real price. The newest price of each, the cheapest first, with its date.
-- **Asked: also use normal prices in Price changes and on the whole product page (A10)?** The same reason counts there. Example: a yogurt went from €3.80 to €3.95, but with a discount it says "Cheaper 8%". If yes: costs are always what was paid,
-  prices are always the normal price, the discount is a row under "Bought in December", "(disc.)" isn't needed in the chart, and the rule about a discount that ended goes away.
+- The parts add up to the difference, to the cent. Prices: today's quantity at today's normal price, against last month's. Discounts: last month's minus this month's. More or less: the rest. These three only for products bought in both months.
+  Different products: what the new ones cost, minus what those that were only bought the month before cost.
+- Usual price = the average before the chosen month, at most 12 months back. Changes under 2% aren't listed.
+- Highest and lowest are those of the six months in the chart. Of equal prices the newest one gets the colour. Always the same price: no red or green.
 - Monthly comparison shows after two full months, Price changes when a product is bought again.
+- Shared prices are normal prices, like everything else.
+
+## Not designed yet
+
+Expected cost of the Basket, "Bought, but not on your list", and basket optimization.

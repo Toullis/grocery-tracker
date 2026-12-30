@@ -26,7 +26,7 @@ the same numbers as in `design/`), and only after his yes the design comes into 
 2. What waits for the laptop (see "Still open"), and Google brand verification.
 3. He shares the app with family and friends, with Receipts and Analytics as "Coming soon". Fix what they report.
 4. Build Receipts from `design/RECEIPTS.md`, with its database, server code and privacy text.
-5. Build Analytics. Not designed yet: first he decides which questions it answers, then the screens.
+5. Build Analytics from `design/ANALYTICS.md`. The first screens (A1 to A8) are confirmed; three ideas still have to be designed.
 6. Very last: his decision about the Play Store.
 
 ## The changes
@@ -172,14 +172,16 @@ has 1 GB. Later choice for Panos: delete old photos, or the paid plan.
    the chat or the repo.
 3. Deploy `read-receipt` (Verify JWT off) and `delete-account` again.
 
-## Analytics: the ideas are chosen, the first screens are drawn
+## Analytics: the first screens are designed (not built)
 
 Panos on 29 December 2026: receipts and analytics are what the app stands out with. **The purpose: people save money through insight into their own purchases.** A few simple graphs are fine, but
 every other one must help to save.
 - How we work: first graph by graph, only "relevant or not". Then the details of each, and how they fit together on the screen (also: one month or a period). Then mockups, then code.
 - **Budget: a later phase**, not now.
-- He chose from 15 ideas and added his own, "basket optimization". Everything decided so far is in `design/ANALYTICS.md`. The fourth version of the screens (A1 to A11) waits for his choice, so they aren't in
-  `design/mockups/` yet.
+- He chose from 15 ideas and added his own, "basket optimization". Everything decided so far is in `design/ANALYTICS.md`. He confirmed the screens A1 to A8 on 30 December 2026, after five rounds:
+  `design/mockups/An-….dc.html`, with the calculations in `design/analytics-calc.js`.
+- **One rule in the whole app** (his decision): a cost is what was paid, a price is always the normal price without any discount.
+- Still to design: Expected cost of the Basket, "Bought, but not on your list", basket optimization; and the screens for signed out, no receipts yet and no internet.
 
 ## Not changed
 
