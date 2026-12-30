@@ -181,7 +181,7 @@ every other one must help to save.
 - He chose from 15 ideas and added his own, "basket optimization". Everything decided so far is in `design/ANALYTICS.md`. He confirmed the screens A1 to A8 on 30 December 2026, after five rounds:
   `design/mockups/An-….dc.html`, with the calculations in `design/analytics-calc.js`.
 - **One rule in the whole app** (his decision): a cost is what was paid, a price is always the normal price without any discount.
-- Drawn on 30 December 2026, waiting for his OK (A9 to A13): Expected cost of the Basket, linking a receipt's products to the list, and "Not in your Basket" (was "Bought, but not on your list").
+- Drawn on 30 December 2026, waiting for his OK (A9 to A15): Expected cost of the Basket, linking a receipt's products to the list, and Unplanned purchases (was "Bought, but not on your list").
 - Still to design: basket optimization; and the screens for signed out, no receipts yet and no internet.
 
 ## Not changed

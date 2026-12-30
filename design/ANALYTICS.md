@@ -1,6 +1,6 @@
 # Analytics — what is decided so far
 
-Started with Panos on 29 December 2026. **The first screens are confirmed (A1 to A8). A9 to A13 are drawn and wait for his OK; basket optimization still has to be designed. Built after Receipts.** Purpose: people save money through insight into their own purchases. Every graph has to help with that.
+Started with Panos on 29 December 2026. **The first screens are confirmed (A1 to A8). A9 to A15 are drawn and wait for his OK; basket optimization still has to be designed. Built after Receipts.** Purpose: people save money through insight into their own purchases. Every graph has to help with that.
 Products matter more than categories (Panos).
 
 ## Which ideas (his answers, 29 December 2026)
@@ -62,6 +62,7 @@ Still to draw: signed out, no receipts yet, no internet.
 - **A tap on a bar chooses the month.** That bar gets the strong colour, and everything on all Analytics pages is about that month. No other filter.
 - **Total**: compared with the average month ("€8.32 more than usual"). At its right a box: "AVG" and under it the average month.
 - **Chart**: six months, very light grid lines, a line under the bars, the average only as a dotted line, without amount or legend.
+- **A list that opens on the same page** (Cost by Product, the two groups of A6, Unplanned purchases): "Show all (n)" with an arrow down, then "Show less" with an arrow up, which goes back to the title of the list. An arrow to the right always means another page.
 - **Price changes** on A1: 4 products, only the name and the %, then "Show all (n)". A6: "More expensive" and "Cheaper", 5 products in each, then "Show all (n)".
 - **Cost by Product**: 5 products with Cost and Qty, lines between the columns, both in normal weight and centred under their title. Under it how much of the month they are, then "Show all (n)". No average price, no bars: it looked squeezed.
 - **Monthly comparison** compares with the month before, not with the average. At the top: both months and the difference. Then the parts, the one that explains most first, all closed at the start; a tap opens one.
@@ -84,22 +85,28 @@ Still to draw: signed out, no receipts yet, no internet.
 
 ## Linking a product to an item in the list (decided by Panos on 30 December 2026)
 
-The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost and "Not in your Basket" only work when the app knows that these belong together.
+The list says "Milk", the receipt says "Fresh milk 2 L". Expected cost and Unplanned purchases only work when the app knows that these belong together.
 - The app links each product to an item in the household's list when it reads a receipt. One item can have several products.
-- Not sure: it asks once, behind the same yellow "Unclear" label as the other questions, and remembers the answer for the household. The answer can also be "Not in my list".
+- Not sure: it asks once, behind the same yellow "Unclear" label as the other questions, and remembers the answer for the household. A11: one or two items the app thinks of, "Another item" and "Not in my list".
+  - "Another item" opens the list (A12): search, first the category of the product, and "Add “Bread rolls” to my list", which makes the item (count 0) and links it.
+  - "Not in my list": the app never asks again for this product. It counts in all costs, but not in Expected cost. A wrong answer can be changed in Edit product (A13).
 - Tested by hand on three real receipts: with linking the app knew a price for 16 of 18, 22 of 24 and 18 of 22 items; looking only for the exact same product 8, 12 and 13. How often the AI is unsure isn't known yet.
 
-## Expected cost of the Basket (decided by Panos, screens A9 and A10 wait for his OK)
+## Expected cost of the Basket (screens A9 and A10 wait for his OK)
 
 - **Normal prices, never discounts**: a discount can be there only once. So with a personal discount the bill is a bit lower than expected.
 - The price of the product that was bought last for that item, in any supermarket. Tested on the same receipts: 7% too high, 1% too low, 1% too high. Averages and "bought most often" were worse.
 - Things sold by weight: the count says nothing ("1 Tomatoes" isn't one kilo), so the weight they usually buy at once. Use only the times it was weighed for that average.
-- **Always say for how many items** ("for 11 of 13 items"): on one receipt the 4 items without a price cost €17.76, so without it the amount looks complete and isn't.
+- **In the Basket: a small box at the right of the title** ("Expected cost", "€59"), not above the items: there people would tap it by accident while ticking. In whole euros, because it's a guess. A tap opens the details (A10).
+- A10 has the exact amount and **"for 11 of 13 items"**: on one receipt the 4 items without a price cost €17.76. Panos doesn't want that text in the box.
+- Why the last price and not the usual one: the last one is what's on the shelf now; the usual one is an average of up to a year and runs behind when prices go up. On the test receipts the difference was cents.
 - All items in the Basket count, ticked or not, so the amount doesn't change while shopping. Not shown when no item has a price, or signed out.
 
-## Not in your Basket (screen A13, waits for his OK)
+## Unplanned purchases (A14 and A15, wait for his OK)
 
 - The goal: see what was bought without planning it. That is the one cost people can change themselves; prices they can't.
+- A card at the end of A1: 4 products with their cost, "Show all (n)", and at the bottom "Total cost: €22.28 (15%)", of the month. An "i" at the right of the title opens a bubble like the one of the limits (R22):
+  "Items on your receipts that weren’t in your Basket when you bought them." A tap anywhere closes it.
 - Compared with the Basket, not with the list: the list holds everything the household ever buys, and everything in the Basket comes from the list.
 - Rules, not confirmed one by one: planned = in the Basket at any time on the day of the receipt, ticked or not. A product that isn't linked to an item counts as not planned; one that is still unclear doesn't count yet.
   A receipt with nothing from the Basket is skipped: they shopped without the app.
