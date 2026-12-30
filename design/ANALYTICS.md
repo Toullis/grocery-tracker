@@ -54,7 +54,10 @@ The rule, **agreed with Panos on 29 December 2026**:
   - Only for products that this household bought too, from the last six months, and only from receipts that are Complete: a price that was read wrong would mislead others.
   - Only for shops the app knows (`known_shop` in the SQL, `SHOPS` in `read-receipt`: the same list). People can type any shop name, and others must never see that text.
   The government's e-kalathi prices could be added later.
-- Not known yet: do other supermarkets print barcodes? Only Sklavenitis and Alphamega were seen. Receipts from others: later (Panos).
+- **Not every supermarket prints barcodes.** Sklavenitis and Alphamega do, a Finnish one didn't (30 December 2026). The others in Cyprus aren't known yet: Panos collects one receipt of each when he is back.
+  Without a barcode the app recognises a product by its printed text. That works for its price history in that shop, but not between shops (rule 4: no comparison), except for things sold by weight.
+  The AI reads the text the same way in 98 of 100 lines (233 lines, each read twice). When one letter differs, the app takes it for a new product, so its history is split. Not solved on purpose: joining texts that differ by one letter would also join two kinds of
+  milk (Χ/Λ and another code). Look at it again when it's known which shops need it.
 
 ## One rule in the whole app: cost and price (Panos, 30 December 2026)
 

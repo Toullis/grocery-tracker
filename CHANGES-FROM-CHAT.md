@@ -200,6 +200,8 @@ Both are one short question of only text, after the reading. So the tested instr
   The cause was a mistake in the instructions for reading: they said "ΟΔ/ΤΣΑ = toothpaste". Corrected on 30 December in `read-receipt` and both test pages; not tested with the real AI yet.
 - With own names, idea 2 also offered only wrong items three times and found nothing twice.
 - One receipt only, and Claude made up the own names.
+- **A receipt from Finland** (the same day, 7 products, 1 photo, with the instructions as they are, made for Cyprus): every amount, the total, the date and the weight right, all names right, 12 seconds, 0.1 US cents. Idea 1 with the three lists: nothing wrong in 21 answers
+  (16 linked, 1 question, 4 times nothing because the list has no such item). One letter of a printed text was misread. **This shop prints no barcodes**: see "Known limits" in `design/ANALYTICS.md`.
 - **Panos chose idea 1** on 30 December 2026, also that the names in the list go to the AI. Its instructions are in `read-receipt`, word for word as tested (`LINK`).
 
 **Built for it on 30 December** (not in Supabase yet, like the rest of Receipts): the table `product_items` and the functions `set_product_item`, `products_to_link` and `save_links` in `009_receipts.sql`, and `linkProducts` in `read-receipt`.
@@ -241,7 +243,7 @@ files since 28 December was looked at. Nothing was lost and no decision was wron
 ## Still open
 
 - Receipts: see "Still to decide or do" in `design/RECEIPTS.md`. For Analytics nothing is open.
-- With the real AI, not checked yet: the corrected ΟΔ/ΤΣΑ, linking on more than one receipt, and receipts of other supermarkets.
+- With the real AI, not checked yet: the corrected ΟΔ/ΤΣΑ, and receipts of other supermarkets in Cyprus.
 - From the v22 checklist, waiting for the laptop: the three web pages in a browser, feedback without name and household after deleting
   an account (this also shows whether `supabase/008_feedback_household.sql` was run), and the × buttons and the privacy policy on an iPhone.
 - Google brand verification, and retiring Netlify after a few weeks: its addresses also go out of Supabase, Google and `CLAUDE.md` (Panos does both).
