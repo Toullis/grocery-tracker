@@ -246,6 +246,7 @@ async function removeLarge(photos: string[]) {
 }
 
 // One name for each shop, or the month overview would count "Sklavenitis" and "Sklavenitis Cyprus" as two shops
+// The same list is in the database (known_shop), for the prices that households share.
 const SHOPS = ['Sklavenitis', 'Alphamega', 'Lidl', 'Metro', 'Papantoniou', 'Poplife', 'Athienitis'];
 function shopName(value: string) {
   const name = String(value || '').trim().slice(0, 60);

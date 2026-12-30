@@ -168,7 +168,7 @@ about 0.01 seconds. They stay in Supabase; the phone never loads them. Photos fi
 has 1 GB. Later choice for Panos: delete old photos, or the paid plan.
 
 **For Claude Code:** review these files too. **For Panos, when Receipts is built** (not before, nothing uses it):
-1. SQL Editor: run `009_receipts.sql`. The last line shows 6 | 5 | 3 | true.
+1. SQL Editor: run `009_receipts.sql`. The last line shows 7 | 6 | 3 | true.
 2. OpenRouter: the privacy settings (see `design/PRIVACY-RECEIPTS.md`), a new key with a credit limit, and put it in Supabase as the secret `OPENROUTER_API_KEY`. Never in
    the chat or the repo.
 3. Deploy `read-receipt` (Verify JWT off) and `delete-account` again.
@@ -201,6 +201,8 @@ Both are one short question of only text, after the reading. So the tested instr
 **Built for it on 30 December** (not in Supabase yet, like the rest of Receipts): the table `product_items` and the functions `set_product_item`, `products_to_link` and `save_links` in `009_receipts.sql`, and `linkProducts` in `read-receipt`.
 How it works and the rules: `design/ANALYTICS.md`, "Linking". Tested on a real Postgres with a pretend AI: 41 checks for linking, and the 77 older ones still pass.
 
+**Also on 30 December**, the last two pieces for Analytics in the same file: the answers to "Is this the same product?" (`same_products`, `set_same_product`) and prices from other users (`prices_from_others`). The rules: `design/ANALYTICS.md`, "Is it the same product?" and "Known limits". 48 more checks, also with 600 receipts of 50 lines.
+
 ## Analytics: designed, not built
 
 Panos on 29 December 2026: receipts and analytics are what the app stands out with. **The purpose: people save money through insight into their own purchases.** A few simple graphs are fine, but
@@ -209,7 +211,7 @@ every other one must help to save. We went graph by graph: first "relevant or no
 - **One rule in the whole app** (his decision): a cost is what was paid, a price is always the normal price without any discount.
 - **Linking** (his decision): every product on a receipt belongs to an item in the list, or to none. The AI sees the names in the list and links by itself, the app asks once when the AI isn't sure, and people can always change it.
 - Taken out by him: Unplanned purchases (30 December: comparing the Basket with every receipt makes it too complicated), basket optimization and savings tips. **Budget: a later phase**, not now.
-- The small gaps that were found, and the list of what is missing in the database, the AI's instructions and the privacy text: at the end of `design/ANALYTICS.md`.
+- The small gaps that were found, and what was added to the database for Analytics on 30 December: at the end of `design/ANALYTICS.md`.
 
 ## Not changed
 

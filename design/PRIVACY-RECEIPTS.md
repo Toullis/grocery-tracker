@@ -7,7 +7,8 @@ Added on 29 December 2026, wording approved by Panos: "Prices from receipts" (sh
 
 Added on 30 December 2026, wording approved by Panos: linking products to the list. A new paragraph in "How AI reads your receipts" (the names of the items go to the AI, without notes), and five sentences that say the same elsewhere.
 
-**One small thing is still missing:** the app remembers the answers to "Is this the same product?" (R26). Panos approves the words.
+**One small thing is still missing:** the app remembers the answers to "Is this the same product?" (R26). Proposed to Panos on 30 December 2026, **not approved yet**: in "Product names you confirm or correct",
+"…and which item in your list it belongs to" becomes "…, which item in your list it belongs to, and your answer when the app asks if two products are the same".
 
 **When Receipts goes live, in the same version (not before):**
 1. Look at `git log privacy/index.html`: if it changed after 28 December 2026, put that change in the new text too.

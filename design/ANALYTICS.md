@@ -40,6 +40,9 @@ The rule, **agreed with Panos on 29 December 2026**:
 2. **Sold by weight** (fruit, vegetables, meat, cheese from the counter): every shop has its own code (starts with 2), so the app asks "Is this the same product?" (canvas R26). Only when the person
    bought something like it in another shop before, once for each product. Same rule as "Is this right?" (R11): behind a tap on the line, never by itself. The test receipts would give 4 questions.
    In the same shop nothing is asked: its code stays the same there. Compared by price for a kilo.
+   - "Something like it" = linked to the same item in the list, and sold by weight in both shops. So the app needs no AI for this, and a product without a link gets no question.
+   - Of several candidates the one with the same name goes first, then the one bought last. The same printed text in two shops is the same product, without a question.
+   - The database makes the question (`same_products`, `same` = null). The phone answers with `set_same_product(p_household, p_key, p_other, p_same)`; "Later" stores nothing. Yes counts on: A = B and B = C means A = C.
 3. **Another brand, or a shop's own brand, is another product.** Not compared. "A similar one is cheaper" could be a later idea, shown as something else.
 4. Not sure, or no answer: no comparison. Everything else keeps working.
 
@@ -47,6 +50,9 @@ The rule, **agreed with Panos on 29 December 2026**:
 
 - **Prices from other households' receipts: yes** (Panos, 29 December 2026: "the more the better"). Only product, shop, price and date; never who bought it. The line in the privacy text is in `privacy-with-receipts.html`.
   Prices belong to their receipt: when a receipt or household is deleted, its prices are gone too.
+  - The phone calls `prices_from_others()` and keeps the answer: `[{ key, store, unit, price, date }]`, the newest normal price in each shop. The newer one of that and the household's own price is shown.
+  - Only for products that this household bought too, from the last six months, and only from receipts that are Complete: a price that was read wrong would mislead others.
+  - Only for shops the app knows (`known_shop` in the SQL, `SHOPS` in `read-receipt`: the same list). People can type any shop name, and others must never see that text.
   The government's e-kalathi prices could be added later.
 - Not known yet: do other supermarkets print barcodes? Only Sklavenitis and Alphamega were seen. Receipts from others: later (Panos).
 
@@ -137,9 +143,11 @@ Confirmed by Panos on the same day:
 - **An incomplete receipt** (R17, screen A17): the month counts the printed total, but the products that were read add up to less. So Monthly comparison gets one more part, "Not read from receipts", only when there is such a receipt.
   Opened, it shows each of these receipts with its date, "10 of 12 items" and the missing amount; a tap opens the receipt, where a photo can be added. A product that wasn't read looks as if it wasn't bought: the app can't know better.
 
-## What is missing before building
+## What was missing before building (done on 30 December 2026)
 
-1 is done. The others don't exist yet in the database (`supabase/009_receipts.sql`):
-1. ~~The link between a product and an item~~: in the database, the server code and the privacy text since 30 December 2026.
-2. **The answers to "Is this the same product?"** (R26), for each household. The privacy text needs a few words about these answers too; Panos approves them.
-3. **Prices from other households**: a function that gives the newest normal price of a product in each supermarket, with its date and without who. The privacy text already has this ("Prices from receipts").
+In the database (`supabase/009_receipts.sql`), tested on a real Postgres, not in Supabase yet:
+1. The link between a product and an item: `product_items`, also in the server code and the privacy text.
+2. The answers to "Is this the same product?" (R26): `same_products`. The words for the privacy text wait for Panos (`PRIVACY-RECEIPTS.md`).
+3. Prices from other households: `prices_from_others()`. The privacy text already has this ("Prices from receipts").
+
+`product_questions` lists the products with a question about their item or about the same product. `unclear` in `receipt_overview` counts them, a line only once.

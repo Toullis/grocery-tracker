@@ -199,6 +199,5 @@ stays until somebody corrects it.
   - "A barcode has 13 digits, sometimes 8. Copy every digit, also when the same digit is printed twice in a row." (In groups it often left one out.)
   - ΦΑΡΙΝ ΛΑΚΤΕ = baby cereal (it said flour), ΠΕΡΛΕΣ = scent beads for the laundry (it said fabric softener).
 - **Old photos:** 1 GB in the free plan is about 10 households for a year. Later choice for Panos: delete old photos and keep the data, or the paid plan.
-- **Link each product to an item in the Grocery list** (decided on 30 December 2026): see `ANALYTICS.md`. It adds a question and a field in "Edit product" to these screens (A11 to A13 there). **Must be done before Receipts is built:** the AI, the prompt, `009_receipts.sql` and the privacy text don't know it yet
-  ("What is missing before building" there). The answers of R26 have no place in the database yet either.
+- **Link each product to an item in the Grocery list** (decided on 30 December 2026): see `ANALYTICS.md`. It adds a question and a field in "Edit product" to these screens (A11 to A13 there). The AI's instructions, the database and the privacy text have it since that day, and the database also has the answers of R26.
 - **Privacy policy:** the new text is approved, with the linking since 30 December 2026, see `PRIVACY-RECEIPTS.md`.

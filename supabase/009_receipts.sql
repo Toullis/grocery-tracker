@@ -85,6 +85,19 @@ create table if not exists public.product_items (
   check (item_id is not null or confirmed or cardinality(options) > 0)
 );
 
+-- ===== IS IT THE SAME PRODUCT IN ANOTHER SHOP? =====
+-- Only for things sold by weight: every shop has its own code for its bananas. The same barcode is always the same product.
+-- One question for each product, made by ask_same_products(): is product_key the same as other_key, which was bought before
+-- in another shop? same = null: not answered yet. Yes: the app compares their prices.
+create table if not exists public.same_products (
+  household_id uuid not null references public.households(id) on delete cascade,
+  product_key text not null,
+  other_key text not null check (other_key <> product_key),
+  same boolean,
+  updated_at timestamptz not null default now(),
+  primary key (household_id, product_key)
+);
+
 -- ===== WHAT EACH READING COST, AND HOW MANY A DAY =====
 -- Only numbers, nothing about what was bought. Also the brake: every reading costs money.
 create table if not exists public.receipt_readings (
@@ -129,6 +142,14 @@ begin
   v_text := translate(upper(coalesce(p_printed, '')), 'ΆΈΉΊΌΎΏΪΫΑΒΕΖΗΙΚΜΝΟΡΣΤΥΧ', 'AEHIOYΩIYABEZHIKMNOPSTYX');
   return 'text:' || left(regexp_replace(v_text, '[^A-Z0-9Α-Ω]', '', 'g'), 60);
 end $$;
+
+-- The shops of which prices are shared. The person can type any shop name in Edit receipt, and other people must never see that text.
+-- The same list is in the Edge Function read-receipt (SHOPS).
+create or replace function public.known_shop(p_store text) returns text
+language sql immutable as $$
+  select name from unnest(array['Sklavenitis', 'Alphamega', 'Lidl', 'Metro', 'Papantoniou', 'Poplife', 'Athienitis']) as name
+  where regexp_replace(lower(p_store), '[^a-z]', '', 'g') like lower(name) || '%';
+$$;
 
 -- The name for each product: what this household confirmed, otherwise what at least two other households agree on,
 -- otherwise what this household calls a product with the same printed text (the barcode can be misread, now or the last time),
@@ -190,6 +211,40 @@ create or replace function public.any_item_left(p_items uuid[]) returns boolean
 language sql stable set search_path = public as $$
   select exists (select 1 from public.items where id = any (p_items) and deleted_at is null);
 $$;
+
+-- What a household buys by weight, only the products that are linked to an item in the list
+create or replace function public.weighed_products(p_household uuid)
+returns table (product_key text, item_id uuid, name text, shops text[], first_day date, last_day date)
+language sql stable security definer set search_path = public as $$
+  select l.product_key, p.item_id, lower((array_agg(l.name order by r.created_at desc))[1]),
+         array_agg(distinct coalesce(public.known_shop(r.store), lower(r.store))),
+         min(coalesce(r.bought_on, r.created_at::date)), max(coalesce(r.bought_on, r.created_at::date))
+  from public.receipt_lines l
+  join public.receipts r on r.id = l.receipt_id and r.household_id = p_household and r.store is not null
+  join public.product_items p on p.household_id = p_household and p.product_key = l.product_key
+  join public.items i on i.id = p.item_id and i.deleted_at is null
+  where l.unit = 'kg' and l.product_key like 'text:_%'
+  group by l.product_key, p.item_id;
+$$;
+
+-- "Like it" = linked to the same item in the list. So Bananas from two shops lead to a question, and nobody has to search.
+-- Two products of one shop are never the same. Of several, the one with the same name goes first, then the one bought last.
+create or replace function public.ask_same_products(p_household uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.same_products s
+   where s.household_id = p_household and s.same is null
+     and not exists (select 1 from public.weighed_products(p_household) a join public.weighed_products(p_household) b using (item_id)
+                     where a.product_key = s.product_key and b.product_key = s.other_key);
+  insert into public.same_products (household_id, product_key, other_key)
+  select distinct on (new.product_key) p_household, new.product_key, old.product_key
+    from public.weighed_products(p_household) new
+    join public.weighed_products(p_household) old
+      on old.item_id = new.item_id and not old.shops && new.shops
+     and (old.first_day, old.product_key) < (new.first_day, new.product_key)
+   order by new.product_key, old.name = new.name desc, old.last_day desc
+  on conflict (household_id, product_key) do nothing;
+end $$;
 
 -- ===== CALLED BY THE APP =====
 -- A new receipt, or more photos for one that is there. The photos are uploaded first:
@@ -266,7 +321,49 @@ begin
   insert into public.product_items (household_id, product_key, item_id, confirmed) values (p_household, p_key, p_item, true)
   on conflict (household_id, product_key) do update
     set item_id = excluded.item_id, options = '{}', confirmed = true, updated_at = now();
+  perform public.ask_same_products(p_household);
 end $$;
+
+-- The answer to "Is this the same product?". "Later" stores nothing.
+create or replace function public.set_same_product(p_household uuid, p_key text, p_other text, p_same boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_member(p_household) then
+    raise exception 'Not a member';
+  end if;
+  update public.same_products set same = p_same, updated_at = now()
+   where household_id = p_household and product_key = p_key and other_key = p_other and p_same is not null;
+  if not found then
+    raise exception 'Question not found';                      -- it's about another product by now: fetch it again
+  end if;
+end $$;
+
+-- Prices from receipts of other households: the newest normal price in each shop, only for products this person's household
+-- bought too. Never whose receipt it was. For Analytics, "In each supermarket"; the phone keeps the answer for offline.
+-- Returns [{ key, store, unit, price, date }]
+create or replace function public.prices_from_others() returns jsonb
+language sql stable security definer set search_path = public as $$
+  with own as (select household_id from public.household_members where user_id = auth.uid()),
+  wanted as (
+    select distinct l.product_key from public.receipt_lines l join public.receipts r on r.id = l.receipt_id
+    where r.household_id in (select household_id from own)
+      and (l.product_key not like 'text:%' or (l.unit = 'kg' and l.product_key <> 'text:'))
+  ),
+  newest as (
+    select distinct on (l.product_key, public.known_shop(r.store))
+           l.product_key as key, public.known_shop(r.store) as store, l.unit, l.price, r.bought_on as date
+    from wanted w
+    join public.receipt_lines l on l.product_key = w.product_key and l.price > 0
+     and (l.unit = 'kg' or l.product_key not like 'text:%')    -- by text only for things sold by weight, or two sizes get mixed up
+    join public.receipts r on r.id = l.receipt_id and r.state = 'ready' and r.household_id not in (select household_id from own)
+     and r.bought_on between current_date - 183 and current_date + 1  -- six months, like the chart
+     and public.known_shop(r.store) is not null
+    -- Only from receipts that add up: a price that was read wrong would mislead other people
+    where r.printed_total = (select sum(x.paid) from public.receipt_lines x where x.receipt_id = r.id)
+    order by l.product_key, public.known_shop(r.store), r.bought_on desc, r.bought_at desc nulls last, l.position
+  )
+  select coalesce(jsonb_agg(to_jsonb(newest)), '[]') from newest;
+$$;
 
 create or replace function public.delete_receipt_line(p_line uuid) returns void
 language plpgsql security definer set search_path = public as $$
@@ -280,6 +377,7 @@ begin
   end if;
   delete from public.receipt_lines where id = p_line;
   update public.receipts set updated_at = now() where id = v_receipt;
+  perform public.ask_same_products((select household_id from public.receipts where id = v_receipt));
 end $$;
 
 -- "Proceed anyway", when the receipt may exist already. twin_id stays, so the app doesn't ask again.
@@ -425,6 +523,7 @@ begin
     end if;
   end if;
 
+  perform public.ask_same_products(v_receipt.household_id);
   return jsonb_build_object(
     'state', case when v_twin is null then 'ready' else 'twice' end,
     'complete', v_receipt.printed_total = (select sum(paid) from public.receipt_lines where receipt_id = p_receipt)
@@ -483,6 +582,7 @@ begin
   on conflict (household_id, product_key) do update
     set item_id = excluded.item_id, options = excluded.options, confirmed = false, updated_at = now()
     where not (p.confirmed and p.item_id is null) and not public.any_item_left(p.options || p.item_id);
+  perform public.ask_same_products(v_household);
   update public.receipts set updated_at = now() where id = p_receipt;
 end $$;
 
@@ -508,6 +608,17 @@ language sql stable security definer set search_path = public as $$
     );
 $$;
 
+-- ===== PRODUCTS WITH A QUESTION =====
+-- "Which item is this?", or after that "Is this the same product?". So never two questions about a product at the same time.
+create or replace view public.product_questions with (security_invoker = true) as
+select household_id, product_key from public.product_items
+where item_id is null and not confirmed and public.any_item_left(options)
+union all
+select s.household_id, s.product_key from public.same_products s
+join public.product_items p on p.household_id = s.household_id and p.product_key = s.product_key
+join public.items i on i.id = p.item_id and i.deleted_at is null
+where s.same is null;
+
 -- ===== WHAT THE LIST OF RECEIPTS SHOWS =====
 -- The printed receipt is the truth: Complete = what was read adds up to the printed total.
 create or replace view public.receipt_overview with (security_invoker = true) as
@@ -525,11 +636,9 @@ from public.receipts r
 cross join lateral (
   select coalesce(sum(paid), 0) as paid, coalesce(sum(discount), 0) as discount,
          coalesce(sum(case when unit = 'kg' then 1 else quantity end), 0)::int as items,  -- every weighing is one item
-         -- a question about its name, or about its item in the list: a product counts once
-         count(*) filter (where unclear or exists (
-           select 1 from public.product_items p
-           where p.household_id = r.household_id and p.product_key = receipt_lines.product_key
-             and p.item_id is null and not p.confirmed and public.any_item_left(p.options)))::int as unclear
+         -- a question about its name, its item in the list or the same product in another shop: a line counts once
+         count(*) filter (where unclear or product_key in (
+           select q.product_key from public.product_questions q where q.household_id = r.household_id))::int as unclear
   from public.receipt_lines where receipt_id = r.id
 ) l;
 
@@ -549,14 +658,15 @@ alter table public.receipts enable row level security;
 alter table public.receipt_lines enable row level security;
 alter table public.product_names enable row level security;     -- no rules: only the functions use it
 alter table public.product_items enable row level security;
+alter table public.same_products enable row level security;
 alter table public.receipt_readings enable row level security;  -- no rules: you read it in the dashboard
 alter table public.receipt_parts enable row level security;     -- no rules: only the functions use it
 
-revoke all on public.receipts, public.receipt_lines, public.product_names, public.product_items, public.receipt_readings, public.receipt_parts,
-  public.receipt_overview, public.ai_mistakes from anon, authenticated;
+revoke all on public.receipts, public.receipt_lines, public.product_names, public.product_items, public.same_products, public.receipt_readings, public.receipt_parts,
+  public.product_questions, public.receipt_overview, public.ai_mistakes from anon, authenticated;
 grant select, delete on public.receipts to authenticated;
 grant update (store, bought_on, bought_at, printed_total, printed_items) on public.receipts to authenticated;  -- Edit receipt
-grant select on public.receipt_lines, public.receipt_overview, public.product_items to authenticated;
+grant select on public.receipt_lines, public.receipt_overview, public.product_items, public.same_products, public.product_questions to authenticated;
 
 drop policy if exists "receipts: members can view" on public.receipts;
 create policy "receipts: members can view" on public.receipts
@@ -579,6 +689,10 @@ drop policy if exists "product items: members can view" on public.product_items;
 create policy "product items: members can view" on public.product_items
   for select to authenticated using (public.is_member(household_id));
 
+drop policy if exists "same products: members can view" on public.same_products;
+create policy "same products: members can view" on public.same_products
+  for select to authenticated using (public.is_member(household_id));
+
 -- After Edit receipt: the time of the change, for the other phones
 create or replace function public.touch_receipt() returns trigger
 language plpgsql as $$
@@ -589,6 +703,20 @@ end $$;
 drop trigger if exists receipts_touch on public.receipts;
 create trigger receipts_touch before update on public.receipts
   for each row execute function public.touch_receipt();
+
+-- After Delete receipt: no question about a product that is on no receipt any more. Only when the household is still there:
+-- it can be the household itself that is being deleted.
+create or replace function public.receipt_deleted() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from public.households where id = old.household_id) then
+    perform public.ask_same_products(old.household_id);
+  end if;
+  return null;
+end $$;
+drop trigger if exists receipts_deleted on public.receipts;
+create trigger receipts_deleted after delete on public.receipts
+  for each row execute function public.receipt_deleted();
 
 -- ===== PHOTO BUCKET (private) =====
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -614,12 +742,17 @@ create policy "receipt photos: members can delete" on storage.objects
   using (bucket_id = 'receipts' and public.is_member_path(name));
 
 -- ===== LIVE UPDATES =====
--- "receipts": every change of a line also changes updated_at there. "product_items": which item a product belongs to.
+-- "receipts": every change of a line also changes updated_at there. "product_items" and
+-- "same_products" have their own changes.
 do $$
 begin
   if not exists (select 1 from pg_publication_tables
                  where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'product_items') then
     alter publication supabase_realtime add table public.product_items;
+  end if;
+  if not exists (select 1 from pg_publication_tables
+                 where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'same_products') then
+    alter publication supabase_realtime add table public.same_products;
   end if;
   if not exists (select 1 from pg_publication_tables
                  where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'receipts') then
@@ -632,6 +765,8 @@ revoke all on function
   public.product_key(text, text), public.known_products(uuid, text[], text[]), public.remember_product(uuid, text, text, text, boolean, text, text),
   public.set_receipt_photos(uuid, uuid, text[]), public.save_receipt_line(uuid, text, text, numeric, numeric, numeric),
   public.delete_receipt_line(uuid), public.keep_receipt(uuid), public.set_product_item(uuid, text, uuid), public.any_item_left(uuid[]),
+  public.set_same_product(uuid, text, text, boolean), public.prices_from_others(), public.known_shop(text),
+  public.weighed_products(uuid), public.ask_same_products(uuid), public.receipt_deleted(),
   public.products_to_link(uuid), public.save_links(uuid, jsonb),
   public.start_reading(uuid, uuid, int), public.note_reading(bigint, numeric, text),
   public.finish_part(uuid, bigint, int, int, jsonb), public.save_receipt(uuid, bigint, jsonb, jsonb),
@@ -639,7 +774,8 @@ revoke all on function
   from public, anon, authenticated;
 grant execute on function
   public.set_receipt_photos(uuid, uuid, text[]), public.save_receipt_line(uuid, text, text, numeric, numeric, numeric),
-  public.delete_receipt_line(uuid), public.keep_receipt(uuid), public.set_product_item(uuid, text, uuid), public.any_item_left(uuid[]) to authenticated;
+  public.delete_receipt_line(uuid), public.keep_receipt(uuid), public.set_product_item(uuid, text, uuid), public.any_item_left(uuid[]),
+  public.set_same_product(uuid, text, text, boolean), public.prices_from_others() to authenticated;
 grant execute on function
   public.start_reading(uuid, uuid, int), public.note_reading(bigint, numeric, text),
   public.finish_part(uuid, bigint, int, int, jsonb), public.save_receipt(uuid, bigint, jsonb, jsonb),
@@ -647,9 +783,9 @@ grant execute on function
   public.products_to_link(uuid), public.save_links(uuid, jsonb) to service_role;
 
 -- ===== CHECK =====
--- Should show one row: 6 | 5 | 3 | true
+-- Should show one row: 7 | 6 | 3 | true
 select (select count(*) from pg_tables where schemaname = 'public' and rowsecurity
-          and tablename in ('receipts', 'receipt_lines', 'product_names', 'product_items', 'receipt_readings', 'receipt_parts')) as tables_locked,
-       (select count(*) from pg_policies where schemaname = 'public' and tablename in ('receipts', 'receipt_lines', 'product_items')) as rules,
+          and tablename in ('receipts', 'receipt_lines', 'product_names', 'product_items', 'same_products', 'receipt_readings', 'receipt_parts')) as tables_locked,
+       (select count(*) from pg_policies where schemaname = 'public' and tablename in ('receipts', 'receipt_lines', 'product_items', 'same_products')) as rules,
        (select count(*) from pg_policies where schemaname = 'storage' and policyname like 'receipt photos:%') as photo_rules,
        not has_function_privilege('authenticated', 'public.save_receipt(uuid, bigint, jsonb, jsonb)', 'execute') as server_only;
